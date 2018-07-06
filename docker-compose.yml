@@ -13,12 +13,14 @@ services:
         ports:
             - "6379:6379"
     web:
-        build: .
+        image: annatarhe/rails:5.2.0
         volumes:
           - .:/myapp
-        command: bundle exec rails s -p 3000 -b '0.0.0.0'
+        environment:
+          - REDIS_URL=redis:6379/0
+        command: bundle exec rails s -p 8989 -b '0.0.0.0'
         ports:
-            - "9000:9000"
+            - "8989:8989"
         depends_on:
             - redis
             - db
