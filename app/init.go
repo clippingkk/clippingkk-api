@@ -1,6 +1,7 @@
 package app
 
 import (
+	"git.annatarhe.com/kindle-viewer/api/app/db"
 	"github.com/revel/revel"
 )
 
@@ -35,6 +36,8 @@ func init() {
 	// revel.OnAppStart(ExampleStartupScript)
 	// revel.OnAppStart(InitDB)
 	// revel.OnAppStart(FillCache)
+	revel.OnAppStart(db.InitDB)
+	revel.OnAppStart(db.InitRedis)
 }
 
 // HeaderFilter adds common security headers
