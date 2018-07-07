@@ -13,12 +13,12 @@ services:
         ports:
             - "6379:6379"
     web:
-        image: annatarhe/rails:5.2.0
+        image: annatarhe/revel:v0.0.5
         volumes:
-          - .:/myapp
+          - d:/github/golang/src:/go/src
         environment:
           - REDIS_URL=redis:6379/0
-        command: bundle exec rails s -p 8989 -b '0.0.0.0'
+        command: revel run git.annatarhe.com/kindle-viewer/api
         ports:
             - "8989:8989"
         depends_on:
