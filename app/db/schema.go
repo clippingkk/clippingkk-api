@@ -12,7 +12,7 @@ const Schema = `
 		updated_at DATE NOT NULL DEFAULT NOW()
 	);
 
-	CREATE TABLE IF NOT EXIST clips (
+	CREATE TABLE IF NOT EXIST clippings (
 		id SERIAL PRIMARY KEY,
 		content VARCHAR(255) NOT NULL DEFAULT '',
 		book_id VARCHAR(255) NOT NULL DEFAULT '',
@@ -21,7 +21,7 @@ const Schema = `
 		created_by int NOT NULL DEFAULT 0,
 		created_at DATE NOT NULL DEFAULT NOW(),
 		updated_at DATE NOT NULL DEFAULT NOW()
-	)
+	);
 
 	CREATE TABLE IF NOT EXIST comments (
 		id SERIAL PRIMARY KEY,
@@ -32,7 +32,7 @@ const Schema = `
 		content VARCHAR(255) NOT NULL DEFAULT '',
 		created_at DATE NOT NULL DEFAULT NOW(),
 		updated_at DATE NOT NULL DEFAULT NOW()
-	)
+	);
 
 	 CREATE TABLE IF NOT EXIST collections (
 		 id SERIAL PRIMARY KEY,
@@ -40,7 +40,6 @@ const Schema = `
 		 user_id INT NOT NULL DEFAULT 0,
 		created_at DATE NOT NULL DEFAULT NOW(),
 		updated_at DATE NOT NULL DEFAULT NOW()
-	 )
-	
+	 );
 
 `
