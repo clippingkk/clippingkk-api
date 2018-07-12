@@ -35,9 +35,9 @@ const Schema = `
 	);
 
 	 CREATE TABLE IF NOT EXIST collections (
-		 id SERIAL PRIMARY KEY,
-		 clip_id INT NOT NULL DEFAULT 0,
-		 user_id INT NOT NULL DEFAULT 0,
+		id SERIAL PRIMARY KEY,
+		clip_id INT NOT NULL DEFAULT 0,
+		user_id INT NOT NULL DEFAULT 0,
 		created_at DATE NOT NULL DEFAULT NOW(),
 		updated_at DATE NOT NULL DEFAULT NOW()
 	 );
