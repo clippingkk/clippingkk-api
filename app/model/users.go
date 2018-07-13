@@ -14,6 +14,7 @@ type User struct {
 	Email  string `json:"email"`
 	Pwd    string `json:"-"`
 	Avatar string `json:"avatar"`
+	Token  string `json:"token"`
 }
 
 // Fetch a record from database and set to this

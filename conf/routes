@@ -26,3 +26,4 @@ GET     /public/*filepath                       Static.Serve("public")
 # *       /:controller/:action                    :controller.:action
 
 POST    /api/login                                Auth.Login
+POST    /api/signup                               Auth.Signup
