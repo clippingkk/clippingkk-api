@@ -9,7 +9,7 @@ import (
 
 // User is a database related model
 type User struct {
-	ID     int    `json:"id"`
+	ID     int64  `json:"id"`
 	Name   string `json:"name"`
 	Email  string `json:"email"`
 	Pwd    string `json:"-"`
@@ -17,7 +17,7 @@ type User struct {
 }
 
 // Fetch a record from database and set to this
-func (u *User) Fetch(id int) error {
+func (u *User) Fetch(id int64) error {
 	var name, email, pwd, avatar string
 	row := db.DB.QueryRow("SELECT name, email, pwd, avatar FROM users WHERE id = $1", id)
 	if row == nil {
@@ -41,7 +41,7 @@ func (u *User) Fetch(id int) error {
 
 // Auth will receive email and pwd to auth this user and set data to this object
 func (u *User) Auth(email, pwd string) error {
-	var id int
+	var id int64
 	var name, avatar string
 
 	row := db.DB.QueryRow("SELECT id, name, avatar FROM users WHERE email = $1 AND pwd = $2", email, pwd)
@@ -79,7 +79,7 @@ func (u *User) Create() error {
 	id, _ := result.LastInsertId()
 
 	if id != 0 {
-		u.ID = int(id)
+		u.ID = id
 	}
 
 	return nil
@@ -96,7 +96,7 @@ func (u User) Clippings(take, from int) ([]*Clipping, error) {
 	var clippings []*Clipping
 
 	for rows.Next() {
-		var id int
+		var id int64
 		var content, bookID, pageAt string
 		err := rows.Scan(&id, &content, &bookID, &pageAt)
 		if err != nil {
@@ -113,4 +113,47 @@ func (u User) Clippings(take, from int) ([]*Clipping, error) {
 	}
 
 	return clippings, nil
+}
+
+// Comments will return that published comment user created
+func (u User) Comments(take, from int) ([]*Comment, error) {
+
+	query := `
+		SELECT comments.id, comments.belongs_to, comments.content, clippings.id, clippings.content, clippings.book_id, clippings.page_at
+		FROM comments, clippings
+		WHERE comments.created_by = $1 AND clippings.id = comments.belongs_to AND comments.enabled = TRUE
+		LIMIT $2 OFFSET $3
+	`
+
+	rows, err := db.DB.Query(query, u.ID, take, from)
+	if err != nil {
+		return nil, err
+	}
+
+	var comments []*Comment
+
+	for rows.Next() {
+		var commentID, commentBelongsTo, clippingID int64
+		var commentContent, clippingContent, clippingBookID, clippingPagtAt string
+		err := rows.Scan(&commentID, &commentBelongsTo, &commentContent, &clippingID, &clippingContent, &clippingBookID, &clippingPagtAt)
+		if err != nil {
+			return comments, err
+		}
+
+		clipping := Clipping{
+			ID:      clippingID,
+			Content: clippingContent,
+			BookID:  clippingBookID,
+			PageAt:  clippingPagtAt,
+		}
+
+		comments = append(comments, &Comment{
+			ID:        commentID,
+			BelongsTo: commentBelongsTo,
+			Content:   commentContent,
+			Clipping:  clipping,
+		})
+	}
+
+	return comments, nil
 }

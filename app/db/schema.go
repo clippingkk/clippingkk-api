@@ -30,6 +30,7 @@ const Schema = `
 		# user_id
 		created_by INT NOT NULL DEFAULT 0,
 		content VARCHAR(255) NOT NULL DEFAULT '',
+		enabled BOOLEAN NOT NULL DEFAULT TRUE,
 		created_at DATE NOT NULL DEFAULT NOW(),
 		updated_at DATE NOT NULL DEFAULT NOW()
 	);
