@@ -25,5 +25,9 @@ GET     /public/*filepath                       Static.Serve("public")
 # without having to add them to the routes table.
 # *       /:controller/:action                    :controller.:action
 
-POST    /api/login                                Auth.Login
-POST    /api/signup                               Auth.Signup
+POST    /api/auth/login                           Auth.Login
+POST    /api/auth/signup                          Auth.Signup
+GET     /api/users/:id/clippings                  Clipping.GetByUser
+POST    /api/clippings                            Clipping.Create
+GET     /api/clippings/:id/comments               Comment.GetByClipping
+POST    /api/comments/:id                         Comment.Create
