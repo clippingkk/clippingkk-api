@@ -8,8 +8,8 @@ const Schema = `
 		email VARCHAR(255) UNIQUE NOT NULL,
 		pwd VARCHAR(255) NOT NULL,
 		avatar VARCHAR(255) NOT NULL DEFAULT '',
-		created_at DATE NOT NULL DEFAULT NOW(),
-		updated_at DATE NOT NULL DEFAULT NOW()
+		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 	);
 
 	CREATE TABLE IF NOT EXIST clippings (
@@ -19,8 +19,8 @@ const Schema = `
 		page_at VARCHAR(255) NOT NULL DEFAULT '',
 		# user_id
 		created_by int NOT NULL DEFAULT 0,
-		created_at DATE NOT NULL DEFAULT NOW(),
-		updated_at DATE NOT NULL DEFAULT NOW()
+		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 	);
 
 	CREATE TABLE IF NOT EXIST comments (
@@ -31,16 +31,16 @@ const Schema = `
 		created_by INT NOT NULL DEFAULT 0,
 		content VARCHAR(255) NOT NULL DEFAULT '',
 		enabled BOOLEAN NOT NULL DEFAULT TRUE,
-		created_at DATE NOT NULL DEFAULT NOW(),
-		updated_at DATE NOT NULL DEFAULT NOW()
+		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 	);
 
 	 CREATE TABLE IF NOT EXIST collections (
 		id SERIAL PRIMARY KEY,
 		clip_id INT NOT NULL DEFAULT 0,
 		user_id INT NOT NULL DEFAULT 0,
-		created_at DATE NOT NULL DEFAULT NOW(),
-		updated_at DATE NOT NULL DEFAULT NOW()
+		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 	 );
 
 `

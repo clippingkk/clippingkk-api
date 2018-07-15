@@ -6,6 +6,7 @@ import (
 	"log"
 
 	"github.com/go-redis/redis"
+	_ "github.com/lib/pq"
 	"github.com/revel/revel"
 )
 
