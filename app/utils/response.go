@@ -1,9 +1,9 @@
 package utils
 
 type output struct {
-	status int
-	msg    string
-	data   interface{}
+	Status int         `json:"status"`
+	Msg    string      `json:"msg"`
+	Data   interface{} `json:"data"`
 }
 
 func JsonOutput(status int, err error, data interface{}) output {
@@ -15,9 +15,9 @@ func JsonOutput(status int, err error, data interface{}) output {
 	}
 
 	d := output{
-		status: status,
-		msg:    msg,
-		data:   data,
+		Status: status,
+		Msg:    msg,
+		Data:   data,
 	}
 
 	return d

@@ -2,7 +2,7 @@ package db
 
 // Schema is database create tables query
 const Schema = `
-	CREATE TABLE IF NOT EXIST users (
+	CREATE TABLE IF NOT EXISTS users (
 		id SERIAL PRIMARY KEY,
 		name VARCHAR(255) NOT NULL,
 		email VARCHAR(255) UNIQUE NOT NULL,
@@ -12,22 +12,23 @@ const Schema = `
 		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 	);
 
-	CREATE TABLE IF NOT EXIST clippings (
+	CREATE TABLE IF NOT EXISTS clippings (
 		id SERIAL PRIMARY KEY,
 		content VARCHAR(255) NOT NULL DEFAULT '',
 		book_id VARCHAR(255) NOT NULL DEFAULT '',
 		page_at VARCHAR(255) NOT NULL DEFAULT '',
-		# user_id
+		data_id VARCHAR(255) NOT NULL DEFAULT '',
+		-- user_id
 		created_by int NOT NULL DEFAULT 0,
 		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
 		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 	);
 
-	CREATE TABLE IF NOT EXIST comments (
+	CREATE TABLE IF NOT EXISTS comments (
 		id SERIAL PRIMARY KEY,
-		# clip_id
+		-- clip_id
 		belongs_to INT NOT NULL DEFAULT 0,
-		# user_id
+		-- user_id
 		created_by INT NOT NULL DEFAULT 0,
 		content VARCHAR(255) NOT NULL DEFAULT '',
 		enabled BOOLEAN NOT NULL DEFAULT TRUE,
@@ -35,12 +36,11 @@ const Schema = `
 		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 	);
 
-	 CREATE TABLE IF NOT EXIST collections (
+	 CREATE TABLE IF NOT EXISTS collections (
 		id SERIAL PRIMARY KEY,
 		clip_id INT NOT NULL DEFAULT 0,
 		user_id INT NOT NULL DEFAULT 0,
 		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
 		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 	 );
-
 `

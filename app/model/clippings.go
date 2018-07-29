@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"git.annatarhe.com/kindle-viewer/api/app/db"
+	"git.annatarhe.com/kindle-viewer/api/app/utils"
 )
 
 // Clipping is a book clipping item
@@ -22,7 +23,10 @@ func (c *Clipping) Create() error {
 		return errors.New("column should not be empty")
 	}
 
-	result, err := db.DB.Exec("INSERT INTO clippings(content, book_id, page_at, created_by) VALUES($1, $2, $3, $4) RETURNING id", c.Content, c.BookID, c.PageAt, c.CreatedBy)
+	result, err := db.DB.Exec(
+		"INSERT INTO clippings(content, book_id, page_at, created_by, data_id) VALUES($1, $2, $3, $4) RETURNING id",
+		c.Content, c.BookID, c.PageAt, c.CreatedBy, utils.Sha256Encode(c.Content+c.PageAt),
+	)
 	if err != nil {
 		return err
 	}

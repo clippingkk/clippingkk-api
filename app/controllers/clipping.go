@@ -31,8 +31,14 @@ func (c *Clipping) GetByUser() revel.Result {
 	return c.RenderJSON(utils.JsonOutput(200, nil, clippings))
 }
 
-func (c *Clipping) Create() revel.Result {
+// TODO
+func (c *Clipping) GetIDSByUser() revel.Result {
+	var ids []string
+	ids = append(ids, "1")
+	return c.RenderJSON(utils.JsonOutput(200, nil, ids))
+}
 
+func (c *Clipping) Create() revel.Result {
 	content := c.Params.Form.Get("content")
 	bookID := c.Params.Form.Get("bookId")
 	pageAt := c.Params.Form.Get("pageAt")
@@ -44,6 +50,8 @@ func (c *Clipping) Create() revel.Result {
 	if err != nil {
 		return c.RenderJSON(utils.JsonOutput(401, err, nil))
 	}
+	// TODO: check sha256 to determin the clipping has been saved or not
+
 	userID, _ := strconv.ParseInt(jwt.ID, 10, 64)
 
 	clipping := &model.Clipping{

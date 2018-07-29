@@ -12,8 +12,13 @@ type Auth struct {
 
 // Login with email and pwd
 func (c Auth) Login() revel.Result {
-	email := c.Params.Get("email")
-	pwd := c.Params.Get("password")
+	// email := c.Params.Get("email")
+	// pwd := c.Params.Get("pwd")
+	var jsonReq map[string]string
+	c.Params.BindJSON(&jsonReq)
+	email := jsonReq["email"]
+	pwd := jsonReq["pwd"]
+	revel.INFO.Println(email, pwd)
 
 	my := &model.User{}
 	err := my.Auth(email, pwd)
@@ -33,10 +38,17 @@ func (c Auth) Login() revel.Result {
 
 // Signup will register a new user
 func (c Auth) Signup() revel.Result {
-	name := c.Params.Get("name")
-	email := c.Params.Get("email")
-	pwd := c.Params.Get("pwd")
-	avatar := c.Params.Get("avatar")
+	var jsonReq map[string]string
+	// name := c.Params.Get("name")
+	// email := c.Params.Get("email")
+	// pwd := c.Params.Get("pwd")
+	// avatar := c.Params.Get("avatar")
+	c.Params.BindJSON(&jsonReq)
+	name := jsonReq["name"]
+	email := jsonReq["email"]
+	pwd := jsonReq["pwd"]
+	avatar := jsonReq["avatarUrl"]
+	revel.INFO.Println(name, email, pwd, avatar)
 
 	user := &model.User{
 		Name:   name,
@@ -46,6 +58,7 @@ func (c Auth) Signup() revel.Result {
 	}
 
 	if err := user.Create(); err != nil {
+		revel.INFO.Println(err.Error())
 		return c.RenderJSON(utils.JsonOutput(500, err, nil))
 	}
 
