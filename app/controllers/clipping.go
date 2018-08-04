@@ -31,37 +31,74 @@ func (c *Clipping) GetByUser() revel.Result {
 	return c.RenderJSON(utils.JsonOutput(200, nil, clippings))
 }
 
-// TODO
+// TODO pagigation
 func (c *Clipping) GetIDSByUser() revel.Result {
 	var ids []string
+
 	ids = append(ids, "1")
 	return c.RenderJSON(utils.JsonOutput(200, nil, ids))
 }
 
+type localClippingItem struct {
+	Content string `json:"content"`
+	BookID  string `json:"bookId"`
+	PageAt  string `json:"pageAt"`
+}
+
 func (c *Clipping) Create() revel.Result {
-	content := c.Params.Form.Get("content")
-	bookID := c.Params.Form.Get("bookId")
-	pageAt := c.Params.Form.Get("pageAt")
+	var clippingItem localClippingItem
+	c.Params.BindJSON(&clippingItem)
 
 	token := c.Request.Header.Get("jwt-token")
-
 	jwt, err := utils.TokenParser(token)
 
 	if err != nil {
 		return c.RenderJSON(utils.JsonOutput(401, err, nil))
 	}
-	// TODO: check sha256 to determin the clipping has been saved or not
 
 	userID, _ := strconv.ParseInt(jwt.ID, 10, 64)
 
 	clipping := &model.Clipping{
-		Content:   content,
-		BookID:    bookID,
-		PageAt:    pageAt,
+		Content:   clippingItem.Content,
+		BookID:    clippingItem.BookID,
+		PageAt:    clippingItem.PageAt,
 		CreatedBy: userID,
 	}
 	if err := clipping.Create(); err != nil {
 		return c.RenderJSON(utils.JsonOutput(500, err, nil))
 	}
 	return c.RenderJSON(utils.JsonOutput(200, nil, clipping))
+}
+
+type localClippings struct {
+	Clippings []localClippingItem `json:"clippings"`
+}
+
+func (c *Clipping) MultipCreate() revel.Result {
+	var data localClippings
+
+	results := []model.Clipping{}
+	c.Params.BindJSON(&data)
+	token := c.Request.Header.Get("jwt-token")
+	jwt, err := utils.TokenParser(token)
+	if err != nil {
+		return c.RenderJSON(utils.JsonOutput(401, err, nil))
+	}
+	userID, _ := strconv.ParseInt(jwt.ID, 10, 64)
+
+	for _, item := range data.Clippings {
+		clipping := &model.Clipping{
+			Content:   item.Content,
+			BookID:    item.BookID,
+			PageAt:    item.PageAt,
+			CreatedBy: userID,
+		}
+		if err := clipping.Create(); err != nil {
+			return c.RenderJSON(utils.JsonOutput(500, err, nil))
+		}
+		results = append(results, *clipping)
+	}
+
+	return c.RenderJSON(utils.JsonOutput(200, nil, results))
+
 }

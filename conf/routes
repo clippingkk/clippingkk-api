@@ -29,5 +29,6 @@ POST    /api/auth/login                           Auth.Login
 POST    /api/auth/signup                          Auth.Signup
 GET     /api/users/:id/clippings                  Clipping.GetByUser
 POST    /api/clippings                            Clipping.Create
+POST    /api/clippings-multip                     Clipping.MultipCreate
 GET     /api/clippings/:id/comments               Comment.GetByClipping
 POST    /api/comments/:id                         Comment.Create

@@ -86,6 +86,14 @@ func (u *User) Create() error {
 	return nil
 }
 
+// TODO
+func (u User) ClippingIDs(offset int) ([]string, error) {
+
+	ids := []string{"1", "2"}
+
+	return ids, nil
+}
+
 // Clippings will take clippings that created by this user
 func (u User) Clippings(take, from int) ([]*Clipping, error) {
 
