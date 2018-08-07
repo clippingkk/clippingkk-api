@@ -97,7 +97,7 @@ func (u User) ClippingIDs(offset int) ([]string, error) {
 // Clippings will take clippings that created by this user
 func (u User) Clippings(take, from int) ([]*Clipping, error) {
 
-	rows, err := db.DB.Query("SELECT id, content, book_id, page_at FROM clippings WHERE created_by = $1 LIMIT $2 OFFSET $3", u.ID, take, from)
+	rows, err := db.DB.Query("SELECT id, title, content, book_id, page_at FROM clippings WHERE created_by = $1 LIMIT $2 OFFSET $3", u.ID, take, from)
 	if err != nil {
 		return nil, err
 	}
@@ -106,14 +106,15 @@ func (u User) Clippings(take, from int) ([]*Clipping, error) {
 
 	for rows.Next() {
 		var id int64
-		var content, bookID, pageAt string
-		err := rows.Scan(&id, &content, &bookID, &pageAt)
+		var title, content, bookID, pageAt string
+		err := rows.Scan(&id, &title, &content, &bookID, &pageAt)
 		if err != nil {
 			return clippings, err
 		}
 
 		clippings = append(clippings, &Clipping{
 			ID:        id,
+			Title:     title,
 			Content:   content,
 			BookID:    bookID,
 			PageAt:    pageAt,

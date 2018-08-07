@@ -40,6 +40,7 @@ func (c *Clipping) GetIDSByUser() revel.Result {
 }
 
 type localClippingItem struct {
+	Title   string `json:"title"`
 	Content string `json:"content"`
 	BookID  string `json:"bookId"`
 	PageAt  string `json:"pageAt"`
@@ -59,6 +60,7 @@ func (c *Clipping) Create() revel.Result {
 	userID, _ := strconv.ParseInt(jwt.ID, 10, 64)
 
 	clipping := &model.Clipping{
+		Title:     clippingItem.Title,
 		Content:   clippingItem.Content,
 		BookID:    clippingItem.BookID,
 		PageAt:    clippingItem.PageAt,
@@ -88,6 +90,7 @@ func (c *Clipping) MultipCreate() revel.Result {
 
 	for _, item := range data.Clippings {
 		clipping := &model.Clipping{
+			Title:     item.Title,
 			Content:   item.Content,
 			BookID:    item.BookID,
 			PageAt:    item.PageAt,

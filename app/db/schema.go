@@ -14,6 +14,7 @@ const Schema = `
 
 	CREATE TABLE IF NOT EXISTS clippings (
 		id SERIAL PRIMARY KEY,
+		title VARCHAR(255) NOT NULL DEFAULT '',
 		content VARCHAR(255) NOT NULL DEFAULT '',
 		book_id VARCHAR(255) NOT NULL DEFAULT '',
 		page_at VARCHAR(255) NOT NULL DEFAULT '',

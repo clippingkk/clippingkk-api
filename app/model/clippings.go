@@ -10,6 +10,7 @@ import (
 // Clipping is a book clipping item
 type Clipping struct {
 	ID      int64  `json:"id"`
+	Title   string `json:"title"`
 	Content string `json:"content"`
 	BookID  string `json:"bookId"`
 	PageAt  string `json:"pageAt"`
@@ -24,8 +25,8 @@ func (c *Clipping) Create() error {
 	}
 
 	result, err := db.DB.Exec(
-		"INSERT INTO clippings(content, book_id, page_at, created_by, data_id) VALUES($1, $2, $3, $4) RETURNING id",
-		c.Content, c.BookID, c.PageAt, c.CreatedBy, utils.Sha256Encode(c.Content+c.PageAt),
+		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id) VALUES($1, $2, $3, $4) RETURNING id",
+		c.Title, c.Content, c.BookID, c.PageAt, c.CreatedBy, utils.Sha256Encode(c.Content+c.PageAt),
 	)
 	if err != nil {
 		return err
