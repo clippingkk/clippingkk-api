@@ -66,7 +66,7 @@ func (c *Clipping) Create() revel.Result {
 		PageAt:    clippingItem.PageAt,
 		CreatedBy: userID,
 	}
-	if err := clipping.Create(); err != nil {
+	if err := clipping.Create(userID); err != nil {
 		return c.RenderJSON(utils.JsonOutput(500, err, nil))
 	}
 	return c.RenderJSON(utils.JsonOutput(200, nil, clipping))
@@ -96,7 +96,7 @@ func (c *Clipping) MultipCreate() revel.Result {
 			PageAt:    item.PageAt,
 			CreatedBy: userID,
 		}
-		if err := clipping.Create(); err != nil {
+		if err := clipping.Create(userID); err != nil {
 			return c.RenderJSON(utils.JsonOutput(500, err, nil))
 		}
 		results = append(results, *clipping)

@@ -3,6 +3,8 @@ package model
 import (
 	"errors"
 
+	"github.com/revel/revel"
+
 	"git.annatarhe.com/kindle-viewer/api/app/db"
 	"git.annatarhe.com/kindle-viewer/api/app/utils"
 )
@@ -18,25 +20,34 @@ type Clipping struct {
 	CreatedBy int64 `json:"createdBy"`
 }
 
+type existClipping struct {
+	ID int64 `json:"id"`
+}
+
 // Create a clipping
-func (c *Clipping) Create() error {
+func (c *Clipping) Create(userID int64) error {
 	if c.Content == "" || c.BookID == "" || c.PageAt == "" || c.CreatedBy == 0 {
 		return errors.New("column should not be empty")
 	}
 
-	result, err := db.DB.Exec(
-		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id) VALUES($1, $2, $3, $4) RETURNING id",
-		c.Title, c.Content, c.BookID, c.PageAt, c.CreatedBy, utils.Sha256Encode(c.Content+c.PageAt),
+	dataID := utils.Sha256Encode(c.Content + c.PageAt)
+
+	var exist existClipping
+
+	db.DB.Get(&exist, "SELECT id FROM clippings WHERE data_id=$1 AND created_by=$2", dataID, userID)
+
+	if exist.ID != 0 {
+		revel.INFO.Println("already exist", dataID, exist.ID)
+		return nil
+	}
+
+	_, err := db.DB.Exec(
+		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING id",
+		c.Title, c.Content, c.BookID, c.PageAt, c.CreatedBy, dataID,
 	)
 	if err != nil {
 		return err
 	}
-
-	id, _ := result.LastInsertId()
-	if id != 0 {
-		c.ID = id
-	}
-
 	return nil
 }
 

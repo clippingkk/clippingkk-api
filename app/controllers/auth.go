@@ -10,10 +10,13 @@ type Auth struct {
 	*revel.Controller
 }
 
+type profileWithToken struct {
+	Profile model.User `json:"profile"`
+	Token   string     `json:"token"`
+}
+
 // Login with email and pwd
 func (c Auth) Login() revel.Result {
-	// email := c.Params.Get("email")
-	// pwd := c.Params.Get("pwd")
 	var jsonReq map[string]string
 	c.Params.BindJSON(&jsonReq)
 	email := jsonReq["email"]
@@ -28,12 +31,15 @@ func (c Auth) Login() revel.Result {
 
 	token, err := utils.TokenGenerator(my.ID)
 
+	revel.INFO.Println(token, err)
 	if err != nil {
 		return c.RenderJSON(utils.JsonOutput(500, err, nil))
 	}
-	my.Token = token
 
-	return c.RenderJSON(utils.JsonOutput(200, nil, my))
+	return c.RenderJSON(utils.JsonOutput(200, nil, profileWithToken{
+		Profile: *my,
+		Token:   token,
+	}))
 }
 
 // Signup will register a new user
@@ -68,6 +74,8 @@ func (c Auth) Signup() revel.Result {
 		return c.RenderJSON(utils.JsonOutput(500, err, nil))
 	}
 
-	user.Token = token
-	return c.RenderJSON(utils.JsonOutput(200, nil, user))
+	return c.RenderJSON(utils.JsonOutput(200, nil, profileWithToken{
+		Profile: *user,
+		Token:   token,
+	}))
 }

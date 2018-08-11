@@ -1,9 +1,10 @@
 package db
 
 import (
-	"database/sql"
 	"fmt"
 	"log"
+
+	"github.com/jmoiron/sqlx"
 
 	"github.com/go-redis/redis"
 	_ "github.com/lib/pq"
@@ -11,7 +12,7 @@ import (
 )
 
 // DB postgres instance
-var DB *sql.DB
+var DB *sqlx.DB
 
 // Redis redis client instance
 var Redis *redis.Client
@@ -29,15 +30,12 @@ func InitDB() {
 	}
 
 	dbPath := fmt.Sprintf("host=%s user=%s password=%s dbname=%s sslmode=disable", host, username, pwd, dbname)
-	db, err := sql.Open("postgres", dbPath)
+	db, err := sqlx.Connect("postgres", dbPath)
 	if err != nil {
 		panic(err)
 	}
 	log.Println(db)
-
-	if _, err := db.Exec(Schema); err != nil {
-		revel.INFO.Println(err.Error())
-	}
+	db.MustExec(Schema)
 
 	DB = db
 

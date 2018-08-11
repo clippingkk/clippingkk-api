@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"git.annatarhe.com/kindle-viewer/api/app/db"
+	"git.annatarhe.com/kindle-viewer/api/app/utils"
 	"github.com/revel/revel"
 )
 
@@ -14,7 +15,6 @@ type User struct {
 	Email  string `json:"email"`
 	Pwd    string `json:"-"`
 	Avatar string `json:"avatar"`
-	Token  string `json:"token"`
 }
 
 // Fetch a record from database and set to this
@@ -42,26 +42,13 @@ func (u *User) Fetch(id int64) error {
 
 // Auth will receive email and pwd to auth this user and set data to this object
 func (u *User) Auth(email, pwd string) error {
-	var id int64
-	var name, avatar string
-
-	row := db.DB.QueryRow("SELECT id, name, avatar FROM users WHERE email = $1 AND pwd = $2", email, pwd)
-	if row == nil {
-		revel.INFO.Println("no record")
-		return nil
-	}
-
-	err := row.Scan(&id, &name, &avatar)
+	err := db.DB.Get(u, "SELECT id, name, email, pwd, avatar FROM users WHERE email=$1 AND pwd=$2", email, utils.Sha256Encode(pwd))
 	if err != nil {
+		revel.INFO.Println("no record", err)
 		return err
 	}
 
-	u.ID = id
-	u.Name = name
-	u.Email = email
-	u.Pwd = pwd
-	u.Avatar = avatar
-
+	revel.INFO.Println(err, u, email, pwd)
 	return nil
 }
 
@@ -71,13 +58,17 @@ func (u *User) Create() error {
 		return errors.New("column should not be empty")
 	}
 
-	result, err := db.DB.Exec("INSERT INTO users(name, email, pwd, avatar) VALUES($1, $2, $3, $4) RETURNING id")
+	result, err := db.DB.Exec("INSERT INTO users(name, email, pwd, avatar) VALUES($1, $2, $3, $4) RETURNING id",
+		u.Name, u.Email, utils.Sha256Encode(u.Pwd), u.Avatar)
 
 	if err != nil {
 		return err
 	}
 
-	id, _ := result.LastInsertId()
+	id, err := result.LastInsertId()
+	if err != nil {
+		return err
+	}
 
 	if id != 0 {
 		u.ID = id

@@ -28,7 +28,10 @@ func TokenGenerator(id int64) (string, error) {
 		"id": id,
 	})
 
-	return token.SignedString(revel.Config.StringDefault("app.secret", "hello"))
+	secret := revel.Config.StringDefault("app.secret", "hello")
+
+	revel.INFO.Println(secret)
+	return token.SignedString([]byte(secret))
 }
 
 func TokenParser(tokenString string) (JWTContent, error) {
