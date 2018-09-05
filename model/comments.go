@@ -3,7 +3,7 @@ package model
 import (
 	"errors"
 
-	"git.annatarhe.com/kindle-viewer/api/app/db"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 )
 
 // Comment is a sub content that belongs to a clip

@@ -1,4 +1,4 @@
-package utils
+package handler
 
 type output struct {
 	Status int         `json:"status"`
@@ -6,8 +6,7 @@ type output struct {
 	Data   interface{} `json:"data"`
 }
 
-func JsonOutput(status int, err error, data interface{}) output {
-
+func jsonOutput(status int, err error, data interface{}) output {
 	msg := ""
 
 	if err != nil {

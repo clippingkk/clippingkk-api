@@ -1,3 +1,1 @@
-## Kindle viewer API
-
-built with revel
+## clippingkk api

@@ -2,10 +2,10 @@ package model
 
 import (
 	"errors"
+	"log"
 
-	"git.annatarhe.com/kindle-viewer/api/app/db"
-	"git.annatarhe.com/kindle-viewer/api/app/utils"
-	"github.com/revel/revel"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
 )
 
 // User is a database related model
@@ -22,7 +22,7 @@ func (u *User) Fetch(id int64) error {
 	var name, email, pwd, avatar string
 	row := db.DB.QueryRow("SELECT name, email, pwd, avatar FROM users WHERE id = $1", id)
 	if row == nil {
-		revel.INFO.Println("no record")
+		log.Println("no record")
 		return nil
 	}
 
@@ -44,11 +44,11 @@ func (u *User) Fetch(id int64) error {
 func (u *User) Auth(email, pwd string) error {
 	err := db.DB.Get(u, "SELECT id, name, email, pwd, avatar FROM users WHERE email=$1 AND pwd=$2", email, utils.Sha256Encode(pwd))
 	if err != nil {
-		revel.INFO.Println("no record", err)
+		log.Println("no record", err)
 		return err
 	}
 
-	revel.INFO.Println(err, u, email, pwd)
+	log.Println(err, u, email, pwd)
 	return nil
 }
 

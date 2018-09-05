@@ -2,11 +2,10 @@ package model
 
 import (
 	"errors"
+	"log"
 
-	"github.com/revel/revel"
-
-	"git.annatarhe.com/kindle-viewer/api/app/db"
-	"git.annatarhe.com/kindle-viewer/api/app/utils"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
 )
 
 // Clipping is a book clipping item
@@ -37,7 +36,7 @@ func (c *Clipping) Create(userID int64) error {
 	db.DB.Get(&exist, "SELECT id FROM clippings WHERE data_id=$1 AND created_by=$2", dataID, userID)
 
 	if exist.ID != 0 {
-		revel.INFO.Println("already exist", dataID, exist.ID)
+		log.Println("already exist", dataID, exist.ID)
 		return nil
 	}
 

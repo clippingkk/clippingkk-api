@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"io"
 
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
 	jwt "github.com/dgrijalva/jwt-go"
-	"github.com/revel/revel"
 )
 
 type JWTContent struct {
@@ -28,10 +28,7 @@ func TokenGenerator(id int64) (string, error) {
 		"id": id,
 	})
 
-	secret := revel.Config.StringDefault("app.secret", "hello")
-
-	revel.INFO.Println(secret)
-	return token.SignedString([]byte(secret))
+	return token.SignedString([]byte(config.JWTSecret))
 }
 
 func TokenParser(tokenString string) (JWTContent, error) {
@@ -39,7 +36,7 @@ func TokenParser(tokenString string) (JWTContent, error) {
 		ID: "-1",
 	}
 
-	if revel.DevMode {
+	if config.IsDev {
 		tokenContent.ID = "6"
 		return tokenContent, nil
 	}
@@ -51,7 +48,7 @@ func TokenParser(tokenString string) (JWTContent, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("Unexpected signing method: %v", token.Header["alg"])
 		}
-		return revel.Config.StringDefault("app.secret", "hello"), nil
+		return config.JWTSecret, nil
 	})
 
 	if err != nil {
