@@ -27,7 +27,7 @@ func main() {
 
 	r.Use(middleware.HttpLog)
 	r.HandleFunc("/health", HealthCheckHandler).Methods(utils.HTTP_GET)
-	r.HandleFunc("/auth/login", handler.Login) // .Methods(utils.HTTP_POST)
+	r.HandleFunc("/auth/login", handler.Login).Methods(utils.HTTP_POST)
 	r.Use(middleware.AuthMiddleware)
 
 	log.Println("Server running on ", config.APIPort)

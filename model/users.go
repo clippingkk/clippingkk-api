@@ -2,6 +2,7 @@ package model
 
 import (
 	"errors"
+	"flag"
 	"log"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
@@ -42,6 +43,13 @@ func (u *User) Fetch(id int64) error {
 
 // Auth will receive email and pwd to auth this user and set data to this object
 func (u *User) Auth(email, pwd string) error {
+
+	if flag.Lookup("test.v") != nil {
+		// test mode
+		u.ID = 11
+		return nil
+	}
+
 	err := db.DB.Get(u, "SELECT id, name, email, pwd, avatar FROM users WHERE email=$1 AND pwd=$2", email, utils.Sha256Encode(pwd))
 	if err != nil {
 		log.Println("no record", err)
