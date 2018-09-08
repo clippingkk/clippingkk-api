@@ -25,9 +25,19 @@ func HealthCheckHandler(w http.ResponseWriter, r *http.Request) {
 func main() {
 	r := mux.NewRouter().PathPrefix("/api/").Subrouter()
 
+	commentHandler := handler.CommentHandler{}
+	clippingHandler := handler.ClippingHandler{}
+	authHandler := handler.AuthHandler{}
+
 	r.Use(middleware.HttpLog)
 	r.HandleFunc("/health", HealthCheckHandler).Methods(utils.HTTP_GET)
-	r.HandleFunc("/auth/login", handler.Login).Methods(utils.HTTP_POST)
+	r.HandleFunc("/auth/login", authHandler.Login).Methods(utils.HTTP_POST)
+	r.HandleFunc("/auth/signup", authHandler.Signup).Methods(utils.HTTP_POST)
+	r.HandleFunc("/users/{id:[0-9]+}/clippings", clippingHandler.GetByUser).Methods(utils.HTTP_GET)
+	r.HandleFunc("/clippings", clippingHandler.GetIDSByUser).Methods(utils.HTTP_POST)
+	r.HandleFunc("/clippings-multip", clippingHandler.MultipCreate).Methods(utils.HTTP_POST)
+	r.HandleFunc("/clippings/{id:[0-9]+}/comments", commentHandler.GetByClipping).Methods(utils.HTTP_GET)
+	r.HandleFunc("/comments/{id:[0-9]+}", commentHandler.Create).Methods(utils.HTTP_POST)
 	r.Use(middleware.AuthMiddleware)
 
 	log.Println("Server running on ", config.APIPort)
