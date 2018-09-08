@@ -76,7 +76,7 @@ func (a AuthHandler) Signup(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	sendResponse(w, newJsonOutput(http.StatusBadGateway, err, profileWithToken{
+	sendResponse(w, newJsonOutput(http.StatusOK, err, profileWithToken{
 		Profile: *user,
 		Token:   token,
 	}))

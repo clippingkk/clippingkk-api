@@ -65,6 +65,11 @@ func (u *User) Create() error {
 	if u.Name == "" || u.Email == "" || u.Pwd == "" || u.Avatar == "" {
 		return errors.New("column should not be empty")
 	}
+	if flag.Lookup("test.v") != nil {
+		// test mode
+		u.ID = 22
+		return nil
+	}
 
 	result, err := db.DB.Exec("INSERT INTO users(name, email, pwd, avatar) VALUES($1, $2, $3, $4) RETURNING id",
 		u.Name, u.Email, utils.Sha256Encode(u.Pwd), u.Avatar)

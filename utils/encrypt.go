@@ -16,7 +16,6 @@ type JWTContent struct {
 }
 
 func Sha256Encode(pwd string) string {
-
 	h := sha256.New()
 	io.WriteString(h, pwd)
 	return hex.EncodeToString(h.Sum(nil))
