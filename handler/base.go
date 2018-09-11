@@ -12,7 +12,7 @@ type output struct {
 	Data   interface{} `json:"data"`
 }
 
-func newJsonOutput(status int, err error, data interface{}) output {
+func newJSONOutput(status int, err error, data interface{}) output {
 	msg := ""
 
 	if err != nil {

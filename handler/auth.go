@@ -21,7 +21,7 @@ func (a AuthHandler) Login(w http.ResponseWriter, req *http.Request) {
 
 	if err := json.NewDecoder(req.Body).Decode(&jsonReq); err != nil {
 		log.Println(err)
-		sendResponse(w, newJsonOutput(http.StatusBadRequest, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusBadRequest, err, nil))
 		return
 	}
 	email := jsonReq["email"]
@@ -31,13 +31,13 @@ func (a AuthHandler) Login(w http.ResponseWriter, req *http.Request) {
 	my := &model.User{}
 	err := my.Auth(email, pwd)
 	if err != nil {
-		sendResponse(w, newJsonOutput(http.StatusForbidden, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusForbidden, err, nil))
 		return
 	}
 
 	token, _ := utils.TokenGenerator(my.ID)
 	log.Println(token)
-	sendResponse(w, newJsonOutput(http.StatusOK, nil, profileWithToken{
+	sendResponse(w, newJSONOutput(http.StatusOK, nil, profileWithToken{
 		Profile: *my,
 		Token:   token,
 	}))
@@ -48,7 +48,7 @@ func (a AuthHandler) Signup(w http.ResponseWriter, req *http.Request) {
 	var jsonReq map[string]string
 	if err := json.NewDecoder(req.Body).Decode(&jsonReq); err != nil {
 		log.Println(err)
-		sendResponse(w, newJsonOutput(http.StatusBadRequest, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusBadRequest, err, nil))
 		return
 	}
 	name := jsonReq["name"]
@@ -65,18 +65,18 @@ func (a AuthHandler) Signup(w http.ResponseWriter, req *http.Request) {
 
 	if err := user.Create(); err != nil {
 		log.Println(err)
-		sendResponse(w, newJsonOutput(http.StatusBadGateway, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
 		return
 	}
 
 	token, err := utils.TokenGenerator(user.ID)
 
 	if err != nil {
-		sendResponse(w, newJsonOutput(http.StatusBadGateway, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
 		return
 	}
 
-	sendResponse(w, newJsonOutput(http.StatusOK, err, profileWithToken{
+	sendResponse(w, newJSONOutput(http.StatusOK, err, profileWithToken{
 		Profile: *user,
 		Token:   token,
 	}))

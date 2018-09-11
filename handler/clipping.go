@@ -29,11 +29,11 @@ func (c ClippingHandler) GetByUser(w http.ResponseWriter, req *http.Request) {
 	clippings, err := user.Clippings(take, from)
 
 	if err != nil {
-		sendResponse(w, newJsonOutput(http.StatusBadGateway, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
 		return
 	}
 
-	sendResponse(w, newJsonOutput(http.StatusOK, nil, clippings))
+	sendResponse(w, newJSONOutput(http.StatusOK, nil, clippings))
 }
 
 // TODO pagigation
@@ -41,7 +41,7 @@ func (c ClippingHandler) GetIDSByUser(w http.ResponseWriter, req *http.Request) 
 	var ids []string
 
 	ids = append(ids, "1")
-	sendResponse(w, newJsonOutput(http.StatusOK, nil, ids))
+	sendResponse(w, newJSONOutput(http.StatusOK, nil, ids))
 }
 
 type localClippingItem struct {
@@ -56,14 +56,14 @@ func (c ClippingHandler) Create(w http.ResponseWriter, req *http.Request) {
 
 	if err := json.NewDecoder(req.Body).Decode(&clippingItem); err != nil {
 		log.Println(err)
-		sendResponse(w, newJsonOutput(http.StatusBadRequest, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusBadRequest, err, nil))
 		return
 	}
 	token := req.Header.Get("jwt-token")
 	jwt, err := utils.TokenParser(token)
 
 	if err != nil {
-		sendResponse(w, newJsonOutput(http.StatusForbidden, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusForbidden, err, nil))
 		return
 	}
 
@@ -77,10 +77,10 @@ func (c ClippingHandler) Create(w http.ResponseWriter, req *http.Request) {
 		CreatedBy: userID,
 	}
 	if err := clipping.Create(userID); err != nil {
-		sendResponse(w, newJsonOutput(http.StatusForbidden, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusForbidden, err, nil))
 		return
 	}
-	sendResponse(w, newJsonOutput(http.StatusOK, nil, clipping))
+	sendResponse(w, newJSONOutput(http.StatusOK, nil, clipping))
 }
 
 type localClippings struct {
@@ -93,7 +93,7 @@ func (c ClippingHandler) MultipCreate(w http.ResponseWriter, req *http.Request) 
 	results := []model.Clipping{}
 	if err := json.NewDecoder(req.Body).Decode(&data); err != nil {
 		log.Println(err)
-		sendResponse(w, newJsonOutput(http.StatusBadRequest, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusBadRequest, err, nil))
 		return
 	}
 
@@ -101,7 +101,7 @@ func (c ClippingHandler) MultipCreate(w http.ResponseWriter, req *http.Request) 
 
 	jwt, err := utils.TokenParser(token)
 	if err != nil {
-		sendResponse(w, newJsonOutput(http.StatusForbidden, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusForbidden, err, nil))
 		return
 	}
 	userID, _ := strconv.ParseInt(jwt.ID, 10, 64)
@@ -115,12 +115,11 @@ func (c ClippingHandler) MultipCreate(w http.ResponseWriter, req *http.Request) 
 			CreatedBy: userID,
 		}
 		if err := clipping.Create(userID); err != nil {
-			sendResponse(w, newJsonOutput(http.StatusBadGateway, err, nil))
+			sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
 			return
 		}
 		results = append(results, *clipping)
 	}
 
-	sendResponse(w, newJsonOutput(http.StatusOK, nil, results))
-
+	sendResponse(w, newJSONOutput(http.StatusOK, nil, results))
 }

@@ -1,0 +1,20 @@
+version: '2'
+services:
+    db:
+        image: postgres
+        volumes:
+            - ~/sites/clippingkk-api/data:/var/lib/postgresql/data
+        environment:
+            - POSTGRES_PASSWORD=admin
+            - POSTGRES_DB=clippingkk
+    api-server:
+        image: busybox
+        volumes:
+            ~/sites/clippingkk-api/server:/go
+        command: /go/up-clippingkk-api
+        ports:
+            - "9654:9654"
+        depends_on:
+            - db
+        links:
+            - db

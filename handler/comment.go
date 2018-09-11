@@ -28,10 +28,10 @@ func (c CommentHandler) GetByClipping(w http.ResponseWriter, req *http.Request) 
 	comments, err := clipping.Comments(take, from)
 
 	if err != nil {
-		sendResponse(w, newJsonOutput(http.StatusBadGateway, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
 		return
 	}
-	sendResponse(w, newJsonOutput(http.StatusOK, nil, comments))
+	sendResponse(w, newJSONOutput(http.StatusOK, nil, comments))
 }
 
 type localCommentType struct {
@@ -44,14 +44,14 @@ func (c CommentHandler) Create(w http.ResponseWriter, req *http.Request) {
 
 	if err := json.NewDecoder(req.Body).Decode(&postComment); err != nil {
 		log.Println(err)
-		sendResponse(w, newJsonOutput(http.StatusBadRequest, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusBadRequest, err, nil))
 		return
 	}
 	token := req.Header.Get("jwt-token")
 	jwt, err := utils.TokenParser(token)
 
 	if err != nil {
-		sendResponse(w, newJsonOutput(http.StatusForbidden, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusForbidden, err, nil))
 		return
 	}
 	userID, _ := strconv.ParseInt(jwt.ID, 10, 64)
@@ -62,8 +62,8 @@ func (c CommentHandler) Create(w http.ResponseWriter, req *http.Request) {
 		CreatedBy: userID,
 	}
 	if err := comment.Create(); err != nil {
-		sendResponse(w, newJsonOutput(http.StatusBadGateway, err, nil))
+		sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
 		return
 	}
-	sendResponse(w, newJsonOutput(http.StatusOK, nil, comment))
+	sendResponse(w, newJSONOutput(http.StatusOK, nil, comment))
 }

@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/handler"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/middleware"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
@@ -39,6 +40,7 @@ func main() {
 	r.HandleFunc("/clippings/{id:[0-9]+}/comments", commentHandler.GetByClipping).Methods(utils.HTTP_GET)
 	r.HandleFunc("/comments/{id:[0-9]+}", commentHandler.Create).Methods(utils.HTTP_POST)
 	r.Use(middleware.AuthMiddleware)
+	db.InitDB()
 
 	log.Println("Server running on ", config.APIPort)
 	log.Fatal(http.ListenAndServe(config.APIPort, r))
