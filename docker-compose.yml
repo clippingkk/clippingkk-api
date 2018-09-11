@@ -10,7 +10,7 @@ services:
     api-server:
         image: busybox
         volumes:
-            ~/sites/clippingkk-api/server:/go
+            - ~/sites/clippingkk-api/server:/go
         command: /go/up-clippingkk-api
         ports:
             - "9654:9654"
