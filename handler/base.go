@@ -34,8 +34,9 @@ func sendResponse(w http.ResponseWriter, data output) error {
 		log.Println(err.Error())
 		return err
 	}
-	w.WriteHeader(http.StatusOK)
 	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	log.Println(string(result))
 	w.Write(result)
 	return nil
 }

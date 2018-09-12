@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"git.annatarhe.com/kindle-viewer/api/app/utils"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
 	"github.com/gorilla/mux"
 )
 
@@ -98,6 +98,7 @@ func (c ClippingHandler) MultipCreate(w http.ResponseWriter, req *http.Request) 
 	}
 
 	token := req.Header.Get("jwt-token")
+	log.Println("token", token)
 
 	jwt, err := utils.TokenParser(token)
 	if err != nil {

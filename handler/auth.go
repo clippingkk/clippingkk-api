@@ -55,6 +55,7 @@ func (a AuthHandler) Signup(w http.ResponseWriter, req *http.Request) {
 	email := jsonReq["email"]
 	pwd := jsonReq["pwd"]
 	avatar := jsonReq["avatarUrl"]
+	log.Println(jsonReq)
 
 	user := &model.User{
 		Name:   name,

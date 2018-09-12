@@ -71,14 +71,13 @@ func (u *User) Create() error {
 		return nil
 	}
 
-	result, err := db.DB.Exec("INSERT INTO users(name, email, pwd, avatar) VALUES($1, $2, $3, $4) RETURNING id",
-		u.Name, u.Email, utils.Sha256Encode(u.Pwd), u.Avatar)
+	result := db.DB.QueryRow(
+		"INSERT INTO users(name, email, pwd, avatar) VALUES($1, $2, $3, $4) RETURNING id",
+		u.Name, u.Email, utils.Sha256Encode(u.Pwd), u.Avatar,
+	)
+	var id int64
 
-	if err != nil {
-		return err
-	}
-
-	id, err := result.LastInsertId()
+	err := result.Scan(&id)
 	if err != nil {
 		return err
 	}
