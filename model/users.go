@@ -18,10 +18,31 @@ type User struct {
 	Avatar string `json:"avatar"`
 }
 
+type UserService interface {
+	Get(user *User) error
+	Auth(user *User) error
+	Create(user *User) error
+	Clippings(uid int64, take, from int) ([]*Clipping, error)
+	Comments(uid int64, take, from int) ([]*Comment, error)
+	// ClippingsHasUpdate 客户端用户存在的长度，以这个长度和服务端做对比来判断客户端是否需要更新
+	ClippingsHasUpdate(uid int64, index int) (bool, error)
+}
+
+type userService struct {
+}
+
+func NewUserService() UserService {
+	return &userService{}
+}
+
 // Fetch a record from database and set to this
-func (u *User) Fetch(id int64) error {
+func (s *userService) Get(u *User) error {
+	if u.ID == 0 {
+		return errors.New("user id are required")
+	}
+
 	var name, email, pwd, avatar string
-	row := db.DB.QueryRow("SELECT name, email, pwd, avatar FROM users WHERE id = $1", id)
+	row := db.DB.QueryRow("SELECT name, email, pwd, avatar FROM users WHERE id = $1", u.ID)
 	if row == nil {
 		log.Println("no record")
 		return nil
@@ -32,7 +53,6 @@ func (u *User) Fetch(id int64) error {
 		return err
 	}
 
-	u.ID = id
 	u.Name = name
 	u.Email = email
 	u.Pwd = pwd
@@ -42,7 +62,10 @@ func (u *User) Fetch(id int64) error {
 }
 
 // Auth will receive email and pwd to auth this user and set data to this object
-func (u *User) Auth(email, pwd string) error {
+func (s *userService) Auth(u *User) error {
+	if u.Email == "" || u.Pwd == "" {
+		return errors.New("email and password are required")
+	}
 
 	if flag.Lookup("test.v") != nil {
 		// test mode
@@ -50,18 +73,18 @@ func (u *User) Auth(email, pwd string) error {
 		return nil
 	}
 
-	err := db.DB.Get(u, "SELECT id, name, email, pwd, avatar FROM users WHERE email=$1 AND pwd=$2", email, utils.Sha256Encode(pwd))
+	err := db.DB.Get(u, "SELECT id, name, email, pwd, avatar FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
 	if err != nil {
 		log.Println("no record", err)
 		return err
 	}
 
-	log.Println(err, u, email, pwd)
+	log.Println(err, u, u.Email, u.Pwd)
 	return nil
 }
 
 // Create a user
-func (u *User) Create() error {
+func (s *userService) Create(u *User) error {
 	if u.Name == "" || u.Email == "" || u.Pwd == "" || u.Avatar == "" {
 		return errors.New("column should not be empty")
 	}
@@ -89,18 +112,20 @@ func (u *User) Create() error {
 	return nil
 }
 
-// TODO
-func (u User) ClippingIDs(offset int) ([]string, error) {
+func (s *userService) ClippingsHasUpdate(uid int64, index int) (bool, error) {
 
-	ids := []string{"1", "2"}
+	var count int
+	if err := db.DB.QueryRow("SELECT COUNT(id) FROM clippings WHERE created_by = $1", uid).Scan(&count); err != nil {
+		return false, err
+	}
 
-	return ids, nil
+	return count > index, nil
 }
 
 // Clippings will take clippings that created by this user
-func (u User) Clippings(take, from int) ([]*Clipping, error) {
+func (s *userService) Clippings(uid int64, take, from int) ([]*Clipping, error) {
 
-	rows, err := db.DB.Query("SELECT id, title, content, book_id, page_at FROM clippings WHERE created_by = $1 LIMIT $2 OFFSET $3", u.ID, take, from)
+	rows, err := db.DB.Query("SELECT id, title, content, book_id, page_at FROM clippings WHERE created_by = $1 LIMIT $2 OFFSET $3", uid, take, from)
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +146,7 @@ func (u User) Clippings(take, from int) ([]*Clipping, error) {
 			Content:   content,
 			BookID:    bookID,
 			PageAt:    pageAt,
-			CreatedBy: u.ID,
+			CreatedBy: uid,
 		})
 	}
 
@@ -129,7 +154,7 @@ func (u User) Clippings(take, from int) ([]*Clipping, error) {
 }
 
 // Comments will return that published comment user created
-func (u User) Comments(take, from int) ([]*Comment, error) {
+func (s *userService) Comments(uid int64, take, from int) ([]*Comment, error) {
 
 	query := `
 		SELECT comments.id, comments.belongs_to, comments.content, clippings.id, clippings.content, clippings.book_id, clippings.page_at
@@ -138,7 +163,7 @@ func (u User) Comments(take, from int) ([]*Comment, error) {
 		LIMIT $2 OFFSET $3
 	`
 
-	rows, err := db.DB.Query(query, u.ID, take, from)
+	rows, err := db.DB.Query(query, uid, take, from)
 	if err != nil {
 		return nil, err
 	}

@@ -1,9 +1,10 @@
 package handler
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
+
+	"github.com/kataras/iris"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
@@ -14,43 +15,38 @@ type profileWithToken struct {
 	Token   string     `json:"token"`
 }
 
-type AuthHandler struct{}
+type UserHandler struct {
+	Ctx iris.Context
 
-func (a AuthHandler) Login(w http.ResponseWriter, req *http.Request) {
+	Service model.UserService
+}
+
+func (h *UserHandler) PostAuth() output {
 	var jsonReq map[string]string
-
-	if err := json.NewDecoder(req.Body).Decode(&jsonReq); err != nil {
-		log.Println(err)
-		sendResponse(w, newJSONOutput(http.StatusBadRequest, err, nil))
-		return
-	}
+	h.Ctx.ReadJSON(&jsonReq)
 	email := jsonReq["email"]
 	pwd := jsonReq["pwd"]
-	log.Println(email, pwd)
-
-	my := &model.User{}
-	err := my.Auth(email, pwd)
-	if err != nil {
-		sendResponse(w, newJSONOutput(http.StatusForbidden, err, nil))
-		return
+	u := &model.User{
+		Email: email,
+		Pwd:   pwd,
+	}
+	if err := h.Service.Auth(u); err != nil {
+		return newJSONOutput(http.StatusForbidden, err, nil)
 	}
 
-	token, _ := utils.TokenGenerator(my.ID)
+	token, _ := utils.TokenGenerator(u.ID)
 	log.Println(token)
-	sendResponse(w, newJSONOutput(http.StatusOK, nil, profileWithToken{
-		Profile: *my,
+	return newJSONOutput(http.StatusOK, nil, profileWithToken{
+		Profile: *u,
 		Token:   token,
-	}))
+	})
 }
 
 // Signup will register a new user
-func (a AuthHandler) Signup(w http.ResponseWriter, req *http.Request) {
+func (h *UserHandler) PostSignup() output {
 	var jsonReq map[string]string
-	if err := json.NewDecoder(req.Body).Decode(&jsonReq); err != nil {
-		log.Println(err)
-		sendResponse(w, newJSONOutput(http.StatusBadRequest, err, nil))
-		return
-	}
+	h.Ctx.ReadJSON(&jsonReq)
+
 	name := jsonReq["name"]
 	email := jsonReq["email"]
 	pwd := jsonReq["pwd"]
@@ -64,21 +60,18 @@ func (a AuthHandler) Signup(w http.ResponseWriter, req *http.Request) {
 		Avatar: avatar,
 	}
 
-	if err := user.Create(); err != nil {
+	if err := h.Service.Create(user); err != nil {
 		log.Println(err)
-		sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
-		return
+		return newJSONOutput(http.StatusBadGateway, err, nil)
 	}
 
 	token, err := utils.TokenGenerator(user.ID)
 
 	if err != nil {
-		sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
-		return
+		return newJSONOutput(http.StatusBadGateway, err, nil)
 	}
-
-	sendResponse(w, newJSONOutput(http.StatusOK, err, profileWithToken{
+	return newJSONOutput(http.StatusOK, err, profileWithToken{
 		Profile: *user,
 		Token:   token,
-	}))
+	})
 }

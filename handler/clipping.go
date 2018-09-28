@@ -1,47 +1,39 @@
 package handler
 
 import (
-	"encoding/json"
-	"log"
 	"net/http"
-	"strconv"
+
+	"github.com/kataras/iris"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
-	"github.com/gorilla/mux"
 )
 
-type ClippingHandler struct{}
+type ClippingHandler struct {
+	Ctx             iris.Context
+	ClippingService model.ClippingService
+	UserService     model.UserService
+}
 
 // GetByUser will return clippings that created by the user
-func (c ClippingHandler) GetByUser(w http.ResponseWriter, req *http.Request) {
-	routeParams := mux.Vars(req)
-	takeStr := req.URL.Query().Get("take")
-	fromStr := req.URL.Query().Get("from")
-	uid, _ := strconv.ParseInt(routeParams["id"], 10, 64)
-	take, _ := strconv.Atoi(takeStr)
-	from, _ := strconv.Atoi(fromStr)
+func (h *ClippingHandler) GetClippingsBy(uid int64) output {
+	take, _ := h.Ctx.URLParamInt("take")
+	from, _ := h.Ctx.URLParamInt("from")
 
-	user := model.User{
-		ID: uid,
-	}
-
-	clippings, err := user.Clippings(take, from)
+	clippings, err := h.UserService.Clippings(uid, take, from)
 
 	if err != nil {
-		sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
-		return
+		return newJSONOutput(http.StatusBadGateway, err, nil)
 	}
 
-	sendResponse(w, newJSONOutput(http.StatusOK, nil, clippings))
+	return newJSONOutput(http.StatusOK, nil, clippings)
 }
 
 // TODO pagigation
-func (c ClippingHandler) GetIDSByUser(w http.ResponseWriter, req *http.Request) {
+func (h *ClippingHandler) ClippingGetIDSByUser() output {
 	var ids []string
 
 	ids = append(ids, "1")
-	sendResponse(w, newJSONOutput(http.StatusOK, nil, ids))
+	return newJSONOutput(http.StatusOK, nil, ids)
 }
 
 type localClippingItem struct {
@@ -51,61 +43,38 @@ type localClippingItem struct {
 	PageAt  string `json:"pageAt"`
 }
 
-func (c ClippingHandler) Create(w http.ResponseWriter, req *http.Request) {
+func (h *ClippingHandler) PostCreate(jwtUid int64) output {
 	var clippingItem localClippingItem
 
-	if err := json.NewDecoder(req.Body).Decode(&clippingItem); err != nil {
-		log.Println(err)
-		sendResponse(w, newJSONOutput(http.StatusBadRequest, err, nil))
-		return
+	if err := h.Ctx.ReadJSON(&clippingItem); err != nil {
+		return newJSONOutput(http.StatusBadRequest, err, nil)
 	}
-	token := req.Header.Get("jwt-token")
-	jwt, err := utils.TokenParser(token)
-
-	if err != nil {
-		sendResponse(w, newJSONOutput(http.StatusForbidden, err, nil))
-		return
-	}
-
-	userID, _ := strconv.ParseInt(jwt.ID, 10, 64)
 
 	clipping := &model.Clipping{
 		Title:     clippingItem.Title,
 		Content:   clippingItem.Content,
 		BookID:    clippingItem.BookID,
 		PageAt:    clippingItem.PageAt,
-		CreatedBy: userID,
+		CreatedBy: jwtUid,
 	}
-	if err := clipping.Create(userID); err != nil {
-		sendResponse(w, newJSONOutput(http.StatusForbidden, err, nil))
-		return
+
+	if err := h.ClippingService.Create(clipping); err != nil {
+		return newJSONOutput(http.StatusForbidden, err, nil)
 	}
-	sendResponse(w, newJSONOutput(http.StatusOK, nil, clipping))
+
+	return newJSONOutput(http.StatusOK, nil, clipping)
 }
 
 type localClippings struct {
 	Clippings []localClippingItem `json:"clippings"`
 }
 
-func (c ClippingHandler) MultipCreate(w http.ResponseWriter, req *http.Request) {
+func (h *ClippingHandler) PostMultipCreate(jwtUid int64) output {
 	var data localClippings
 
+	h.Ctx.ReadJSON(&data)
+
 	results := []model.Clipping{}
-	if err := json.NewDecoder(req.Body).Decode(&data); err != nil {
-		log.Println(err)
-		sendResponse(w, newJSONOutput(http.StatusBadRequest, err, nil))
-		return
-	}
-
-	token := req.Header.Get("jwt-token")
-	log.Println("token", token)
-
-	jwt, err := utils.TokenParser(token)
-	if err != nil {
-		sendResponse(w, newJSONOutput(http.StatusForbidden, err, nil))
-		return
-	}
-	userID, _ := strconv.ParseInt(jwt.ID, 10, 64)
 
 	for _, item := range data.Clippings {
 		clipping := &model.Clipping{
@@ -113,14 +82,14 @@ func (c ClippingHandler) MultipCreate(w http.ResponseWriter, req *http.Request) 
 			Content:   item.Content,
 			BookID:    item.BookID,
 			PageAt:    item.PageAt,
-			CreatedBy: userID,
+			CreatedBy: jwtUid,
 		}
-		if err := clipping.Create(userID); err != nil {
-			sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
-			return
+
+		if err := h.ClippingService.Create(clipping); err != nil {
+			return newJSONOutput(http.StatusBadGateway, err, nil)
 		}
 		results = append(results, *clipping)
 	}
 
-	sendResponse(w, newJSONOutput(http.StatusOK, nil, results))
+	return newJSONOutput(http.StatusOK, nil, results)
 }

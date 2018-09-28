@@ -19,12 +19,23 @@ type Clipping struct {
 	CreatedBy int64 `json:"createdBy"`
 }
 
+type ClippingService interface {
+	Create(clipping *Clipping) error
+	Comments(uid int64, take, from int) ([]*Comment, error)
+}
+
+type clippingService struct{}
+
+func NewClippingService() ClippingService {
+	return &clippingService{}
+}
+
 type existClipping struct {
 	ID int64 `json:"id"`
 }
 
 // Create a clipping
-func (c *Clipping) Create(userID int64) error {
+func (s *clippingService) Create(c *Clipping) error {
 	if c.Content == "" || c.BookID == "" || c.PageAt == "" || c.CreatedBy == 0 {
 		return errors.New("column should not be empty")
 	}
@@ -33,7 +44,7 @@ func (c *Clipping) Create(userID int64) error {
 
 	var exist existClipping
 
-	db.DB.Get(&exist, "SELECT id FROM clippings WHERE data_id=$1 AND created_by=$2", dataID, userID)
+	db.DB.Get(&exist, "SELECT id FROM clippings WHERE data_id=$1 AND created_by=$2", dataID, c.CreatedBy)
 
 	if exist.ID != 0 {
 		log.Println("already exist", dataID, exist.ID)
@@ -51,7 +62,7 @@ func (c *Clipping) Create(userID int64) error {
 }
 
 // Comments will return a set of comment that belongs to this clipping
-func (c *Clipping) Comments(take, from int) ([]*Comment, error) {
+func (s *clippingService) Comments(clippingID int64, take, from int) ([]*Comment, error) {
 
 	query := `
 		SELECT comments.id, comments.created_by, comments.content, users.id, users.name, users.avatar
@@ -60,7 +71,7 @@ func (c *Clipping) Comments(take, from int) ([]*Comment, error) {
 		LIMIT $2 OFFSET $3
 	`
 
-	rows, err := db.DB.Query(query, c.ID, take, from)
+	rows, err := db.DB.Query(query, clippingID, take, from)
 	if err != nil {
 		return nil, err
 	}

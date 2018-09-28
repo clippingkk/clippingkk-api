@@ -1,37 +1,31 @@
 package handler
 
 import (
-	"encoding/json"
-	"log"
 	"net/http"
-	"strconv"
 
-	"git.annatarhe.com/kindle-viewer/api/app/utils"
+	"github.com/kataras/iris"
+
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
-	"github.com/gorilla/mux"
 )
 
-type CommentHandler struct{}
+type CommentHandler struct {
+	Ctx             iris.Context
+	CommentService  model.CommentService
+	ClippingService model.ClippingService
+	UserService     model.UserService
+}
 
 // GetByClipping will return comments that belongs to this clipping
-func (c CommentHandler) GetByClipping(w http.ResponseWriter, req *http.Request) {
+func (h *CommentHandler) GetCommentBy(clippingId int64) output {
+	take, _ := h.Ctx.URLParamInt("take")
+	from, _ := h.Ctx.URLParamInt("from")
 
-	routeParams := mux.Vars(req)
-	takeStr := req.URL.Query().Get("take")
-	fromStr := req.URL.Query().Get("from")
-	cid, _ := strconv.ParseInt(routeParams["id"], 10, 64)
-	take, _ := strconv.Atoi(takeStr)
-	from, _ := strconv.Atoi(fromStr)
-
-	clipping := model.Clipping{ID: cid}
-
-	comments, err := clipping.Comments(take, from)
+	comments, err := h.ClippingService.Comments(clippingId, take, from)
 
 	if err != nil {
-		sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
-		return
+		return newJSONOutput(http.StatusBadGateway, err, nil)
 	}
-	sendResponse(w, newJSONOutput(http.StatusOK, nil, comments))
+	return newJSONOutput(http.StatusOK, nil, comments)
 }
 
 type localCommentType struct {
@@ -39,31 +33,19 @@ type localCommentType struct {
 	Content   string `json:"content"`
 }
 
-func (c CommentHandler) Create(w http.ResponseWriter, req *http.Request) {
+func (h *CommentHandler) Create(jwtUid int64) output {
 	var postComment localCommentType
 
-	if err := json.NewDecoder(req.Body).Decode(&postComment); err != nil {
-		log.Println(err)
-		sendResponse(w, newJSONOutput(http.StatusBadRequest, err, nil))
-		return
-	}
-	token := req.Header.Get("jwt-token")
-	jwt, err := utils.TokenParser(token)
-
-	if err != nil {
-		sendResponse(w, newJSONOutput(http.StatusForbidden, err, nil))
-		return
-	}
-	userID, _ := strconv.ParseInt(jwt.ID, 10, 64)
+	h.Ctx.ReadJSON(&postComment)
 
 	comment := &model.Comment{
 		Content:   postComment.Content,
 		BelongsTo: postComment.BelongsTo,
-		CreatedBy: userID,
+		CreatedBy: jwtUid,
 	}
-	if err := comment.Create(); err != nil {
-		sendResponse(w, newJSONOutput(http.StatusBadGateway, err, nil))
-		return
+
+	if err := h.CommentService.Create(comment); err != nil {
+		return newJSONOutput(http.StatusBadGateway, err, nil)
 	}
-	sendResponse(w, newJSONOutput(http.StatusOK, nil, comment))
+	return newJSONOutput(http.StatusOK, nil, comment)
 }
