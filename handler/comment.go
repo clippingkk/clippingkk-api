@@ -23,9 +23,9 @@ func (h *CommentHandler) GetCommentBy(clippingId int64) output {
 	comments, err := h.ClippingService.Comments(clippingId, take, from)
 
 	if err != nil {
-		return newJSONOutput(http.StatusBadGateway, err, nil)
+		return NewJSONOutput(http.StatusBadGateway, err, nil)
 	}
-	return newJSONOutput(http.StatusOK, nil, comments)
+	return NewJSONOutput(http.StatusOK, nil, comments)
 }
 
 type localCommentType struct {
@@ -45,7 +45,7 @@ func (h *CommentHandler) Create(jwtUid int64) output {
 	}
 
 	if err := h.CommentService.Create(comment); err != nil {
-		return newJSONOutput(http.StatusBadGateway, err, nil)
+		return NewJSONOutput(http.StatusBadGateway, err, nil)
 	}
-	return newJSONOutput(http.StatusOK, nil, comment)
+	return NewJSONOutput(http.StatusOK, nil, comment)
 }

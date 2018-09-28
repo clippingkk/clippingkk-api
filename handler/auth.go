@@ -21,7 +21,7 @@ type UserHandler struct {
 	Service model.UserService
 }
 
-func (h *UserHandler) PostAuth() output {
+func (h *UserHandler) PostLogin() output {
 	var jsonReq map[string]string
 	h.Ctx.ReadJSON(&jsonReq)
 	email := jsonReq["email"]
@@ -31,12 +31,12 @@ func (h *UserHandler) PostAuth() output {
 		Pwd:   pwd,
 	}
 	if err := h.Service.Auth(u); err != nil {
-		return newJSONOutput(http.StatusForbidden, err, nil)
+		return NewJSONOutput(http.StatusForbidden, err, nil)
 	}
 
 	token, _ := utils.TokenGenerator(u.ID)
 	log.Println(token)
-	return newJSONOutput(http.StatusOK, nil, profileWithToken{
+	return NewJSONOutput(http.StatusOK, nil, profileWithToken{
 		Profile: *u,
 		Token:   token,
 	})
@@ -62,15 +62,15 @@ func (h *UserHandler) PostSignup() output {
 
 	if err := h.Service.Create(user); err != nil {
 		log.Println(err)
-		return newJSONOutput(http.StatusBadGateway, err, nil)
+		return NewJSONOutput(http.StatusBadGateway, err, nil)
 	}
 
 	token, err := utils.TokenGenerator(user.ID)
 
 	if err != nil {
-		return newJSONOutput(http.StatusBadGateway, err, nil)
+		return NewJSONOutput(http.StatusBadGateway, err, nil)
 	}
-	return newJSONOutput(http.StatusOK, err, profileWithToken{
+	return NewJSONOutput(http.StatusOK, err, profileWithToken{
 		Profile: *user,
 		Token:   token,
 	})

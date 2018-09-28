@@ -22,10 +22,10 @@ func (h *ClippingHandler) GetClippingsBy(uid int64) output {
 	clippings, err := h.UserService.Clippings(uid, take, from)
 
 	if err != nil {
-		return newJSONOutput(http.StatusBadGateway, err, nil)
+		return NewJSONOutput(http.StatusBadGateway, err, nil)
 	}
 
-	return newJSONOutput(http.StatusOK, nil, clippings)
+	return NewJSONOutput(http.StatusOK, nil, clippings)
 }
 
 // TODO pagigation
@@ -33,7 +33,7 @@ func (h *ClippingHandler) ClippingGetIDSByUser() output {
 	var ids []string
 
 	ids = append(ids, "1")
-	return newJSONOutput(http.StatusOK, nil, ids)
+	return NewJSONOutput(http.StatusOK, nil, ids)
 }
 
 type localClippingItem struct {
@@ -47,7 +47,7 @@ func (h *ClippingHandler) PostCreate(jwtUid int64) output {
 	var clippingItem localClippingItem
 
 	if err := h.Ctx.ReadJSON(&clippingItem); err != nil {
-		return newJSONOutput(http.StatusBadRequest, err, nil)
+		return NewJSONOutput(http.StatusBadRequest, err, nil)
 	}
 
 	clipping := &model.Clipping{
@@ -59,10 +59,10 @@ func (h *ClippingHandler) PostCreate(jwtUid int64) output {
 	}
 
 	if err := h.ClippingService.Create(clipping); err != nil {
-		return newJSONOutput(http.StatusForbidden, err, nil)
+		return NewJSONOutput(http.StatusForbidden, err, nil)
 	}
 
-	return newJSONOutput(http.StatusOK, nil, clipping)
+	return NewJSONOutput(http.StatusOK, nil, clipping)
 }
 
 type localClippings struct {
@@ -86,10 +86,10 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid int64) output {
 		}
 
 		if err := h.ClippingService.Create(clipping); err != nil {
-			return newJSONOutput(http.StatusBadGateway, err, nil)
+			return NewJSONOutput(http.StatusBadGateway, err, nil)
 		}
 		results = append(results, *clipping)
 	}
 
-	return newJSONOutput(http.StatusOK, nil, results)
+	return NewJSONOutput(http.StatusOK, nil, results)
 }

@@ -1,7 +1,7 @@
 package main
 
 import (
-	"io"
+	"errors"
 	"net/http"
 
 	"github.com/kataras/iris/hero"
@@ -20,21 +20,15 @@ import (
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
 )
 
-func HealthCheckHandler(w http.ResponseWriter, r *http.Request) {
-	// A very simple health check.
-	w.WriteHeader(http.StatusOK)
-	w.Header().Set("Content-Type", "application/json")
-
-	// In the future we could report back on the status of our DB, or our cache
-	// (e.g. Redis) by performing a simple PING, and include them in the response.
-	io.WriteString(w, `{"alive": true}`)
-}
-
 type handlerFunc func(w http.ResponseWriter, r *http.Request) (int, interface{}, error)
 
 func main() {
 	app := iris.Default()
-	// r := mux.NewRouter().PathPrefix("/api/").Subrouter()
+
+	app.OnErrorCode(http.StatusNotFound, func(ctx iris.Context) {
+		ctx.JSON(handler.NewJSONOutput(http.StatusNotFound, errors.New("url not found"), nil))
+		return
+	})
 
 	jwtHandler := jwtmiddleware.New(jwtmiddleware.Config{
 		ValidationKeyGetter: func(token *jwt.Token) (interface{}, error) {
@@ -42,11 +36,7 @@ func main() {
 		},
 		SigningMethod: jwt.SigningMethodHS256,
 		ErrorHandler: func(ctx context.Context, msg string) {
-			ctx.JSON(map[string]interface{}{
-				"status": http.StatusUnauthorized,
-				"msg":    msg,
-				"data":   nil,
-			})
+			ctx.JSON(handler.NewJSONOutput(http.StatusUnauthorized, errors.New(msg), nil))
 			return
 		},
 	})
@@ -74,6 +64,5 @@ func main() {
 	app.Handle(http.MethodGet, "/url/list", func(ctx iris.Context) {
 		ctx.JSON(app.GetRoutes())
 	})
-	// log.Fatal(http.ListenAndServe(config.APIPort, r))
-	app.Run(iris.Addr(config.APIPort), iris.WithoutServerError(iris.ErrServerClosed))
+	app.Run(iris.Addr(config.APIPort))
 }
