@@ -1,10 +1,16 @@
 package handler
 
 import (
+	"errors"
+	"fmt"
 	"log"
 	"net/http"
+	"time"
+
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 
 	"github.com/kataras/iris"
+	"github.com/satori/go.uuid"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
@@ -43,22 +49,41 @@ func (h *UserHandler) PostLogin() output {
 	})
 }
 
+type signupUserInput struct {
+	Name        string `json:"name" validate:"required,max=255,min=2"`
+	Email       string `json:"email" validate:"required,email"`
+	Pwd         string `json:"pwd" validate:"required,max=255,min=6"`
+	AvatarURL   string `json:"avatarUrl" validate:"required,max=255,min=6"`
+	FingerPrint string `json:"fp" validate:"required,max=255,min=6"`
+}
+
+func getUserRequestLimitRedisKey(fp string) string {
+	return fmt.Sprintf("auth:signup:count:%s", fp)
+}
+
+func getUserIDBy(code string) string {
+	return fmt.Sprintf("auth:signup:mail:%s", code)
+}
+
 // Signup will register a new user
 func (h *UserHandler) PostSignup() output {
-	var jsonReq map[string]string
+	var jsonReq signupUserInput
 	h.Ctx.ReadJSON(&jsonReq)
 
-	name := jsonReq["name"]
-	email := jsonReq["email"]
-	pwd := jsonReq["pwd"]
-	avatar := jsonReq["avatarUrl"]
-	log.Println(jsonReq)
+	var fpRequestCount int
+	if err := db.Redis.Get(getUserRequestLimitRedisKey(jsonReq.FingerPrint)).Scan(&fpRequestCount); err != nil {
+		return NewJSONOutput(http.StatusBadGateway, err, nil)
+	}
+
+	if fpRequestCount > 3 {
+		return NewJSONOutput(http.StatusTooManyRequests, errors.New("一天只能注册两次"), nil)
+	}
 
 	user := &model.User{
-		Name:   name,
-		Email:  email,
-		Pwd:    pwd,
-		Avatar: avatar,
+		Name:   jsonReq.Name,
+		Email:  jsonReq.Email,
+		Pwd:    jsonReq.Pwd,
+		Avatar: jsonReq.AvatarURL,
 	}
 
 	if err := h.Service.Create(user); err != nil {
@@ -71,6 +96,22 @@ func (h *UserHandler) PostSignup() output {
 	if err != nil {
 		return NewJSONOutput(http.StatusBadGateway, err, nil)
 	}
+
+	uuid, _ := uuid.NewV4()
+	code := uuid.String()
+
+	go func() {
+		db.Redis.Set(getUserIDBy(code), user.ID, time.Hour*3*24)
+		if err := h.MailService.Send(jsonReq.Email, code); err != nil {
+			log.Println("send mail error with: ", err.Error())
+		}
+		log.Println("sent mail success")
+	}()
+
+	db.Redis.Incr(getUserRequestLimitRedisKey(jsonReq.FingerPrint))
+	go func() {
+		db.Redis.Expire(getUserRequestLimitRedisKey(jsonReq.FingerPrint), time.Hour*24)
+	}()
 	return NewJSONOutput(http.StatusOK, err, profileWithToken{
 		Profile: *user,
 		Token:   token,

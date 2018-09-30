@@ -24,6 +24,9 @@ import (
 type handlerFunc func(w http.ResponseWriter, r *http.Request) (int, interface{}, error)
 
 func main() {
+	db.InitDB()
+	db.InitRedis()
+
 	app := iris.Default()
 
 	app.OnErrorCode(http.StatusNotFound, func(ctx iris.Context) {
@@ -60,8 +63,6 @@ func main() {
 	comment.Router.Use(jwtHandler.Serve)
 	comment.Register(middleware.AuthToken)
 	comment.Handle(new(handler.CommentHandler))
-
-	db.InitDB()
 
 	app.Handle(http.MethodGet, "/url/list", func(ctx iris.Context) {
 		ctx.JSON(app.GetRoutes())

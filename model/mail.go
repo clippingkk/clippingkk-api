@@ -8,7 +8,7 @@ import (
 )
 
 type MailService interface {
-	Send(string) error
+	Send(address, code string) error
 }
 
 type mailService struct {
@@ -25,7 +25,7 @@ func NewMailService() MailService {
 	}
 }
 
-func (m mailService) Send(address string) error {
+func (m mailService) Send(address, code string) error {
 	req := dm.CreateSingleSendMailRequest()
 
 	req.AccountName = "clippingkk@no-reply.annatarhe.com"
@@ -36,13 +36,10 @@ func (m mailService) Send(address string) error {
 	req.Subject = "哇~注册成功了哎"
 	req.HtmlBody = "<html><h1>success!!!</h1></html>"
 
-	res, err := m.AliDM.SingleSendMail(req)
+	_, err := m.AliDM.SingleSendMail(req)
 	if err != nil {
-		log.Println("send mail error", err.Error())
 		return err
 	}
 
-	log.Println("sent email: success: ", res.IsSuccess())
 	return nil
-
 }
