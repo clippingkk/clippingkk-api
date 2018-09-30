@@ -18,7 +18,8 @@ type profileWithToken struct {
 type UserHandler struct {
 	Ctx iris.Context
 
-	Service model.UserService
+	Service     model.UserService
+	MailService model.MailService
 }
 
 func (h *UserHandler) PostLogin() output {

@@ -4,6 +4,8 @@ import (
 	"errors"
 	"net/http"
 
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
+
 	"github.com/kataras/iris/hero"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/middleware"
@@ -15,7 +17,6 @@ import (
 	"github.com/kataras/iris/mvc"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/handler"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
 )
@@ -44,7 +45,8 @@ func main() {
 	userService := model.NewUserService()
 	clippingService := model.NewClippingService()
 	commentService := model.NewCommentService()
-	hero.Register(userService, clippingService, commentService)
+	mailService := model.NewMailService()
+	hero.Register(userService, clippingService, commentService, mailService)
 
 	auth := mvc.New(app.Party("/api/auth"))
 	auth.Handle(new(handler.UserHandler))
