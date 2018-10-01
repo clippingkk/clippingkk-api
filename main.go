@@ -26,6 +26,7 @@ type handlerFunc func(w http.ResponseWriter, r *http.Request) (int, interface{},
 func main() {
 	db.InitDB()
 	db.InitRedis()
+	handler.NewValidator()
 
 	app := iris.Default()
 
