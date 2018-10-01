@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 
+	"github.com/go-redis/redis"
 	"github.com/kataras/iris"
 	"github.com/satori/go.uuid"
 
@@ -28,33 +30,39 @@ type UserHandler struct {
 	MailService model.MailService
 }
 
+type loginUserInput struct {
+	Email string `json:"email" validate:"required,email"`
+	Pwd   string `json:"pwd" validate:"required,max=255,min=6"`
+}
+
+type signupUserInput struct {
+	loginUserInput
+	Name        string `json:"name" validate:"required,max=255,min=2"`
+	AvatarURL   string `json:"avatarUrl" validate:"required,max=255,min=6"`
+	FingerPrint string `json:"fp" validate:"required,max=255,min=6"`
+}
+
 func (h *UserHandler) PostLogin() output {
-	var jsonReq map[string]string
+	var jsonReq loginUserInput
 	h.Ctx.ReadJSON(&jsonReq)
-	email := jsonReq["email"]
-	pwd := jsonReq["pwd"]
+	if err := validate.Struct(jsonReq); err != nil {
+		return NewJSONOutput(http.StatusBadRequest, err, nil)
+	}
+
 	u := &model.User{
-		Email: email,
-		Pwd:   pwd,
+		Email: jsonReq.Email,
+		Pwd:   jsonReq.Pwd,
 	}
 	if err := h.Service.Auth(u); err != nil {
 		return NewJSONOutput(http.StatusForbidden, err, nil)
 	}
 
 	token, _ := utils.TokenGenerator(u.ID)
-	log.Println(token)
+	log.Println(token, *u)
 	return NewJSONOutput(http.StatusOK, nil, profileWithToken{
 		Profile: *u,
 		Token:   token,
 	})
-}
-
-type signupUserInput struct {
-	Name        string `json:"name" validate:"required,max=255,min=2"`
-	Email       string `json:"email" validate:"required,email"`
-	Pwd         string `json:"pwd" validate:"required,max=255,min=6"`
-	AvatarURL   string `json:"avatarUrl" validate:"required,max=255,min=6"`
-	FingerPrint string `json:"fp" validate:"required,max=255,min=6"`
 }
 
 func getUserRequestLimitRedisKey(fp string) string {
@@ -65,14 +73,21 @@ func getUserIDBy(code string) string {
 	return fmt.Sprintf("auth:signup:mail:%s", code)
 }
 
-// Signup will register a new user
+// PostSignup will register a new user
+// 首先根据 fp 验证是否超过两次，
+// 然后进行数据库存储，
+// 然后根据 user id 生成 code，之后发送注册邮件
+// 注册完成后不可直接登陆，需要验证邮箱
 func (h *UserHandler) PostSignup() output {
 	var jsonReq signupUserInput
 	h.Ctx.ReadJSON(&jsonReq)
+	if err := validate.Struct(jsonReq); err != nil {
+		return NewJSONOutput(http.StatusBadRequest, err, nil)
+	}
 
 	var fpRequestCount int
-	if err := db.Redis.Get(getUserRequestLimitRedisKey(jsonReq.FingerPrint)).Scan(&fpRequestCount); err != nil {
-		return NewJSONOutput(http.StatusBadGateway, err, nil)
+	if err := db.Redis.Get(getUserRequestLimitRedisKey(jsonReq.FingerPrint)).Scan(&fpRequestCount); err == redis.Nil {
+		fpRequestCount = 0
 	}
 
 	if fpRequestCount > 3 {
@@ -91,12 +106,6 @@ func (h *UserHandler) PostSignup() output {
 		return NewJSONOutput(http.StatusBadGateway, err, nil)
 	}
 
-	token, err := utils.TokenGenerator(user.ID)
-
-	if err != nil {
-		return NewJSONOutput(http.StatusBadGateway, err, nil)
-	}
-
 	uuid, _ := uuid.NewV4()
 	code := uuid.String()
 
@@ -112,8 +121,33 @@ func (h *UserHandler) PostSignup() output {
 	go func() {
 		db.Redis.Expire(getUserRequestLimitRedisKey(jsonReq.FingerPrint), time.Hour*24)
 	}()
-	return NewJSONOutput(http.StatusOK, err, profileWithToken{
-		Profile: *user,
-		Token:   token,
+
+	return NewJSONOutput(http.StatusOK, nil, user)
+}
+
+func (h *UserHandler) GetVerifyBy(code string) output {
+	var userID int64
+	if strings.Contains(code, "&") {
+		code = strings.Split(code, "&")[0]
+	}
+	if err := db.Redis.Get(getUserIDBy(code)).Scan(&userID); err != nil {
+		if err != redis.Nil {
+			log.Println(err)
+		}
+		return NewJSONOutput(http.StatusNotFound, errors.New("you should signup first"), nil)
+	}
+	if userID == 0 {
+		return NewJSONOutput(http.StatusNotFound, errors.New("you should signup first"), nil)
+	}
+
+	go func() {
+		db.Redis.Del(getUserIDBy(code))
+	}()
+
+	if err := h.Service.SessionValidated(userID); err != nil {
+		return NewJSONOutput(http.StatusNotFound, err, nil)
+	}
+	return NewJSONOutput(http.StatusOK, nil, map[string]string{
+		"msg": "good job",
 	})
 }

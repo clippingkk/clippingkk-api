@@ -1,10 +1,6 @@
 package handler
 
-import (
-	"encoding/json"
-	"log"
-	"net/http"
-)
+import validator "gopkg.in/go-playground/validator.v9"
 
 type output struct {
 	Status int         `json:"status"`
@@ -28,15 +24,13 @@ func NewJSONOutput(status int, err error, data interface{}) output {
 	return d
 }
 
-func sendResponse(w http.ResponseWriter, data output) error {
-	result, err := json.Marshal(data)
-	if err != nil {
-		log.Println(err.Error())
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	log.Println(string(result))
-	w.Write(result)
-	return nil
+var validate *validator.Validate
+
+func NewValidator() {
+	validate = validator.New()
+
+	// Register validation for 'User'
+	// NOTE: only have to register a non-pointer type for 'User', validator
+	// interanlly dereferences during it's type checks.
+	// validate.RegisterStructValidation(UserStructLevelValidation, User{})
 }

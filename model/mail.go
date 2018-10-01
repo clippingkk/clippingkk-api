@@ -1,6 +1,9 @@
 package model
 
 import (
+	"bytes"
+	"fmt"
+	"html/template"
 	"log"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
@@ -34,10 +37,22 @@ func (m mailService) Send(address, code string) error {
 	req.AddressType = "1"
 	req.ToAddress = address
 	req.Subject = "哇~注册成功了哎"
-	req.HtmlBody = "<html><h1>success!!!</h1></html>"
 
-	_, err := m.AliDM.SingleSendMail(req)
+	templ, err := template.New("register").Parse(registerSuccessTemplate)
 	if err != nil {
+		return err
+	}
+
+	urlWithCode := fmt.Sprintf("https://api.clippingkk.annatarhe.com/api/auth/verify/%s", code)
+
+	buf := new(bytes.Buffer)
+	if err := templ.ExecuteTemplate(buf, "register", urlWithCode); err != nil {
+		return err
+	}
+
+	req.HtmlBody = buf.String()
+
+	if _, err := m.AliDM.SingleSendMail(req); err != nil {
 		return err
 	}
 

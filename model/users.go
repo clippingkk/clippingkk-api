@@ -11,11 +11,12 @@ import (
 
 // User is a database related model
 type User struct {
-	ID     int64  `json:"id"`
-	Name   string `json:"name"`
-	Email  string `json:"email"`
-	Pwd    string `json:"-"`
-	Avatar string `json:"avatar"`
+	ID      int64  `json:"id"`
+	Name    string `json:"name"`
+	Email   string `json:"email"`
+	Pwd     string `json:"-"`
+	Avatar  string `json:"avatar"`
+	Checked bool   `json:"checked"`
 }
 
 type UserService interface {
@@ -26,6 +27,7 @@ type UserService interface {
 	Comments(uid int64, take, from int) ([]*Comment, error)
 	// ClippingsHasUpdate 客户端用户存在的长度，以这个长度和服务端做对比来判断客户端是否需要更新
 	ClippingsHasUpdate(uid int64, index int) (bool, error)
+	SessionValidated(uid int64) error
 }
 
 type userService struct {
@@ -73,10 +75,14 @@ func (s *userService) Auth(u *User) error {
 		return nil
 	}
 
-	err := db.DB.Get(u, "SELECT id, name, email, pwd, avatar FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
+	err := db.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
 	if err != nil {
 		log.Println("no record", err)
 		return err
+	}
+
+	if !u.Checked {
+		return errors.New("user unchecked")
 	}
 
 	log.Println(err, u, u.Email, u.Pwd)
@@ -194,4 +200,11 @@ func (s *userService) Comments(uid int64, take, from int) ([]*Comment, error) {
 	}
 
 	return comments, nil
+}
+
+func (u userService) SessionValidated(uid int64) error {
+	if _, err := db.DB.Exec("UPDATE users SET checked=true WHERE id=$1", uid); err != nil {
+		return err
+	}
+	return nil
 }
