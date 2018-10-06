@@ -13,7 +13,7 @@ import (
 type User struct {
 	ID      int64  `json:"id"`
 	Name    string `json:"name" db:"name"`
-	Email   string `json:"email" db:"name"`
+	Email   string `json:"email" db:"email"`
 	Pwd     string `json:"-" db:"pwd"`
 	Avatar  string `json:"avatar" db:"avatar"`
 	Checked bool   `json:"checked" db:"checked"`
