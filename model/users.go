@@ -12,11 +12,11 @@ import (
 // User is a database related model
 type User struct {
 	ID      int64  `json:"id"`
-	Name    string `json:"name"`
-	Email   string `json:"email"`
-	Pwd     string `json:"-"`
-	Avatar  string `json:"avatar"`
-	Checked bool   `json:"checked"`
+	Name    string `json:"name" db:"name"`
+	Email   string `json:"email" db:"name"`
+	Pwd     string `json:"-" db:"pwd"`
+	Avatar  string `json:"avatar" db:"avatar"`
+	Checked bool   `json:"checked" db:"checked"`
 }
 
 type UserService interface {

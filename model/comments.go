@@ -9,9 +9,9 @@ import (
 // Comment is a sub content that belongs to a clip
 type Comment struct {
 	ID        int64    `json:"id"`
-	BelongsTo int64    `json:"belongsTo"`
-	CreatedBy int64    `json:"createdBy"`
-	Content   string   `json:"content"`
+	BelongsTo int64    `json:"belongsTo" db:"belongs_to"`
+	CreatedBy int64    `json:"createdBy" db:"created_by"`
+	Content   string   `json:"content" db:"content"`
 	Author    User     `json:"author"`
 	Clipping  Clipping `json:"clipping"`
 }

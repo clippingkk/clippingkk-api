@@ -8,6 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
+
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 
 	"github.com/go-redis/redis"
@@ -90,7 +92,7 @@ func (h *UserHandler) PostSignup() output {
 		fpRequestCount = 0
 	}
 
-	if fpRequestCount > 3 {
+	if fpRequestCount > 3 && !config.IsDev {
 		return NewJSONOutput(http.StatusTooManyRequests, errors.New("一天只能注册两次"), nil)
 	}
 

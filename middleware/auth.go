@@ -35,3 +35,4 @@ func AuthToken(ctx iris.Context) (jwtUid int64) {
 	})
 	return -1
 }
+

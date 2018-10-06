@@ -68,5 +68,5 @@ func main() {
 	app.Handle(http.MethodGet, "/url/list", func(ctx iris.Context) {
 		ctx.JSON(app.GetRoutes())
 	})
-	app.Run(iris.Addr(config.APIPort))
+	app.Run(iris.Addr(config.APIPort), iris.WithoutServerError(iris.ErrServerClosed))
 }

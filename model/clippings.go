@@ -11,12 +11,13 @@ import (
 // Clipping is a book clipping item
 type Clipping struct {
 	ID      int64  `json:"id"`
-	Title   string `json:"title"`
-	Content string `json:"content"`
-	BookID  string `json:"bookId"`
-	PageAt  string `json:"pageAt"`
+	Title   string `json:"title" db:"title"`
+	Content string `json:"content" db:"content"`
+	BookID  string `json:"bookId" db:"book_id"`
+	PageAt  string `json:"pageAt" db:"page_at"`
 	// user id
-	CreatedBy int64 `json:"createdBy"`
+	CreatedBy int64 `json:"createdBy" db:"created_by"`
+	Sequence  int   `json:"seq" db:"seq"`
 }
 
 type ClippingService interface {
@@ -51,9 +52,18 @@ func (s *clippingService) Create(c *Clipping) error {
 		return nil
 	}
 
+	var lastClipping Clipping
+
+	if err := db.DB.Get(&lastClipping, "SELECT seq FROM clippings ORDER BY id DESC LIMIT 1"); err != nil {
+		log.Println(err)
+		lastClipping = Clipping{
+			Sequence: 0,
+		}
+	}
+
 	_, err := db.DB.Exec(
-		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING id",
-		c.Title, c.Content, c.BookID, c.PageAt, c.CreatedBy, dataID,
+		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id, seq) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING id",
+		c.Title, c.Content, c.BookID, c.PageAt, c.CreatedBy, dataID, lastClipping.Sequence+1,
 	)
 	if err != nil {
 		return err

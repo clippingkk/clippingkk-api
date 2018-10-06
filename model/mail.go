@@ -29,6 +29,9 @@ func NewMailService() MailService {
 }
 
 func (m mailService) Send(address, code string) error {
+	if config.IsDev {
+		return nil
+	}
 	req := dm.CreateSingleSendMailRequest()
 
 	req.AccountName = "clippingkk@no-reply.annatarhe.com"
