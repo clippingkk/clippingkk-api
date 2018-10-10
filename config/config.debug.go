@@ -15,4 +15,7 @@ const (
 	IsDev = true
 	// JWTSecret is secret for jwt
 	JWTSecret = "WpfGoHJOPEOJanjp1gOKqA7SVZya62RUUVhf4HU3rkpi2tUm2PoEtmuMyaWpLjOj"
+
+	AliYunAccessKey       = "LTAIt10NeeF0ksKj"
+	AliYunAccessKeySecret = "L97s8mVLqmxlaYgpALGiXbO6iowY5h"
 )
