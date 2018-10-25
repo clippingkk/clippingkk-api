@@ -1,0 +1,35 @@
+package: git.annatarhe.com/kindle-viewer/clippingkk-api
+import:
+- package: github.com/aliyun/alibaba-cloud-sdk-go
+  version: ^1.34.1
+  subpackages:
+  - services/dm
+- package: github.com/dgrijalva/jwt-go
+  version: ^3.2.0
+- package: github.com/go-redis/redis
+  version: ^6.14.2
+- package: github.com/iris-contrib/middleware
+  version: ^10.0.0
+  subpackages:
+  - jwt
+- package: github.com/jmoiron/sqlx
+  version: ^1.2.0
+- package: github.com/kataras/iris
+  version: ^11.0.0
+  subpackages:
+  - context
+  - hero
+  - mvc
+- package: github.com/lib/pq
+  version: ^1.0.0
+- package: github.com/satori/go.uuid
+  version: ^1.2.0
+- package: gopkg.in/go-playground/validator.v9
+  version: ^9.21.1
+testImport:
+- package: github.com/gorilla/mux
+  version: ^1.6.2
+- package: github.com/stretchr/testify
+  version: ^1.2.2
+  subpackages:
+  - assert
