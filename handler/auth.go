@@ -153,3 +153,13 @@ func (h *UserHandler) GetVerifyBy(code string) output {
 		"msg": "good job",
 	})
 }
+
+func (h *UserHandler) GetBy(id int64) output {
+	user := &model.User{
+		ID: id,
+	}
+	if err := h.Service.Get(user); err != nil {
+		return NewJSONOutput(http.StatusNotFound, err, nil)
+	}
+	return NewJSONOutput(http.StatusOK, nil, user)
+}
