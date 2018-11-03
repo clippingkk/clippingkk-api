@@ -7,6 +7,8 @@ services:
         environment:
             - POSTGRES_PASSWORD=admin
             - POSTGRES_DB=clippingkk
+    redis:
+        image: redis
     api-server:
         image: busybox
         volumes:
@@ -16,5 +18,7 @@ services:
             - "9654:9654"
         depends_on:
             - db
+            - redis
         links:
             - db
+            - redis
