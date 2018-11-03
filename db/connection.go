@@ -16,7 +16,7 @@ var DB *sqlx.DB
 // Redis redis client instance
 var Redis *redis.Client
 
-func InitDB() {
+func InitDB() *sqlx.DB {
 	db, err := sqlx.Connect("postgres", config.DBConnectionURL)
 	if err != nil {
 		panic(err)
@@ -26,9 +26,10 @@ func InitDB() {
 
 	DB = db
 	log.Println("DB connected")
+	return db
 }
 
-func InitRedis() {
+func InitRedis() *redis.Client {
 	client := redis.NewClient(&redis.Options{
 		Addr:     config.RedisHost,
 		Password: "",
@@ -41,4 +42,5 @@ func InitRedis() {
 	}
 	log.Println("redis connected")
 	Redis = client
+	return client
 }

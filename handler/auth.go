@@ -28,8 +28,9 @@ type profileWithToken struct {
 type UserHandler struct {
 	Ctx iris.Context
 
-	Service     model.UserService
-	MailService model.MailService
+	Service         model.UserService
+	ClippingService model.ClippingService
+	MailService     model.MailService
 }
 
 type loginUserInput struct {
@@ -154,12 +155,34 @@ func (h *UserHandler) GetVerifyBy(code string) output {
 	})
 }
 
+type profileResponse struct {
+	User          *model.User       `json:"user"`
+	ClippingCount int               `json:"clippingsCount"`
+	Clippings     []*model.Clipping `json:"clippings"`
+}
+
 func (h *UserHandler) GetBy(id int64) output {
 	user := &model.User{
 		ID: id,
 	}
+	// 后续三个 db 请求可以并行
 	if err := h.Service.Get(user); err != nil {
 		return NewJSONOutput(http.StatusNotFound, err, nil)
 	}
-	return NewJSONOutput(http.StatusOK, nil, user)
+
+	count, err := h.ClippingService.HasCount(id)
+	if err != nil {
+		return NewJSONOutput(http.StatusBadGateway, err, nil)
+	}
+
+	headClippings, err := h.Service.Clippings(id, 5, 0)
+	if err != nil {
+		return NewJSONOutput(http.StatusBadGateway, err, nil)
+	}
+
+	return NewJSONOutput(http.StatusOK, nil, profileResponse{
+		User:          user,
+		ClippingCount: count,
+		Clippings:     headClippings,
+	})
 }

@@ -7,6 +7,7 @@ import (
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
+	"github.com/jmoiron/sqlx"
 )
 
 // User is a database related model
@@ -31,10 +32,13 @@ type UserService interface {
 }
 
 type userService struct {
+	DB *sqlx.DB
 }
 
-func NewUserService() UserService {
-	return &userService{}
+func NewUserService(db *sqlx.DB) UserService {
+	return &userService{
+		DB: db,
+	}
 }
 
 // Fetch a record from database and set to this
@@ -44,7 +48,7 @@ func (s *userService) Get(u *User) error {
 	}
 
 	var name, email, pwd, avatar string
-	row := db.DB.QueryRow("SELECT name, email, pwd, avatar FROM users WHERE id = $1", u.ID)
+	row := s.DB.QueryRow("SELECT name, email, pwd, avatar FROM users WHERE id = $1", u.ID)
 	if row == nil {
 		log.Println("no record")
 		return nil
@@ -75,7 +79,7 @@ func (s *userService) Auth(u *User) error {
 		return nil
 	}
 
-	err := db.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
+	err := s.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
 	if err != nil {
 		log.Println("no record", err)
 		return err
@@ -100,7 +104,7 @@ func (s *userService) Create(u *User) error {
 		return nil
 	}
 
-	result := db.DB.QueryRow(
+	result := s.DB.QueryRow(
 		"INSERT INTO users(name, email, pwd, avatar) VALUES($1, $2, $3, $4) RETURNING id",
 		u.Name, u.Email, utils.Sha256Encode(u.Pwd), u.Avatar,
 	)
@@ -121,7 +125,7 @@ func (s *userService) Create(u *User) error {
 func (s *userService) ClippingsHasUpdate(uid int64, index int) (bool, error) {
 
 	var count int
-	if err := db.DB.QueryRow("SELECT COUNT(id) FROM clippings WHERE created_by = $1", uid).Scan(&count); err != nil {
+	if err := s.DB.QueryRow("SELECT COUNT(id) FROM clippings WHERE created_by = $1", uid).Scan(&count); err != nil {
 		return false, err
 	}
 
@@ -131,7 +135,7 @@ func (s *userService) ClippingsHasUpdate(uid int64, index int) (bool, error) {
 // Clippings will take clippings that created by this user
 func (s *userService) Clippings(uid int64, take, from int) ([]*Clipping, error) {
 
-	rows, err := db.DB.Query("SELECT id, title, content, book_id, page_at FROM clippings WHERE created_by = $1 LIMIT $2 OFFSET $3", uid, take, from)
+	rows, err := s.DB.Query("SELECT id, title, content, book_id, page_at FROM clippings WHERE created_by = $1 LIMIT $2 OFFSET $3", uid, take, from)
 	if err != nil {
 		return nil, err
 	}

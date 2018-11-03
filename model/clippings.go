@@ -23,6 +23,7 @@ type Clipping struct {
 type ClippingService interface {
 	Create(clipping *Clipping) error
 	Comments(uid int64, take, from int) ([]*Comment, error)
+	HasCount(uid int64) (int, error)
 }
 
 type clippingService struct{}
@@ -33,6 +34,16 @@ func NewClippingService() ClippingService {
 
 type existClipping struct {
 	ID int64 `json:"id"`
+}
+
+func (s *clippingService) HasCount(uid int64) (int, error) {
+	var count int
+
+	if err := db.DB.Get(&count, "SELECT count(id) FROM clippings WHERE created_by=$1", uid); err != nil {
+		return 0, err
+	}
+
+	return count, nil
 }
 
 // Create a clipping

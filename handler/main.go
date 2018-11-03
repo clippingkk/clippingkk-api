@@ -1,0 +1,66 @@
+package handler
+
+import (
+	"errors"
+	"net/http"
+
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/middleware"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	jwt "github.com/dgrijalva/jwt-go"
+	jwtmiddleware "github.com/iris-contrib/middleware/jwt"
+	"github.com/kataras/iris"
+	"github.com/kataras/iris/hero"
+	"github.com/kataras/iris/mvc"
+)
+
+func GetApp() *iris.Application {
+
+	dbInstance := db.InitDB()
+	db.InitRedis()
+	NewValidator()
+
+	app := iris.Default()
+
+	app.OnErrorCode(http.StatusNotFound, func(ctx iris.Context) {
+		ctx.JSON(NewJSONOutput(http.StatusNotFound, errors.New("url not found"), nil))
+		return
+	})
+
+	jwtHandler := jwtmiddleware.New(jwtmiddleware.Config{
+		ValidationKeyGetter: func(token *jwt.Token) (interface{}, error) {
+			return []byte(config.JWTSecret), nil
+		},
+		SigningMethod: jwt.SigningMethodHS256,
+		ErrorHandler: func(ctx iris.Context, msg string) {
+			ctx.JSON(NewJSONOutput(http.StatusUnauthorized, errors.New(msg), nil))
+			return
+		},
+	})
+
+	userService := model.NewUserService(dbInstance)
+	clippingService := model.NewClippingService()
+	commentService := model.NewCommentService()
+	mailService := model.NewMailService()
+	hero.Register(userService, clippingService, commentService, mailService)
+
+	auth := mvc.New(app.Party("/api/auth"))
+	auth.Handle(new(UserHandler))
+
+	clipping := mvc.New(app.Party("/api/clippings"))
+	clipping.Router.Use(jwtHandler.Serve)
+	clipping.Register(middleware.AuthToken)
+	clipping.Handle(new(ClippingHandler))
+
+	comment := mvc.New(app.Party("/api/comment"))
+	comment.Router.Use(jwtHandler.Serve)
+	comment.Register(middleware.AuthToken)
+	comment.Handle(new(CommentHandler))
+
+	app.Handle(http.MethodGet, "/url/list", func(ctx iris.Context) {
+		ctx.JSON(app.GetRoutes())
+	})
+
+	return app
+}

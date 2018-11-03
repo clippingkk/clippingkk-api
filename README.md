@@ -1,5 +1,9 @@
 ## clippingkk api
 
+## develop
+
+启动 redis， postgres，注意要 restore db/stash.sql
+
 ## build
 
 go 1.10+ 把 timezone 的 file 分离出来了，所以生产环境的二进制包会失败。
@@ -48,3 +52,10 @@ RUN mv /go/lib/time/zoneinfo.zip /usr/local/opt/go/libexec/lib/time/
 然后执行 `env GOOS=linux GOARCH=arm go build -v github.com/path/to/your/app`
 
 最后 scp 上传到服务器
+
+## db
+
+```sql
+-- mstester001
+INSERT INTO users(name, email, pwd, checked, avatar) VALUES('ms-tester', 'ms-tester@annatarhe.com', '2548423d810efc74aac843eff35e901ee4f7ab40974a3b7d185a2695188fc3ad', true, 'https://avatars3.githubusercontent.com/u/8704175?v=4&s=460');
+```

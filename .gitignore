@@ -5,3 +5,4 @@ config/config.release.go
 .DS_Store
 up-clippingkk-api
 zoneinfo.zip
+db/stash.sql
