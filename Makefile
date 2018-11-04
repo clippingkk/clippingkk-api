@@ -1,3 +1,5 @@
+release: export GOOS=linux
+release: export GOARCH=amd64
 release:
 	go build -tags release -o up-clippingkk-api main.go
 db:

@@ -49,7 +49,7 @@ RUN mv /go/lib/time/zoneinfo.zip /usr/local/opt/go/libexec/lib/time/
 
 然而 build 只能在 mac 里进行，并且 `GOPATH=/usr/local/opt/go/libexec`
 
-然后执行 `env GOOS=linux GOARCH=arm go build -v github.com/path/to/your/app`
+然后执行 `make release`
 
 最后 scp 上传到服务器
 
