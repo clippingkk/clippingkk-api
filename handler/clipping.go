@@ -28,12 +28,14 @@ func (h *ClippingHandler) GetClippingsBy(uid int64) output {
 	return NewJSONOutput(http.StatusOK, nil, clippings)
 }
 
-// TODO pagigation
-func (h *ClippingHandler) ClippingGetIDSByUser() output {
-	var ids []string
-
-	ids = append(ids, "1")
-	return NewJSONOutput(http.StatusOK, nil, ids)
+func (h *ClippingHandler) GetBy(id int64) output {
+	clipping := &model.Clipping{
+		ID: id,
+	}
+	if err := h.ClippingService.Load(clipping); err != nil {
+		return NewJSONOutput(http.StatusServiceUnavailable, err, nil)
+	}
+	return NewJSONOutput(http.StatusOK, nil, clipping)
 }
 
 type localClippingItem struct {

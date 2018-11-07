@@ -10,7 +10,7 @@ import (
 
 // Clipping is a book clipping item
 type Clipping struct {
-	ID      int64  `json:"id"`
+	ID      int64  `json:"id" db:"id"`
 	Title   string `json:"title" db:"title"`
 	Content string `json:"content" db:"content"`
 	BookID  string `json:"bookId" db:"book_id"`
@@ -24,6 +24,7 @@ type ClippingService interface {
 	Create(clipping *Clipping) error
 	Comments(uid int64, take, from int) ([]*Comment, error)
 	HasCount(uid int64) (int, error)
+	Load(c *Clipping) error
 }
 
 type clippingService struct{}
@@ -80,6 +81,11 @@ func (s *clippingService) Create(c *Clipping) error {
 		return err
 	}
 	return nil
+}
+
+func (s *clippingService) Load(c *Clipping) error {
+	err := db.DB.Get(c, "SELECT * FROM clippings WHERE id=$1", c.ID)
+	return err
 }
 
 // Comments will return a set of comment that belongs to this clipping
