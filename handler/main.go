@@ -16,7 +16,6 @@ import (
 )
 
 func GetApp() *iris.Application {
-
 	dbInstance := db.InitDB()
 	db.InitRedis()
 	NewValidator()
