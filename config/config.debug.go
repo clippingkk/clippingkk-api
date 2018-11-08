@@ -18,4 +18,5 @@ const (
 
 	AliYunAccessKey       = "LTAIt10NeeF0ksKj"
 	AliYunAccessKeySecret = "L97s8mVLqmxlaYgpALGiXbO6iowY5h"
+	NRKey                 = ""
 )

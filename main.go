@@ -1,7 +1,6 @@
 package main
 
 import (
-	"net/http"
 	"time"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
@@ -10,14 +9,15 @@ import (
 	"github.com/kataras/iris"
 )
 
-type handlerFunc func(w http.ResponseWriter, r *http.Request) (int, interface{}, error)
-
-func main() {
-
+func mockAliUtils() {
 	aliUtils.LoadLocationFromTZData = func(name string, data []byte) (*time.Location, error) {
 		return time.LoadLocation("Local")
 	}
 	aliUtils.TZData = []byte("mock data")
+}
+
+func main() {
+	mockAliUtils()
 	app := handler.GetApp()
 	app.Run(iris.Addr(config.APIPort), iris.WithoutServerError(iris.ErrServerClosed))
 }

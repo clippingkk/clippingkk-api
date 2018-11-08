@@ -10,6 +10,7 @@ import (
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
 	jwt "github.com/dgrijalva/jwt-go"
 	jwtmiddleware "github.com/iris-contrib/middleware/jwt"
+	"github.com/iris-contrib/middleware/newrelic"
 	"github.com/kataras/iris"
 	"github.com/kataras/iris/hero"
 	"github.com/kataras/iris/mvc"
@@ -21,6 +22,16 @@ func GetApp() *iris.Application {
 	NewValidator()
 
 	app := iris.Default()
+
+	if config.NRKey != "" {
+		nrConfig := newrelic.Config("clippingkk-api", config.NRKey)
+		nrConfig.Enabled = true
+		m, err := newrelic.New(nrConfig)
+		if err != nil {
+			app.Logger().Fatal(err)
+		}
+		app.Use(m.ServeHTTP)
+	}
 
 	app.OnErrorCode(http.StatusNotFound, func(ctx iris.Context) {
 		ctx.JSON(NewJSONOutput(http.StatusNotFound, errors.New("url not found"), nil))
