@@ -23,15 +23,13 @@ func GetApp() *iris.Application {
 
 	app := iris.Default()
 
-	if config.NRKey != "" {
-		nrConfig := newrelic.Config("clippingkk-api", config.NRKey)
-		nrConfig.Enabled = true
-		m, err := newrelic.New(nrConfig)
-		if err != nil {
-			app.Logger().Fatal(err)
-		}
-		app.Use(m.ServeHTTP)
+	nrConfig := newrelic.Config("clippingkk-api", config.NRKey)
+	nrConfig.Enabled = config.NRKey != ""
+	m, err := newrelic.New(nrConfig)
+	if err != nil {
+		app.Logger().Fatal(err)
 	}
+	app.Use(m.ServeHTTP)
 
 	app.OnErrorCode(http.StatusNotFound, func(ctx iris.Context) {
 		ctx.JSON(NewJSONOutput(http.StatusNotFound, errors.New("url not found"), nil))

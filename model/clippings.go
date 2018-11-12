@@ -15,6 +15,7 @@ type Clipping struct {
 	Content string `json:"content" db:"content"`
 	BookID  string `json:"bookId" db:"book_id"`
 	PageAt  string `json:"pageAt" db:"page_at"`
+	DataID  string `json:"dataId" db:"data_id"`
 	// user id
 	CreatedBy int64 `json:"createdBy" db:"created_by"`
 	Sequence  int   `json:"seq" db:"seq"`
@@ -84,7 +85,7 @@ func (s *clippingService) Create(c *Clipping) error {
 }
 
 func (s *clippingService) Load(c *Clipping) error {
-	err := db.DB.Get(c, "SELECT * FROM clippings WHERE id=$1", c.ID)
+	err := db.DB.Get(c, "SELECT id, title, content, book_id, page_at, data_id, created_by seq FROM clippings WHERE id=$1", c.ID)
 	return err
 }
 
