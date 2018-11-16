@@ -56,6 +56,9 @@ func GetApp() *iris.Application {
 	auth := mvc.New(app.Party("/api/auth"))
 	auth.Handle(new(UserHandler))
 
+	status := mvc.New(app.Party("/api/monitor"))
+	status.Handle(new(StatusHandler))
+
 	clipping := mvc.New(app.Party("/api/clippings"))
 	clipping.Router.Use(jwtHandler.Serve)
 	clipping.Register(middleware.AuthToken)
