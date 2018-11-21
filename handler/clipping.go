@@ -22,7 +22,7 @@ func (h *ClippingHandler) GetClippingsBy(uid model.UserID) output {
 	clippings, err := h.UserService.Clippings(uid, take, from)
 
 	if err != nil {
-		return NewJSONOutput(http.StatusBadGateway, err, nil)
+		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 
 	return NewJSONOutput(http.StatusOK, nil, clippings)

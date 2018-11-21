@@ -51,7 +51,8 @@ func GetApp() *iris.Application {
 	clippingService := model.NewClippingService()
 	commentService := model.NewCommentService()
 	mailService := model.NewMailService()
-	hero.Register(userService, clippingService, commentService, mailService)
+	versionService := model.NewVersionService(dbInstance)
+	hero.Register(userService, clippingService, commentService, mailService, versionService)
 
 	auth := mvc.New(app.Party("/api/auth"))
 	auth.Handle(new(UserHandler))
@@ -68,6 +69,9 @@ func GetApp() *iris.Application {
 	comment.Router.Use(jwtHandler.Serve)
 	comment.Register(middleware.AuthToken)
 	comment.Handle(new(CommentHandler))
+
+	version := mvc.New(app.Party("/api/version"))
+	version.Handle(new(VersionHandler))
 
 	app.Handle(http.MethodGet, "/url/list", func(ctx iris.Context) {
 		ctx.JSON(app.GetRoutes())

@@ -8,6 +8,7 @@ const Schema = `
 		email VARCHAR(255) UNIQUE NOT NULL,
 		pwd VARCHAR(255) NOT NULL,
 		avatar VARCHAR(255) NOT NULL DEFAULT '',
+		checked BOOLEAN NOT NULL DEFAULT FALSE,
 		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
 		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 	);
@@ -19,6 +20,7 @@ const Schema = `
 		book_id VARCHAR(255) NOT NULL DEFAULT '',
 		page_at VARCHAR(255) NOT NULL DEFAULT '',
 		data_id VARCHAR(255) NOT NULL DEFAULT '',
+		seq INT NOT NULL DEFAULT 0,
 		-- user_id
 		created_by int NOT NULL DEFAULT 0,
 		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
@@ -37,16 +39,22 @@ const Schema = `
 		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 	);
 
-	 CREATE TABLE IF NOT EXISTS collections (
+	CREATE TABLE IF NOT EXISTS collections (
 		id SERIAL PRIMARY KEY,
 		clip_id INT NOT NULL DEFAULT 0,
 		user_id INT NOT NULL DEFAULT 0,
 		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
 		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
-	 );
+	);
 
-	 -- 2018-10-01
-	 ALTER TABLE users ADD COLUMN IF NOT EXISTS checked BOOLEAN NOT NULL DEFAULT FALSE;
-
-	 ALTER TABLE clippings ADD COLUMN IF NOT EXISTS seq INT NOT NULL DEFAULT 0;
+	-- 2018-11-21	
+	CREATE TABLE IF NOT EXIST versions (
+		id SERIAL PRIMARY KEY,
+		platform VARCHAR(36) NOT NULL DEFAULT 'Android', -- Android, iOS, WindowsUWP, web
+		version VARCHAR(36) NOT NULL DEFAULT '0.0.0',
+		info TEXT NOT NULL DEFAULT '',
+		url VARCHAR(255) NOT NULL DEFAULT 'https://kindle.annatarhe.com',
+		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+	)
 `
