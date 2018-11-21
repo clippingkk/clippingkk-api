@@ -48,7 +48,7 @@ const Schema = `
 	);
 
 	-- 2018-11-21	
-	CREATE TABLE IF NOT EXIST versions (
+	CREATE TABLE IF NOT EXISTS versions (
 		id SERIAL PRIMARY KEY,
 		platform VARCHAR(36) NOT NULL DEFAULT 'Android', -- Android, iOS, WindowsUWP, web
 		version VARCHAR(36) NOT NULL DEFAULT '0.0.0',
