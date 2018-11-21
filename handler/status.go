@@ -19,7 +19,6 @@ type memUsage struct {
 }
 
 func (s *StatusHandler) GetStatus() output {
-
 	mem := getMemUsage()
 	return NewJSONOutput(http.StatusOK, nil, mem)
 }

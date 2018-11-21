@@ -20,6 +20,8 @@ type User struct {
 	Checked bool   `json:"checked" db:"checked"`
 }
 
+type UserID = int64
+
 type UserService interface {
 	Get(user *User) error
 	Auth(user *User) error

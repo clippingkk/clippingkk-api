@@ -16,7 +16,7 @@ type CommentHandler struct {
 }
 
 // GetByClipping will return comments that belongs to this clipping
-func (h *CommentHandler) GetCommentBy(clippingId int64) output {
+func (h *CommentHandler) GetCommentBy(clippingId model.ClippingID) output {
 	take, _ := h.Ctx.URLParamInt("take")
 	from, _ := h.Ctx.URLParamInt("from")
 
@@ -33,7 +33,7 @@ type localCommentType struct {
 	Content   string `json:"content"`
 }
 
-func (h *CommentHandler) Create(jwtUid int64) output {
+func (h *CommentHandler) Create(jwtUid model.UserID) output {
 	var postComment localCommentType
 
 	h.Ctx.ReadJSON(&postComment)

@@ -21,6 +21,8 @@ type Clipping struct {
 	Sequence  int   `json:"seq" db:"seq"`
 }
 
+type ClippingID = int64
+
 type ClippingService interface {
 	Create(clipping *Clipping) error
 	Comments(uid int64, take, from int) ([]*Comment, error)

@@ -15,7 +15,7 @@ type ClippingHandler struct {
 }
 
 // GetByUser will return clippings that created by the user
-func (h *ClippingHandler) GetClippingsBy(uid int64) output {
+func (h *ClippingHandler) GetClippingsBy(uid model.UserID) output {
 	take, _ := h.Ctx.URLParamInt("take")
 	from, _ := h.Ctx.URLParamInt("from")
 
@@ -28,12 +28,13 @@ func (h *ClippingHandler) GetClippingsBy(uid int64) output {
 	return NewJSONOutput(http.StatusOK, nil, clippings)
 }
 
-func (h *ClippingHandler) GetBy(id int64) output {
+func (h *ClippingHandler) GetBy(id model.ClippingID) output {
+
 	clipping := &model.Clipping{
 		ID: id,
 	}
 	if err := h.ClippingService.Load(clipping); err != nil {
-		return NewJSONOutput(http.StatusServiceUnavailable, err, nil)
+		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 	return NewJSONOutput(http.StatusOK, nil, clipping)
 }
@@ -45,7 +46,7 @@ type localClippingItem struct {
 	PageAt  string `json:"pageAt"`
 }
 
-func (h *ClippingHandler) PostCreate(jwtUid int64) output {
+func (h *ClippingHandler) PostCreate(jwtUid model.UserID) output {
 	var clippingItem localClippingItem
 
 	if err := h.Ctx.ReadJSON(&clippingItem); err != nil {
@@ -71,7 +72,7 @@ type localClippings struct {
 	Clippings []localClippingItem `json:"clippings"`
 }
 
-func (h *ClippingHandler) PostMultipCreate(jwtUid int64) output {
+func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	var data localClippings
 
 	h.Ctx.ReadJSON(&data)
