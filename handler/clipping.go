@@ -28,10 +28,14 @@ func (h *ClippingHandler) GetClippingsBy(uid model.UserID) output {
 	return NewJSONOutput(http.StatusOK, nil, clippings)
 }
 
-func (h *ClippingHandler) GetBy(id model.ClippingID) output {
+func (h *ClippingHandler) GetBy(_ model.ClippingID) output {
+	cid, err := h.Ctx.URLParamInt64("id")
+	if err != nil {
+		return NewJSONOutput(http.StatusBadRequest, err, nil)
+	}
 
 	clipping := &model.Clipping{
-		ID: id,
+		ID: cid,
 	}
 	if err := h.ClippingService.Load(clipping); err != nil {
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
