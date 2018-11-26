@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+
 	jwt "github.com/dgrijalva/jwt-go"
 	"github.com/kataras/iris"
 )
@@ -22,17 +23,18 @@ func AuthMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func AuthToken(ctx iris.Context) (jwtUid model.UserID) {
+func AuthToken(ctx iris.Context) model.UserID {
 	userToken := ctx.Values().Get("jwt").(*jwt.Token)
 	if claims, ok := userToken.Claims.(jwt.MapClaims); ok && userToken.Valid {
 		jwtUIDF := claims["id"].(float64)
-		jwtUid = model.UserID(jwtUIDF)
-		return jwtUid
+		return model.UserID(jwtUIDF)
 	}
+
 	ctx.JSON(map[string]interface{}{
 		"status": http.StatusUnauthorized,
 		"msg":    "unauthorized",
 		"data":   nil,
 	})
+	ctx.StopExecution()
 	return -1
 }

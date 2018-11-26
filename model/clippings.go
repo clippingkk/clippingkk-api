@@ -51,6 +51,7 @@ func (s *clippingService) HasCount(uid int64) (int, error) {
 }
 
 // Create a clipping
+// TODO: 这里有非常严重的并发问题，导致 seq 字段不可用。请务必不要用 seq 字段
 func (s *clippingService) Create(c *Clipping) error {
 	if c.Content == "" || c.BookID == "" || c.PageAt == "" || c.CreatedBy == 0 {
 		return errors.New("column should not be empty")
@@ -69,21 +70,22 @@ func (s *clippingService) Create(c *Clipping) error {
 
 	var lastClipping Clipping
 
-	if err := db.DB.Get(&lastClipping, "SELECT seq FROM clippings ORDER BY id DESC LIMIT 1"); err != nil {
+	tx, _ := db.DB.Beginx()
+	if err := tx.Get(&lastClipping, "SELECT seq FROM clippings ORDER BY id DESC LIMIT 1 FOR UPDATE"); err != nil {
 		log.Println(err)
 		lastClipping = Clipping{
 			Sequence: 0,
 		}
 	}
-
-	_, err := db.DB.Exec(
+	_, err := tx.Exec(
 		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id, seq) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING id",
 		c.Title, c.Content, c.BookID, c.PageAt, c.CreatedBy, dataID, lastClipping.Sequence+1,
 	)
 	if err != nil {
+		tx.Rollback()
 		return err
 	}
-	return nil
+	return tx.Commit()
 }
 
 func (s *clippingService) Load(c *Clipping) error {
@@ -106,7 +108,7 @@ func (s *clippingService) Comments(clippingID int64, take, from int) ([]*Comment
 		return nil, err
 	}
 
-	var comments []*Comment
+	comments := make([]*Comment, 0)
 
 	for rows.Next() {
 		var commentID, userID, commentCreatedBy int64

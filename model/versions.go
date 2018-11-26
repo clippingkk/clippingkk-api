@@ -11,7 +11,7 @@ type Version struct {
 	Platform  string    `json:"platform" db:"platform"`
 	Version   int       `json:"version" db:"version"`
 	Info      string    `json:"info" db:"info"`
-	Url       string    `json:"url", db:"url"`
+	URL       string    `json:"url" db:"url"`
 	CreatedAt time.Time `json:"createdAt" db:"created_at"`
 }
 
@@ -29,7 +29,8 @@ func NewVersionService(db *sqlx.DB) VersionService {
 	}
 }
 
-func (v *versionService) GetVersionList(platform string, limit int) (versions []Version, err error) {
-	err = v.db.Select(&versions, "SELECT id, platform, url, version, info, created_at FROM versions WHERE platform=$1 ORDER BY created_at DESC LIMIT $2", platform, limit)
-	return
+func (v *versionService) GetVersionList(platform string, limit int) ([]Version, error) {
+	versions := make([]Version, 0)
+	err := v.db.Select(&versions, "SELECT id, platform, url, version, info, created_at FROM versions WHERE platform=$1 ORDER BY created_at DESC LIMIT $2", platform, limit)
+	return versions, err
 }

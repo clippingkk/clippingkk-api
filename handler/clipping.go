@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"database/sql"
 	"net/http"
 
 	"github.com/kataras/iris"
@@ -28,8 +29,8 @@ func (h *ClippingHandler) GetClippingsBy(uid model.UserID) output {
 	return NewJSONOutput(http.StatusOK, nil, clippings)
 }
 
-func (h *ClippingHandler) GetBy(_ model.ClippingID) output {
-	cid, err := h.Ctx.URLParamInt64("id")
+func (h *ClippingHandler) GetBy(id model.ClippingID) output {
+	cid, err := h.Ctx.Params().GetInt64("param1")
 	if err != nil {
 		return NewJSONOutput(http.StatusBadRequest, err, nil)
 	}
@@ -38,6 +39,9 @@ func (h *ClippingHandler) GetBy(_ model.ClippingID) output {
 		ID: cid,
 	}
 	if err := h.ClippingService.Load(clipping); err != nil {
+		if err == sql.ErrNoRows {
+			return NewJSONOutput(http.StatusNotFound, err, nil)
+		}
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 	return NewJSONOutput(http.StatusOK, nil, clipping)
@@ -79,7 +83,9 @@ type localClippings struct {
 func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	var data localClippings
 
-	h.Ctx.ReadJSON(&data)
+	if err := h.Ctx.ReadJSON(&data); err != nil {
+		return NewJSONOutput(http.StatusBadRequest, err, nil)
+	}
 
 	results := []model.Clipping{}
 

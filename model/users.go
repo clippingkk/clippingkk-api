@@ -142,7 +142,7 @@ func (s *userService) Clippings(uid int64, take, from int) ([]*Clipping, error) 
 		return nil, err
 	}
 
-	var clippings []*Clipping
+	clippings := make([]*Clipping, 0)
 
 	for rows.Next() {
 		var id int64
@@ -161,6 +161,8 @@ func (s *userService) Clippings(uid int64, take, from int) ([]*Clipping, error) 
 			CreatedBy: uid,
 		})
 	}
+
+	log.Println("clippings", clippings)
 
 	return clippings, nil
 }
