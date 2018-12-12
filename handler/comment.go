@@ -3,9 +3,8 @@ package handler
 import (
 	"net/http"
 
-	"github.com/kataras/iris"
-
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"github.com/kataras/iris"
 )
 
 type CommentHandler struct {

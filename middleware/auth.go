@@ -6,7 +6,6 @@ import (
 	"net/http"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
-
 	jwt "github.com/dgrijalva/jwt-go"
 	"github.com/kataras/iris"
 )

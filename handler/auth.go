@@ -9,15 +9,12 @@ import (
 	"time"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
-
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
-
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
 	"github.com/go-redis/redis"
 	"github.com/kataras/iris"
 	"github.com/satori/go.uuid"
-
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
 )
 
 type profileWithToken struct {

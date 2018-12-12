@@ -4,9 +4,10 @@ import (
 	"database/sql"
 	"net/http"
 
-	"github.com/kataras/iris"
-
+	"git.annatarhe.com/kindle-viewer/api/app/db"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"github.com/bsm/redis-lock"
+	"github.com/kataras/iris"
 )
 
 type ClippingHandler struct {
@@ -88,6 +89,14 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	}
 
 	results := []model.Clipping{}
+
+	// 并发插入会导致数据库的 seq 错乱，所以这里需要一个锁
+	locker, err := lock.Obtain(db.Redis, "lock:clippings:create", nil)
+	if err != nil {
+		return NewJSONOutput(http.StatusInternalServerError, err, nil)
+	}
+
+	defer locker.Unlock()
 
 	for _, item := range data.Clippings {
 		clipping := &model.Clipping{
