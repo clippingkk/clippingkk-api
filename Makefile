@@ -1,7 +1,7 @@
 release: export GOOS=linux
 release: export GOARCH=amd64
 release:
-	go build -tags release -o up-clippingkk-api main.go
+	CGO_ENABLED=0 go build -tags release -o up-clippingkk-api main.go
 db:
 	docker run --rm -it -p 5432:5432 -e POSTGRES_PASSWORD='admin' -e POSTGRES_DB='clippingkk' postgres
 redis:

@@ -25,6 +25,8 @@ func GetApp() *iris.Application {
 
 	nrConfig := newrelic.Config("clippingkk-api", config.NRKey)
 	nrConfig.Enabled = config.NRKey != ""
+	// nrConfig.Logger = nr.NewDebugLogger(os.Stdout)
+	nrConfig.HighSecurity = false
 	m, err := newrelic.New(nrConfig)
 	if err != nil {
 		app.Logger().Fatal(err)
