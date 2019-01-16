@@ -127,7 +127,7 @@ func (s *userService) Create(u *User) error {
 func (s *userService) ClippingsHasUpdate(uid int64, index int) (bool, error) {
 
 	var count int
-	if err := s.DB.QueryRow("SELECT COUNT(id) FROM clippings WHERE created_by = $1", uid).Scan(&count); err != nil {
+	if err := s.DB.QueryRow("SELECT COUNT(*) FROM clippings WHERE created_by = $1", uid).Scan(&count); err != nil {
 		return false, err
 	}
 
@@ -137,29 +137,14 @@ func (s *userService) ClippingsHasUpdate(uid int64, index int) (bool, error) {
 // Clippings will take clippings that created by this user
 func (s *userService) Clippings(uid int64, take, from int) ([]*Clipping, error) {
 
-	rows, err := s.DB.Query("SELECT id, title, content, book_id, page_at FROM clippings WHERE created_by = $1 LIMIT $2 OFFSET $3", uid, take, from)
-	if err != nil {
+	clippings := make([]*Clipping, 0)
+	if err := s.DB.Select(&clippings, "SELECT * FROM clippings WHERE created_by = $1 LIMIT $2 OFFSET $3", uid, take, from); err != nil {
 		return nil, err
 	}
 
-	clippings := make([]*Clipping, 0)
-
-	for rows.Next() {
-		var id int64
-		var title, content, bookID, pageAt string
-		err := rows.Scan(&id, &title, &content, &bookID, &pageAt)
-		if err != nil {
-			return clippings, err
-		}
-
-		clippings = append(clippings, &Clipping{
-			ID:        id,
-			Title:     title,
-			Content:   content,
-			BookID:    bookID,
-			PageAt:    pageAt,
-			CreatedBy: uid,
-		})
+	for _, clipping := range clippings {
+		clipping.Title = utils.TrimChineseComma(clipping.Title)
+		clipping.Content = utils.TrimChineseComma(clipping.Content)
 	}
 
 	log.Println("clippings", clippings)

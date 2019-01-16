@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log"
 	"strings"
+	"time"
 
 	"github.com/bsm/redis-lock"
 
@@ -20,8 +21,10 @@ type Clipping struct {
 	PageAt  string `json:"pageAt" db:"page_at"`
 	DataID  string `json:"dataId" db:"data_id"`
 	// user id
-	CreatedBy int64 `json:"createdBy" db:"created_by"`
-	Sequence  int   `json:"seq" db:"seq"`
+	CreatedBy int64     `json:"createdBy" db:"created_by"`
+	CreatedAt time.Time `json:"createdAt" db:"created_at"`
+	UpdatedAt time.Time `json:"updatedAt" db:"updated_at"`
+	Sequence  int       `json:"seq" db:"seq"`
 }
 
 type ClippingID = int64

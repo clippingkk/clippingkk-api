@@ -2,6 +2,7 @@ package handler
 
 import (
 	"database/sql"
+	"log"
 	"net/http"
 
 	"git.annatarhe.com/kindle-viewer/api/app/db"
@@ -24,6 +25,7 @@ func (h *ClippingHandler) GetClippingsBy(uid model.UserID) output {
 	clippings, err := h.UserService.Clippings(uid, take, from)
 
 	if err != nil {
+		log.Println(err)
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 
