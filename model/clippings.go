@@ -3,6 +3,9 @@ package model
 import (
 	"errors"
 	"log"
+	"strings"
+
+	"github.com/bsm/redis-lock"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
@@ -30,10 +33,14 @@ type ClippingService interface {
 	Load(c *Clipping) error
 }
 
-type clippingService struct{}
+type clippingService struct {
+	lockKey string
+}
 
 func NewClippingService() ClippingService {
-	return &clippingService{}
+	return &clippingService{
+		lockKey: "lock.createClippings",
+	}
 }
 
 type existClipping struct {
@@ -43,7 +50,7 @@ type existClipping struct {
 func (s *clippingService) HasCount(uid int64) (int, error) {
 	var count int
 
-	if err := db.DB.Get(&count, "SELECT count(id) FROM clippings WHERE created_by=$1", uid); err != nil {
+	if err := db.DB.Get(&count, "SELECT count(*) FROM clippings WHERE created_by=$1", uid); err != nil {
 		return 0, err
 	}
 
@@ -61,6 +68,13 @@ func (s *clippingService) Create(c *Clipping) error {
 
 	var exist existClipping
 
+	locker, err := lock.Obtain(db.Redis, s.lockKey, nil)
+	if err != nil {
+		return err
+	}
+
+	defer locker.Unlock()
+
 	db.DB.Get(&exist, "SELECT id FROM clippings WHERE data_id=$1 AND created_by=$2", dataID, c.CreatedBy)
 
 	if exist.ID != 0 {
@@ -73,15 +87,15 @@ func (s *clippingService) Create(c *Clipping) error {
 	tx, _ := db.DB.Beginx()
 	if err := tx.Get(&lastClipping, "SELECT seq FROM clippings ORDER BY id DESC LIMIT 1 FOR UPDATE"); err != nil {
 		log.Println(err)
+		tx.Rollback()
 		lastClipping = Clipping{
 			Sequence: 0,
 		}
 	}
-	_, err := tx.Exec(
+	if _, err := tx.Exec(
 		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id, seq) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING id",
-		c.Title, c.Content, c.BookID, c.PageAt, c.CreatedBy, dataID, lastClipping.Sequence+1,
-	)
-	if err != nil {
+		strings.TrimSpace(c.Title), strings.TrimSpace(c.Content), c.BookID, c.PageAt, c.CreatedBy, dataID, lastClipping.Sequence+1,
+	); err != nil {
 		tx.Rollback()
 		return err
 	}
@@ -90,6 +104,8 @@ func (s *clippingService) Create(c *Clipping) error {
 
 func (s *clippingService) Load(c *Clipping) error {
 	err := db.DB.Get(c, "SELECT id, title, content, book_id, page_at, data_id, created_by seq FROM clippings WHERE id=$1", c.ID)
+	c.Title = utils.TrimChineseComma(c.Title)
+	c.Content = utils.TrimChineseComma(c.Content)
 	return err
 }
 
