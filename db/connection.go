@@ -22,7 +22,7 @@ func InitDB() *sqlx.DB {
 		panic(err)
 	}
 	log.Println(db)
-	db.DB.SetMaxOpenConns(50)
+	// db.DB.SetMaxOpenConns(50)
 	db.MustExec(Schema)
 
 	DB = db
