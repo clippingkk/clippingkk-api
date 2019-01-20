@@ -138,7 +138,7 @@ func (s *userService) ClippingsHasUpdate(uid int64, index int) (bool, error) {
 func (s *userService) Clippings(uid int64, take, from int) ([]*Clipping, error) {
 
 	clippings := make([]*Clipping, 0)
-	if err := s.DB.Select(&clippings, "SELECT * FROM clippings WHERE created_by = $1 LIMIT $2 OFFSET $3 ORDER BY id", uid, take, from); err != nil {
+	if err := s.DB.Select(&clippings, "SELECT * FROM clippings WHERE created_by = $1 ORDER BY id DESC LIMIT $2 OFFSET $3", uid, take, from); err != nil {
 		return nil, err
 	}
 
@@ -159,7 +159,8 @@ func (s *userService) Comments(uid int64, take, from int) ([]*Comment, error) {
 		SELECT comments.id, comments.belongs_to, comments.content, clippings.id, clippings.content, clippings.book_id, clippings.page_at
 		FROM comments, clippings
 		WHERE comments.created_by = $1 AND clippings.id = comments.belongs_to AND comments.enabled = TRUE
-		LIMIT $2 OFFSET $3 ORDER BY id
+		ORDER BY id DESC
+		LIMIT $2 OFFSET $3
 	`
 
 	rows, err := db.DB.Query(query, uid, take, from)
