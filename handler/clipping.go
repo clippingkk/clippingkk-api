@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/http"
 
-	"git.annatarhe.com/kindle-viewer/api/app/db"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
 	"github.com/bsm/redis-lock"
 	"github.com/kataras/iris"
