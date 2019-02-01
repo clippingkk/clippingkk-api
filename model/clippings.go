@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bsm/redis-lock"
+	lock "github.com/bsm/redis-lock"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
@@ -61,7 +61,6 @@ func (s *clippingService) HasCount(uid int64) (int, error) {
 }
 
 // Create a clipping
-// TODO: 这里有非常严重的并发问题，导致 seq 字段不可用。请务必不要用 seq 字段
 func (s *clippingService) Create(c *Clipping) error {
 	if c.Content == "" || c.BookID == "" || c.PageAt == "" || c.CreatedBy == 0 {
 		return errors.New("column should not be empty")
@@ -89,8 +88,7 @@ func (s *clippingService) Create(c *Clipping) error {
 
 	tx, _ := db.DB.Beginx()
 	if err := tx.Get(&lastClipping, "SELECT seq FROM clippings ORDER BY id DESC LIMIT 1 FOR UPDATE"); err != nil {
-		log.Println(err)
-		tx.Rollback()
+		log.Println("get last clipping data error", err)
 		lastClipping = Clipping{
 			Sequence: 0,
 		}
@@ -99,9 +97,12 @@ func (s *clippingService) Create(c *Clipping) error {
 		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id, seq) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING id",
 		strings.TrimSpace(c.Title), strings.TrimSpace(c.Content), c.BookID, c.PageAt, c.CreatedBy, dataID, lastClipping.Sequence+1,
 	); err != nil {
+		log.Println("insert clipping data error", err, c)
 		tx.Rollback()
 		return err
 	}
+
+	log.Println("all passed")
 	return tx.Commit()
 }
 

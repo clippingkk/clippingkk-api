@@ -4,10 +4,11 @@ import (
 	"database/sql"
 	"log"
 	"net/http"
+	"time"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
-	"github.com/bsm/redis-lock"
+	lock "github.com/bsm/redis-lock"
 	"github.com/kataras/iris"
 )
 
@@ -51,10 +52,11 @@ func (h *ClippingHandler) GetBy(id model.ClippingID) output {
 }
 
 type localClippingItem struct {
-	Title   string `json:"title"`
-	Content string `json:"content"`
-	BookID  string `json:"bookId"`
-	PageAt  string `json:"pageAt"`
+	Title     string `json:"title"`
+	Content   string `json:"content"`
+	BookID    string `json:"bookId"`
+	PageAt    string `json:"pageAt"`
+	CreatedAt string `json:"createdAt"`
 }
 
 func (h *ClippingHandler) PostCreate(jwtUid model.UserID) output {
@@ -64,12 +66,19 @@ func (h *ClippingHandler) PostCreate(jwtUid model.UserID) output {
 		return NewJSONOutput(http.StatusBadRequest, err, nil)
 	}
 
+	createdAt, err := time.Parse("2019-02-01T15:37:26.824Z", clippingItem.CreatedAt)
+	if err != nil {
+		log.Println("parse time error", err)
+		createdAt = time.Now()
+	}
+
 	clipping := &model.Clipping{
 		Title:     clippingItem.Title,
 		Content:   clippingItem.Content,
 		BookID:    clippingItem.BookID,
 		PageAt:    clippingItem.PageAt,
 		CreatedBy: jwtUid,
+		CreatedAt: createdAt,
 	}
 
 	if err := h.ClippingService.Create(clipping); err != nil {

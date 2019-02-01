@@ -2,6 +2,7 @@ package handler
 
 import (
 	"errors"
+	"log"
 	"net/http"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
@@ -33,8 +34,17 @@ func GetApp() *iris.Application {
 	}
 	app.Use(m.ServeHTTP)
 
-	app.OnErrorCode(http.StatusNotFound, func(ctx iris.Context) {
+	app.OnErrorCode(iris.StatusNotFound, func(ctx iris.Context) {
 		ctx.JSON(NewJSONOutput(http.StatusNotFound, errors.New("url not found"), nil))
+		return
+	})
+
+	app.OnAnyErrorCode(func(ctx iris.Context) {
+		log.Println("error", ctx.Method(), ctx.Path())
+	})
+
+	app.OnErrorCode(iris.StatusInternalServerError, func(ctx iris.Context) {
+		ctx.JSON(NewJSONOutput(http.StatusInternalServerError, errors.New("server down"), nil))
 		return
 	})
 
