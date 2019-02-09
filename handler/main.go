@@ -64,7 +64,9 @@ func GetApp() *iris.Application {
 	commentService := model.NewCommentService()
 	mailService := model.NewMailService()
 	versionService := model.NewVersionService(dbInstance)
-	hero.Register(userService, clippingService, commentService, mailService, versionService)
+	bookService := model.NewBookService()
+
+	hero.Register(userService, clippingService, commentService, mailService, versionService, bookService)
 
 	auth := mvc.New(app.Party("/api/auth"))
 	auth.Handle(new(UserHandler))

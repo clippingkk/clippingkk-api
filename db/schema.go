@@ -56,5 +56,20 @@ const Schema = `
 		url VARCHAR(255) NOT NULL DEFAULT 'https://kindle.annatarhe.com',
 		created_at TIMESTAMP NOT NULL DEFAULT NOW(),
 		updated_at TIMESTAMP NOT NULL DEFAULT NOW()
-	)
+	);
+
+	CREATE TABLE IF NOT EXISTS books (
+		id SERIAL PRIMARY KEY,
+		rating decimal(4, 2) NOT NULL DEFAULT 0.0,
+		author VARCHAR(255) DEFAULT '',
+		pubdate DATE NOT NULL DEFAULT NOW(),
+		origin_title VARCHAR(255) NOT NULL DEFAULT '',
+		image VARCHAR(255) NOT NULL DEFAULT '',
+		douban_id VARCHAR(255) NOT NULL DEFAULT '',
+		title VARCHAR(255) NOT NULL DEFAULT '',
+		url VARCHAR(255) NOT NULL DEFAULT '',
+		author_intro TEXT NOT NULL DEFAULT '',
+		summary TEXT NOT NULL DEFAULT '',
+		raw JSON
+	);
 `

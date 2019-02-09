@@ -16,6 +16,7 @@ type ClippingHandler struct {
 	Ctx             iris.Context
 	ClippingService model.ClippingService
 	UserService     model.UserService
+	BookService     model.BookService
 }
 
 // GetByUser will return clippings that created by the user
@@ -31,6 +32,31 @@ func (h *ClippingHandler) GetClippingsBy(uid model.UserID) output {
 	}
 
 	return NewJSONOutput(http.StatusOK, nil, clippings)
+}
+
+func (h *ClippingHandler) GetBookBy(title string) output {
+	book, err := h.BookService.Search(title)
+	if err == nil {
+		return NewJSONOutput(http.StatusOK, nil, book)
+	}
+
+	if err != nil && err != sql.ErrNoRows {
+		return NewJSONOutput(http.StatusInternalServerError, err, nil)
+	}
+
+	dbBook, raw, err := h.BookService.Fetch(title)
+
+	if err != nil {
+		return NewJSONOutput(http.StatusInternalServerError, err, nil)
+	}
+
+	newBook, err := h.BookService.Save(dbBook, raw)
+
+	if err != nil {
+		return NewJSONOutput(http.StatusInternalServerError, err, nil)
+	}
+
+	return NewJSONOutput(http.StatusOK, nil, newBook)
 }
 
 func (h *ClippingHandler) GetBy(id model.ClippingID) output {
