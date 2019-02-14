@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
+	lock "github.com/bsm/redis-lock"
 )
 
 type Book struct {
@@ -92,10 +93,14 @@ type BookService interface {
 	Save(dbBook *doubanBook, raw string) (*Book, error)
 }
 
-type bookService struct{}
+type bookService struct {
+	fetchLockKey string
+}
 
 func NewBookService() BookService {
-	return &bookService{}
+	return &bookService{
+		fetchLockKey: "fetchDoubanAPI",
+	}
 }
 
 func (b bookService) Search(title string) (Book, error) {
@@ -150,25 +155,20 @@ func (b bookService) Save(dbBook *doubanBook, raw string) (*Book, error) {
 
 	return book, err
 
-	// result, err := db.DB.Exec(
-	// 	"INSERT INTO books(rating, author, pubdate, origin_title, image, douban_id, title, url, author_intro, summary, raw) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, to_json($11)) RETURNING id",
-	// 	dbBook.Rating.Average,
-	// 	strings.Join(dbBook.Author, ", "),
-	// 	dbBook.Pubdate,
-	// 	dbBook.OriginTitle,
-	// 	dbBook.Image,
-	// 	dbBook.ID,
-	// 	dbBook.Title,
-	// 	dbBook.URL,
-	// 	dbBook.AuthorIntro,
-	// 	dbBook.Summary,
-	// 	&dbBook,
-	// )
-
 }
 
 func (b bookService) Fetch(title string) (*doubanBook, string, error) {
-	res, err := http.Get(fmt.Sprintf("https://api.douban.com/v2/book/search?q=%s&start=0&count=1", title))
+	url := fmt.Sprintf("https://api.douban.com/v2/book/search?q=%s&start=0&count=1", title)
+
+	// 由于豆瓣 api 有 rate limit, 所以这里加锁
+	locker, err := lock.Obtain(db.Redis, b.fetchLockKey, nil)
+	if err != nil {
+		return nil, "", err
+	}
+
+	defer locker.Unlock()
+
+	res, err := http.Get(url)
 	if err != nil {
 		return nil, "", err
 	}

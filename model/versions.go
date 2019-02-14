@@ -9,7 +9,7 @@ import (
 type Version struct {
 	ID        int       `json:"id" db:"id"`
 	Platform  string    `json:"platform" db:"platform"`
-	Version   int       `json:"version" db:"version"`
+	Version   string    `json:"version" db:"version"`
 	Info      string    `json:"info" db:"info"`
 	URL       string    `json:"url" db:"url"`
 	CreatedAt time.Time `json:"createdAt" db:"created_at"`

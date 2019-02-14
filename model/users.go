@@ -26,6 +26,7 @@ type UserService interface {
 	Get(user *User) error
 	Auth(user *User) error
 	Create(user *User) error
+	Books(uid int64, take, from int) ([]string, error)
 	Clippings(uid int64, take, from int) ([]*Clipping, error)
 	Comments(uid int64, take, from int) ([]*Comment, error)
 	// ClippingsHasUpdate 客户端用户存在的长度，以这个长度和服务端做对比来判断客户端是否需要更新
@@ -194,6 +195,19 @@ func (s *userService) Comments(uid int64, take, from int) ([]*Comment, error) {
 	}
 
 	return comments, nil
+}
+
+func (u userService) Books(uid int64, take, from int) ([]string, error) {
+
+	var clippingTitles []string
+	// 根据 title 获取对应列表，然后需要查
+	err := db.DB.Select(
+		&clippingTitles,
+		"SELECT title FROM clippings WHERE created_by = $1 GROUP BY title ORDER BY id DESC LIMIT $2 OFFSET $3",
+		uid, take, from,
+	)
+
+	return clippingTitles, err
 }
 
 func (u userService) SessionValidated(uid int64) error {

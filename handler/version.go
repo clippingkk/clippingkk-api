@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
 	"github.com/kataras/iris"
@@ -22,7 +23,7 @@ func (v *VersionHandler) GetBy(platform string) output {
 		return NewJSONOutput(http.StatusBadRequest, err, nil)
 	}
 
-	versions, err := v.VersionService.GetVersionList(platform, take)
+	versions, err := v.VersionService.GetVersionList(strings.ToLower(platform), take)
 	if err != nil {
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}

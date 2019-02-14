@@ -14,7 +14,7 @@ import (
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
 	"github.com/go-redis/redis"
 	"github.com/kataras/iris"
-	"github.com/satori/go.uuid"
+	uuid "github.com/satori/go.uuid"
 )
 
 type profileWithToken struct {

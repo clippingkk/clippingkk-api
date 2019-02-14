@@ -34,6 +34,7 @@ func (h *ClippingHandler) GetClippingsBy(uid model.UserID) output {
 	return NewJSONOutput(http.StatusOK, nil, clippings)
 }
 
+// TODO: GetBookBy change url to douban book like
 func (h *ClippingHandler) GetBookBy(title string) output {
 	book, err := h.BookService.Search(title)
 	if err == nil {
@@ -151,4 +152,46 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	}
 
 	return NewJSONOutput(http.StatusOK, nil, results)
+}
+
+func (h *ClippingHandler) GetBooksBy(id int64) output {
+	take, _ := h.Ctx.URLParamInt("take")
+	from, _ := h.Ctx.URLParamInt("from")
+
+	clippingTitles, err := h.UserService.Books(id, take, from)
+
+	if err != nil {
+		return NewJSONOutput(http.StatusInternalServerError, err, nil)
+	}
+
+	books := make([]model.Book, 0)
+
+	// TODO: 并行
+	for _, bookTitle := range clippingTitles {
+		book, err := h.BookService.Search(bookTitle)
+		if err == nil {
+			books = append(books, book)
+			continue
+		}
+
+		if err != nil && err != sql.ErrNoRows {
+			return NewJSONOutput(http.StatusInternalServerError, err, nil)
+		}
+
+		dbBook, raw, err := h.BookService.Fetch(bookTitle)
+
+		if err != nil {
+			return NewJSONOutput(http.StatusInternalServerError, err, nil)
+		}
+
+		newBook, err := h.BookService.Save(dbBook, raw)
+
+		if err != nil {
+			return NewJSONOutput(http.StatusInternalServerError, err, nil)
+		}
+
+		books = append(books, *newBook)
+	}
+
+	return NewJSONOutput(http.StatusOK, nil, books)
 }
