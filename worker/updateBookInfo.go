@@ -15,7 +15,7 @@ func updateBookInfo(msg *workers.Msg) {
 
 	var book model.Book
 
-	if err := db.DB.Get(&book, "SELECT * FROM books WHERE douban_id=$1", doubanID); err != nil {
+	if err := db.DB.Get(&book, "SELECT * FROM books WHERE douban_id=$1 AND image NOT LIKE $2", doubanID, "clippingkk%"); err != nil {
 		raven.CaptureError(err, nil)
 		return
 	}
