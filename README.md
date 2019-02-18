@@ -56,6 +56,11 @@ RUN mv /go/lib/time/zoneinfo.zip /usr/local/opt/go/libexec/lib/time/
 ## db
 
 ```sql
+-- test user
+insert into 
+users(name, email, pwd, avatar, checked) 
+values('AnnatarHe', '1@1.cn', 'bcb15f821479b4d5772bd0ca866c00ad5f926e3580720659cc80d39c9d09802a', 'https://avatars3.githubusercontent.com/u/8704175?v=4&s=460', true);
+
 -- mstester001
 INSERT INTO users(name, email, pwd, checked, avatar) VALUES('ms-tester', 'ms-tester@annatarhe.com', '2548423d810efc74aac843eff35e901ee4f7ab40974a3b7d185a2695188fc3ad', true, 'https://avatars3.githubusercontent.com/u/8704175?v=4&s=460');
 ```

@@ -2,10 +2,10 @@ package model
 
 import (
 	"encoding/json"
-	"fmt"
 	"io/ioutil"
 	"log"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -146,8 +146,6 @@ func (b bookService) Save(dbBook *doubanBook, raw string) (*Book, error) {
 		Raw:         raw,
 	}
 
-	log.Println("book", book)
-
 	_, err = db.DB.NamedExec(
 		"INSERT INTO books(rating, author, pubdate, origin_title, image, douban_id, title, url, author_intro, summary, raw) VALUES(:rating, :author, :pubdate, :origin_title, :image, :douban_id, :title, :url, :author_intro, :summary, :raw) RETURNING id",
 		book,
@@ -158,7 +156,14 @@ func (b bookService) Save(dbBook *doubanBook, raw string) (*Book, error) {
 }
 
 func (b bookService) Fetch(title string) (*doubanBook, string, error) {
-	url := fmt.Sprintf("https://api.douban.com/v2/book/search?q=%s&start=0&count=1", title)
+	requestUrl, _ := url.Parse("https://api.douban.com/v2/book/search")
+	requestParam := url.Values{}
+	requestParam.Add("q", title)
+	requestParam.Add("start", "0")
+	requestParam.Add("count", "1")
+	requestUrl.RawQuery = requestParam.Encode()
+
+	log.Println("request douban api", requestUrl.String())
 
 	// 由于豆瓣 api 有 rate limit, 所以这里加锁
 	locker, err := lock.Obtain(db.Redis, b.fetchLockKey, nil)
@@ -168,7 +173,7 @@ func (b bookService) Fetch(title string) (*doubanBook, string, error) {
 
 	defer locker.Unlock()
 
-	res, err := http.Get(url)
+	res, err := http.Get(requestUrl.String())
 	if err != nil {
 		return nil, "", err
 	}

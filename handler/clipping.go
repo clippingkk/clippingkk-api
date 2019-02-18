@@ -6,6 +6,9 @@ import (
 	"net/http"
 	"time"
 
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/worker"
+	"github.com/jrallison/go-workers"
+
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
 	lock "github.com/bsm/redis-lock"
@@ -35,6 +38,7 @@ func (h *ClippingHandler) GetClippingsBy(uid model.UserID) output {
 }
 
 // TODO: GetBookBy change url to douban book like
+// curl "https://api.clippingkk.annatarhe.com/api/clippings/book/Bad^%^20Blood:^%^20Secrets^%^20and^%^20Lies^%^20in^%^20a^%^20Silicon^%^20Valley^%^20Startup" -H "pragma: no-cache" -H "cookie: _ga=GA1.2.544394531.1540256127; _gid=GA1.2.1110131905.1550315980" -H "origin: https://kindle.annatarhe.com" -H "accept-encoding: gzip, deflate, br" -H "accept-language: zh,en;q=0.9,zh-CN;q=0.8,zh-TW;q=0.7" -H "authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MX0.5PpqJsOWOV7JWkFAheOHswZ4P7QcPMyTUlqKeyUHWGY" -H "accept: */*" -H "user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/72.0.3626.109 Safari/537.36" -H "cache-control: no-cache" -H "authority: api.clippingkk.annatarhe.com" -H "referer: https://kindle.annatarhe.com/dash/1/clippings/284" --compressed
 func (h *ClippingHandler) GetBookBy(title string) output {
 	book, err := h.BookService.Search(title)
 	if err == nil {
@@ -136,6 +140,8 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 
 	defer locker.Unlock()
 
+	bookTitles := make([]string, 0)
+
 	for _, item := range data.Clippings {
 		clipping := &model.Clipping{
 			Title:     item.Title,
@@ -149,7 +155,19 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 			return NewJSONOutput(http.StatusBadGateway, err, nil)
 		}
 		results = append(results, *clipping)
+
+		has := false
+		for _, title := range bookTitles {
+			if title == item.Title {
+				has = true
+			}
+		}
+		if !has {
+			bookTitles = append(bookTitles, item.Title)
+		}
 	}
+
+	workers.Enqueue(worker.UPDATE_CLIPPINGS_BOOKS, "Add", bookTitles)
 
 	return NewJSONOutput(http.StatusOK, nil, results)
 }

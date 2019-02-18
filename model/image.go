@@ -1,0 +1,118 @@
+package model
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/getsentry/raven-go"
+
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
+	"github.com/qiniu/api.v7/auth/qbox"
+	"github.com/qiniu/api.v7/storage"
+)
+
+type ImageService interface {
+	getAccessToken() string
+	getUploader() *storage.FormUploader
+	getBucketManager() *storage.BucketManager
+	downloadImg(url string) (io.ReadCloser, int64, error)
+	Upload(url string, filename string) (string, error)
+}
+
+type imageService struct {
+	accessTokenKey string
+}
+
+func NewImageService() ImageService {
+	return &imageService{
+		accessTokenKey: "qiniu:accessToken",
+	}
+}
+
+func (s imageService) getAccessToken() string {
+
+	key, err := db.Redis.Get(s.accessTokenKey).Result()
+
+	if err == nil {
+		return key
+	}
+
+	putPolicy := storage.PutPolicy{
+		Scope: config.QiniuBucket,
+	}
+	putPolicy.Expires = 3600 * 10
+	mac := qbox.NewMac(config.QiniuAccessKey, config.QiniuSecretKey)
+	upToken := putPolicy.UploadToken(mac)
+
+	if err := db.Redis.SetNX(s.accessTokenKey, upToken, time.Minute*15).Err(); err != nil {
+		raven.CaptureError(err, nil)
+		return upToken
+	}
+	return upToken
+}
+
+func (s imageService) getUploader() *storage.FormUploader {
+	cfg := storage.Config{}
+	cfg.Zone = &storage.ZoneHuadong
+	cfg.UseHTTPS = false
+	cfg.UseCdnDomains = false
+	formUploader := storage.NewFormUploader(&cfg)
+	return formUploader
+}
+
+func (s imageService) getBucketManager() *storage.BucketManager {
+	mac := qbox.NewMac(config.QiniuAccessKey, config.QiniuSecretKey)
+	cfg := storage.Config{UseHTTPS: false}
+	bucketManager := storage.NewBucketManager(mac, &cfg)
+	return bucketManager
+}
+
+func (s imageService) downloadImg(url string) (io.ReadCloser, int64, error) {
+	res, err := http.Get(url)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	lenStr := res.Header.Get("content-length")
+	length, err := strconv.ParseInt(lenStr, 10, 64)
+	if err != nil {
+		return nil, 0, err
+	}
+	return res.Body, length, nil
+}
+
+func (s imageService) Upload(url string, filename string) (string, error) {
+	pathName := fmt.Sprintf("clippingkk/%s", filename)
+
+	uploader := s.getUploader()
+	token := s.getAccessToken()
+
+	content, length, err := s.downloadImg(url)
+	if err != nil {
+		raven.CaptureError(err, nil)
+		return "", err
+	}
+
+	defer content.Close()
+
+	ret := storage.PutExtra{}
+	if err := uploader.Put(context.Background(), &ret, token, pathName, content, length, nil); err != nil {
+		if err == io.EOF {
+			raven.CaptureError(errors.New("error when post the image to qiniu server"), nil)
+			return "", err
+		}
+		if err.Error() == "file exists" {
+			raven.CaptureError(err, nil)
+			return pathName, err
+		}
+		raven.CaptureError(err, nil)
+		return "", nil
+	}
+	return pathName, nil
+}
