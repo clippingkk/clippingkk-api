@@ -15,7 +15,7 @@ import (
 )
 
 type Book struct {
-	ID          int
+	ID          int       `json:"id"`
 	Rating      float32   `json:"rating" db:"rating"`
 	Author      string    `json:"author" db:"author"`
 	Pubdate     time.Time `json:"pubdate" db:"pubdate"`
@@ -53,7 +53,7 @@ type doubanSeries struct {
 }
 
 type doubanBook struct {
-	ID          string
+	ID          string          `json:"id"`
 	Rating      doubanRating    `json:"rating" db:"rating"`
 	SubTitle    string          `json:"subTitle"`
 	Author      []string        `json:"author" db:"author"`
@@ -88,7 +88,7 @@ type doubanBookResponse struct {
 }
 
 type BookService interface {
-	Search(title string) (Book, error)
+	Search(doubanID string) (Book, error)
 	Fetch(title string) (*doubanBook, string, error)
 	Save(dbBook *doubanBook, raw string) (*Book, error)
 }
@@ -103,9 +103,10 @@ func NewBookService() BookService {
 	}
 }
 
-func (b bookService) Search(title string) (Book, error) {
+func (b bookService) Search(doubanID string) (Book, error) {
+	log.Println("search book: ", doubanID)
 	var book Book
-	err := db.DB.Get(&book, "SELECT * FROM books WHERE title LIKE $1 LIMIT 1", "%"+title+"%")
+	err := db.DB.Get(&book, "SELECT * FROM books WHERE douban_id = $1 LIMIT 1", doubanID)
 	return book, err
 }
 

@@ -35,7 +35,7 @@ type ClippingService interface {
 	HasCount(uid int64) (int, error)
 	Load(c *Clipping) error
 	// 根据书名，获取对应的 clippings
-	ClippingsByBook(book Book, uid int64, take, from int) ([]*Clipping, error)
+	ClippingsByBook(doubanID string, uid int64, take, from int) ([]*Clipping, error)
 }
 
 type clippingService struct {
@@ -156,13 +156,13 @@ func (s *clippingService) Comments(clippingID int64, take, from int) ([]*Comment
 	return comments, nil
 }
 
-func (s *clippingService) ClippingsByBook(book Book, uid int64, take, from int) ([]*Clipping, error) {
+func (s *clippingService) ClippingsByBook(doubanID string, uid int64, take, from int) ([]*Clipping, error) {
 	clippings := make([]*Clipping, 0)
 	err := db.DB.Select(
 		&clippings,
-		"SELECT * FROM clippings WHERE created_by = $1 AND title LIKE $2 ORDER BY id DESC LIMIT $3 OFFSET $4",
+		"SELECT * FROM clippings WHERE created_by = $1 AND book_id = $2 ORDER BY id DESC LIMIT $3 OFFSET $4",
 		uid,
-		"%"+book.Title+"%",
+		doubanID,
 		take,
 		from,
 	)

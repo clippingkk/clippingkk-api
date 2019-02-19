@@ -198,16 +198,15 @@ func (s *userService) Comments(uid int64, take, from int) ([]*Comment, error) {
 }
 
 func (u userService) Books(uid int64, take, from int) ([]string, error) {
-
-	var clippingTitles []string
+	var clippingDoubanID []string
 	// 根据 title 获取对应列表，然后需要查
 	err := db.DB.Select(
-		&clippingTitles,
-		"SELECT title FROM clippings WHERE created_by = $1 GROUP BY title ORDER BY id DESC LIMIT $2 OFFSET $3",
+		&clippingDoubanID,
+		"SELECT book_id FROM clippings WHERE created_by = $1 GROUP BY book_id LIMIT $2 OFFSET $3",
 		uid, take, from,
 	)
 
-	return clippingTitles, err
+	return clippingDoubanID, err
 }
 
 func (u userService) SessionValidated(uid int64) error {
