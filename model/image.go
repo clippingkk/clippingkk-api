@@ -23,6 +23,7 @@ type ImageService interface {
 	getBucketManager() *storage.BucketManager
 	downloadImg(url string) (io.ReadCloser, int64, error)
 	Upload(url string, filename string) (string, error)
+	UploadImage(file io.Reader, filename string, size int64) (string, error)
 }
 
 type imageService struct {
@@ -88,7 +89,7 @@ func (s imageService) downloadImg(url string) (io.ReadCloser, int64, error) {
 }
 
 func (s imageService) Upload(url string, filename string) (string, error) {
-	pathName := fmt.Sprintf("clippingkk/%s", filename)
+	pathName := fmt.Sprintf("clippingkk/book/%s", filename)
 
 	uploader := s.getUploader()
 	token := s.getAccessToken()
@@ -103,6 +104,29 @@ func (s imageService) Upload(url string, filename string) (string, error) {
 
 	ret := storage.PutExtra{}
 	if err := uploader.Put(context.Background(), &ret, token, pathName, content, length, nil); err != nil {
+		if err == io.EOF {
+			raven.CaptureError(errors.New("error when post the image to qiniu server"), nil)
+			return "", err
+		}
+		if err.Error() == "file exists" {
+			raven.CaptureError(err, nil)
+			return pathName, err
+		}
+		raven.CaptureError(err, nil)
+		return "", nil
+	}
+	return pathName, nil
+}
+
+func (s imageService) UploadImage(file io.Reader, filename string, size int64) (string, error) {
+
+	pathName := fmt.Sprintf("clippingkk/%s", filename)
+
+	uploader := s.getUploader()
+	token := s.getAccessToken()
+
+	ret := storage.PutExtra{}
+	if err := uploader.Put(context.Background(), &ret, token, pathName, file, size, nil); err != nil {
 		if err == io.EOF {
 			raven.CaptureError(errors.New("error when post the image to qiniu server"), nil)
 			return "", err

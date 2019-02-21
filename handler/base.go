@@ -10,7 +10,6 @@ type output struct {
 
 func NewJSONOutput(status int, err error, data interface{}) output {
 	msg := ""
-
 	if err != nil {
 		msg = err.Error()
 	}

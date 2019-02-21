@@ -18,6 +18,7 @@ import (
 )
 
 func GetApp() *iris.Application {
+	iris.WithPostMaxMemory(3 << 20)
 	dbInstance := db.InitDB()
 	db.InitRedis()
 	NewValidator()
@@ -64,9 +65,18 @@ func GetApp() *iris.Application {
 	commentService := model.NewCommentService()
 	mailService := model.NewMailService()
 	versionService := model.NewVersionService(dbInstance)
+	imageService := model.NewImageService()
 	bookService := model.NewBookService()
 
-	hero.Register(userService, clippingService, commentService, mailService, versionService, bookService)
+	hero.Register(
+		userService,
+		clippingService,
+		commentService,
+		mailService,
+		versionService,
+		bookService,
+		imageService,
+	)
 
 	auth := mvc.New(app.Party("/api/auth"))
 	auth.Handle(new(UserHandler))
@@ -88,6 +98,9 @@ func GetApp() *iris.Application {
 	comment.Router.Use(jwtHandler.Serve)
 	comment.Register(middleware.AuthToken)
 	comment.Handle(new(CommentHandler))
+
+	misc := mvc.New(app.Party("/api/misc"))
+	misc.Handle(new(MiscHandler))
 
 	version := mvc.New(app.Party("/api/version"))
 	version.Handle(new(VersionHandler))
