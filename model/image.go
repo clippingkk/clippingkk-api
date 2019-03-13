@@ -52,7 +52,7 @@ func (s imageService) getAccessToken() string {
 	upToken := putPolicy.UploadToken(mac)
 
 	if err := db.Redis.SetNX(s.accessTokenKey, upToken, time.Minute*15).Err(); err != nil {
-		raven.CaptureError(err, nil)
+		raven.CaptureErrorAndWait(err, nil)
 		return upToken
 	}
 	return upToken
@@ -96,7 +96,7 @@ func (s imageService) Upload(url string, filename string) (string, error) {
 
 	content, length, err := s.downloadImg(url)
 	if err != nil {
-		raven.CaptureError(err, nil)
+		raven.CaptureErrorAndWait(err, nil)
 		return "", err
 	}
 
@@ -105,14 +105,14 @@ func (s imageService) Upload(url string, filename string) (string, error) {
 	ret := storage.PutExtra{}
 	if err := uploader.Put(context.Background(), &ret, token, pathName, content, length, nil); err != nil {
 		if err == io.EOF {
-			raven.CaptureError(errors.New("error when post the image to qiniu server"), nil)
+			raven.CaptureErrorAndWait(errors.New("error when post the image to qiniu server"), nil)
 			return "", err
 		}
 		if err.Error() == "file exists" {
-			raven.CaptureError(err, nil)
+			raven.CaptureErrorAndWait(err, nil)
 			return pathName, err
 		}
-		raven.CaptureError(err, nil)
+		raven.CaptureErrorAndWait(err, nil)
 		return "", nil
 	}
 	return pathName, nil
@@ -128,14 +128,14 @@ func (s imageService) UploadImage(file io.Reader, filename string, size int64) (
 	ret := storage.PutExtra{}
 	if err := uploader.Put(context.Background(), &ret, token, pathName, file, size, nil); err != nil {
 		if err == io.EOF {
-			raven.CaptureError(errors.New("error when post the image to qiniu server"), nil)
+			raven.CaptureErrorAndWait(errors.New("error when post the image to qiniu server"), nil)
 			return "", err
 		}
 		if err.Error() == "file exists" {
-			raven.CaptureError(err, nil)
+			raven.CaptureErrorAndWait(err, nil)
 			return pathName, err
 		}
-		raven.CaptureError(err, nil)
+		raven.CaptureErrorAndWait(err, nil)
 		return "", nil
 	}
 	return pathName, nil

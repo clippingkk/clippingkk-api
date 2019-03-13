@@ -16,7 +16,7 @@ func updateBookInfo(msg *workers.Msg) {
 	var book model.Book
 
 	if err := db.DB.Get(&book, "SELECT * FROM books WHERE douban_id=$1 AND image NOT LIKE $2", doubanID, "clippingkk%"); err != nil {
-		raven.CaptureError(err, nil)
+		raven.CaptureErrorAndWait(err, nil)
 		return
 	}
 
@@ -26,12 +26,12 @@ func updateBookInfo(msg *workers.Msg) {
 
 	filename, err := imageService.Upload(book.Image, bookImageSlice[len(bookImageSlice)-1])
 	if err != nil {
-		raven.CaptureError(err, nil)
+		raven.CaptureErrorAndWait(err, nil)
 		return
 	}
 
 	if _, err := db.DB.Exec("UPDATE books SET image = $1 WHERE douban_id = $2", filename, doubanID); err != nil {
-		raven.CaptureError(err, nil)
+		raven.CaptureErrorAndWait(err, nil)
 		return
 	}
 }

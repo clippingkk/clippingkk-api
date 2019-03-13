@@ -21,7 +21,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 		err := db.DB.Get(&bookID, "SELECT book_id FROM clippings WHERE title = $1", title)
 		log.Println("do title done", err, bookID)
 		if err != nil && err != sql.ErrNoRows {
-			raven.CaptureError(err, nil)
+			raven.CaptureErrorAndWait(err, nil)
 			continue
 		}
 
@@ -29,7 +29,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 		if err != nil || bookID == "0" {
 			log.Println("fetch book from db", err)
 			if err != nil && err != sql.ErrNoRows {
-				raven.CaptureError(err, nil)
+				raven.CaptureErrorAndWait(err, nil)
 				continue
 			}
 
@@ -38,7 +38,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 			log.Println("fetch book done", err)
 
 			if err != nil {
-				raven.CaptureError(err, nil)
+				raven.CaptureErrorAndWait(err, nil)
 				continue
 			}
 
@@ -46,20 +46,20 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 
 			// 保存图书信息
 			if _, err := bookService.Save(book, raw); err != nil {
-				raven.CaptureError(err, nil)
+				raven.CaptureErrorAndWait(err, nil)
 				continue
 			}
 
 			log.Println("book id will update", bookID)
 			if _, err := workers.Enqueue(UPDATE_BOOK_INFO, "Add", bookID); err != nil {
-				raven.CaptureError(err, nil)
+				raven.CaptureErrorAndWait(err, nil)
 				continue
 			}
 		}
 
 		// 保存到这个 clipping id 的 book_id 里
 		if _, err := db.DB.Exec("UPDATE clippings SET book_id = $1 WHERE title = $2", bookID, title); err != nil {
-			raven.CaptureError(err, nil)
+			raven.CaptureErrorAndWait(err, nil)
 			continue
 		}
 	}
