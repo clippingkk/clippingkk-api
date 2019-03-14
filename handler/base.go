@@ -8,6 +8,10 @@ type output struct {
 	Data   interface{} `json:"data"`
 }
 
+type successResponse struct {
+	Success bool `json:"success"`
+}
+
 func NewJSONOutput(status int, err error, data interface{}) output {
 	msg := ""
 	if err != nil {

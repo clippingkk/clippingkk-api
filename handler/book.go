@@ -1,9 +1,16 @@
 package handler
 
 import (
+	"database/sql"
+	"log"
 	"net/http"
 
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/worker"
+
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/middleware"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"github.com/getsentry/raven-go"
+	"github.com/jrallison/go-workers"
 	"github.com/kataras/iris"
 )
 
@@ -12,6 +19,7 @@ type BookHandler struct {
 
 	UserService     model.UserService
 	ClippingService model.ClippingService
+	BookService     model.BookService
 	MailService     model.MailService
 }
 
@@ -24,4 +32,64 @@ func (b *BookHandler) GetClippingsBy(id model.UserID, doubanID string) output {
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 	return NewJSONOutput(http.StatusOK, nil, clippings)
+}
+
+type bookUpdateInput struct {
+	DoubanBookId string `json:"bookId"`
+}
+
+// PutClippingsBy 目前仅可更新 book id， 还不能更新 clipping content or others
+func (b *BookHandler) PutClippingsBy(clippingID int64) output {
+	var input bookUpdateInput
+	if err := b.Ctx.ReadJSON(&input); err != nil {
+		return NewJSONOutput(http.StatusBadRequest, err, nil)
+	}
+
+	clipping := &model.Clipping{
+		ID: clippingID,
+	}
+	if err := b.ClippingService.Load(clipping); err != nil {
+		if err == sql.ErrNoRows {
+			return NewJSONOutput(http.StatusNotFound, err, nil)
+		}
+		return NewJSONOutput(http.StatusInternalServerError, err, nil)
+	}
+
+	userid := middleware.AuthToken(b.Ctx)
+
+	book, err := b.BookService.Search(input.DoubanBookId)
+
+	// 在书集中找到了，只需要连接两者即可
+	if err == nil {
+		if exp := b.ClippingService.AssocClippingsWithBook(book.DoubanID, clipping.Title, userid); exp != nil {
+			return NewJSONOutput(http.StatusInternalServerError, exp, nil)
+		}
+		return NewJSONOutput(http.StatusOK, nil, successResponse{Success: true})
+	}
+
+	// 不是没找到书，而是其他错误，可能需要报错出来
+	if err != sql.ErrNoRows {
+		return NewJSONOutput(http.StatusInternalServerError, err, nil)
+	}
+
+	// 书集合中没有内容，需要从 douban 拉数据, 然后塞进表里
+	dbBook, raw, exp := b.BookService.Load(input.DoubanBookId)
+
+	if exp != nil {
+		raven.CaptureErrorAndWait(exp, nil)
+		return NewJSONOutput(http.StatusInternalServerError, exp, nil)
+	}
+
+	// 保存图书信息
+	if _, err := b.BookService.Save(dbBook, raw); err != nil {
+		raven.CaptureErrorAndWait(err, nil)
+		return NewJSONOutput(http.StatusInternalServerError, exp, nil)
+	}
+
+	log.Println("book id will update", dbBook.ID)
+	if _, err := workers.Enqueue(worker.UPDATE_BOOK_INFO, "Add", dbBook.ID); err != nil {
+		raven.CaptureErrorAndWait(err, nil)
+		return NewJSONOutput(http.StatusInternalServerError, exp, nil)
+	}
+	return NewJSONOutput(http.StatusOK, nil, successResponse{Success: true})
 }

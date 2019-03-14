@@ -91,6 +91,7 @@ type BookService interface {
 	Search(doubanID string) (Book, error)
 	Fetch(title string) (*doubanBook, string, error)
 	Save(dbBook *doubanBook, raw string) (*Book, error)
+	Load(doubanID string) (*doubanBook, string, error)
 }
 
 type bookService struct {
@@ -192,4 +193,34 @@ func (b bookService) Fetch(title string) (*doubanBook, string, error) {
 	}
 
 	return result.Books[0], string(resStr), nil
+}
+
+func (b bookService) Load(doubanID string) (*doubanBook, string, error) {
+
+	locker, err := lock.Obtain(db.Redis, b.fetchLockKey, nil)
+	if err != nil {
+		return nil, "", err
+	}
+
+	defer locker.Unlock()
+
+	res, err := http.Get("https://api.douban.com/v2/book/" + doubanID)
+	if err != nil {
+		return nil, "", err
+	}
+
+	resStr, err := ioutil.ReadAll(res.Body)
+	defer res.Body.Close()
+
+	if err != nil {
+		return nil, "", err
+	}
+
+	var result doubanBook
+
+	if err := json.Unmarshal(resStr, &result); err != nil {
+		return nil, "", err
+	}
+
+	return &result, string(resStr), nil
 }

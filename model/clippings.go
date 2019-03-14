@@ -36,6 +36,7 @@ type ClippingService interface {
 	Load(c *Clipping) error
 	// 根据书名，获取对应的 clippings
 	ClippingsByBook(doubanID string, uid int64, take, from int) ([]*Clipping, error)
+	AssocClippingsWithBook(doubanID string, clippingTitle string, uid int64) error
 }
 
 type clippingService struct {
@@ -177,4 +178,11 @@ func (s *clippingService) ClippingsByBook(doubanID string, uid int64, take, from
 	}
 
 	return clippings, nil
+}
+
+// AssocClippingsWithBook 链接 clippings title and douban id
+func (s *clippingService) AssocClippingsWithBook(doubanID string, clippingTitle string, uid int64) error {
+	// TODO: 自己改自己的，不要影响别人的笔记，这里暂时是全局改变
+	_, err := db.DB.Exec("UPDATE clippings SET book_id = $1 WHERE title = $2", doubanID, clippingTitle)
+	return err
 }
