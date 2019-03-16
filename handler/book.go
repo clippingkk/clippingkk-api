@@ -97,7 +97,7 @@ func (b *BookHandler) PutClippingsBy(uid int64) output {
 		return NewJSONOutput(http.StatusInternalServerError, exp, nil)
 	}
 
-	if exp := b.ClippingService.AssocClippingsWithBook(book.DoubanID, clipping.Title, uid); exp != nil {
+	if exp := b.ClippingService.AssocClippingsWithBook(dbBook.ID, clipping.Title, uid); exp != nil {
 		return NewJSONOutput(http.StatusInternalServerError, exp, nil)
 	}
 
