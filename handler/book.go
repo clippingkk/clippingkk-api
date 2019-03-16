@@ -7,7 +7,6 @@ import (
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/worker"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/middleware"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
@@ -39,11 +38,19 @@ type bookUpdateInput struct {
 }
 
 // PutClippingsBy 目前仅可更新 book id， 还不能更新 clipping content or others
-func (b *BookHandler) PutClippingsBy(clippingID int64) output {
+func (b *BookHandler) PutClippingsBy(uid int64) output {
+
+	clippingID, err := b.Ctx.Params().GetInt64("param1")
+	if err != nil {
+		return NewJSONOutput(http.StatusBadRequest, err, nil)
+	}
+
 	var input bookUpdateInput
 	if err := b.Ctx.ReadJSON(&input); err != nil {
 		return NewJSONOutput(http.StatusBadRequest, err, nil)
 	}
+
+	log.Println(clippingID)
 
 	clipping := &model.Clipping{
 		ID: clippingID,
@@ -55,13 +62,11 @@ func (b *BookHandler) PutClippingsBy(clippingID int64) output {
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 
-	userid := middleware.AuthToken(b.Ctx)
-
 	book, err := b.BookService.Search(input.DoubanBookId)
 
 	// 在书集中找到了，只需要连接两者即可
 	if err == nil {
-		if exp := b.ClippingService.AssocClippingsWithBook(book.DoubanID, clipping.Title, userid); exp != nil {
+		if exp := b.ClippingService.AssocClippingsWithBook(book.DoubanID, clipping.Title, uid); exp != nil {
 			return NewJSONOutput(http.StatusInternalServerError, exp, nil)
 		}
 		return NewJSONOutput(http.StatusOK, nil, successResponse{Success: true})
@@ -91,5 +96,10 @@ func (b *BookHandler) PutClippingsBy(clippingID int64) output {
 		raven.CaptureErrorAndWait(err, nil)
 		return NewJSONOutput(http.StatusInternalServerError, exp, nil)
 	}
+
+	if exp := b.ClippingService.AssocClippingsWithBook(book.DoubanID, clipping.Title, uid); exp != nil {
+		return NewJSONOutput(http.StatusInternalServerError, exp, nil)
+	}
+
 	return NewJSONOutput(http.StatusOK, nil, successResponse{Success: true})
 }
