@@ -73,3 +73,6 @@ const Schema = `
 		raw JSON
 	);
 `
+
+// ----- 2019.03.16 新增 user 目录下的微信认证
+// ALTER TABLE useers ADD COLUMN wechat_openid VAQRCHAR(255) NOT NULL DEFAULT ''
