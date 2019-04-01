@@ -23,4 +23,7 @@ const (
 	QiniuAccessKey        = "pkZuicLquRswTTjygYXFgpUfVzpvIwa3-i5cHfe-"
 	QiniuSecretKey        = "BG6vZZFYimQqHgZmvmuzXSb8KK_5A5b0HZf0l9iB"
 	QiniuBucket           = "iamhele-com"
+
+	GithubClientID     = "3659f6b0ecfe917d69e6"
+	GithubClientSecret = "187ad6d47aa63d2af3f7267bbf1704d57889efac"
 )

@@ -67,6 +67,7 @@ func GetApp() *iris.Application {
 	versionService := model.NewVersionService(dbInstance)
 	imageService := model.NewImageService()
 	bookService := model.NewBookService()
+	githubService := model.NewGithubService()
 
 	hero.Register(
 		userService,
@@ -76,6 +77,7 @@ func GetApp() *iris.Application {
 		versionService,
 		bookService,
 		imageService,
+		githubService,
 	)
 
 	auth := mvc.New(app.Party("/api/auth"))

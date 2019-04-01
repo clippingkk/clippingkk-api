@@ -72,7 +72,15 @@ const Schema = `
 		summary TEXT NOT NULL DEFAULT '',
 		raw JSON
 	);
+
+	CREATE TABLE IF NOT EXISTS external_accounts (
+		id SERIAL PRIMARY KEY,
+		user_id INT UNSIGNED NOT NULL DEFAULT 0,
+		wechat_openid VARCHAR(32) NOT NULL DEFAULT '',
+		wechat_unionid VARCHAR(32) NOT NULL DEFAULT '',
+		github_access_token VARCHAR NOT NULL DEFAULT '',
+	)
 `
 
 // ----- 2019.03.16 新增 user 目录下的微信认证
-// ALTER TABLE useers ADD COLUMN wechat_openid VAQRCHAR(255) NOT NULL DEFAULT ''
+// ALTER TABLE users ADD COLUMN wechat_openid VAQRCHAR(255) NOT NULL DEFAULT ''

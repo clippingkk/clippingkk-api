@@ -27,6 +27,8 @@ type UserService interface {
 	Auth(user *User) error
 	Create(user *User) error
 	Books(uid int64, take, from int) ([]string, error)
+	LoadByEmail(email string) (user *User, err error)
+	CreateUser(user *User) error
 	Clippings(uid int64, take, from int) ([]*Clipping, error)
 	Comments(uid int64, take, from int) ([]*Comment, error)
 	// ClippingsHasUpdate 客户端用户存在的长度，以这个长度和服务端做对比来判断客户端是否需要更新
@@ -50,24 +52,12 @@ func (s *userService) Get(u *User) error {
 		return errors.New("user id are required")
 	}
 
-	var name, email, pwd, avatar string
-	row := s.DB.QueryRow("SELECT name, email, pwd, avatar FROM users WHERE id = $1", u.ID)
-	if row == nil {
-		log.Println("no record")
-		return nil
-	}
+	return s.DB.Get(&u, "SELECT name, email, pwd, avatar FROM users WHERE id = $1", u.ID)
+}
 
-	err := row.Scan(&name, &email, &pwd, &avatar)
-	if err != nil {
-		return err
-	}
-
-	u.Name = name
-	u.Email = email
-	u.Pwd = pwd
-	u.Avatar = avatar
-
-	return nil
+func (s *userService) LoadByEmail(email string) (user *User, err error) {
+	err = s.DB.Get(&user, "SELECT name, email, pwd, avatar FROM users WHERE email = $1", email)
+	return user, err
 }
 
 // Auth will receive email and pwd to auth this user and set data to this object
@@ -214,4 +204,12 @@ func (u userService) SessionValidated(uid int64) error {
 		return err
 	}
 	return nil
+}
+
+func (u userService) CreateUser(user *User) error {
+	_, err := db.DB.NamedExec(
+		"INSERT INTO users(name, email, pwd, avatar, checked) VALUES(:name, :email, :pwd, :avatar, :checked) RETURNING id",
+		user,
+	)
+	return err
 }

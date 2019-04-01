@@ -28,6 +28,7 @@ type UserHandler struct {
 	Service         model.UserService
 	ClippingService model.ClippingService
 	MailService     model.MailService
+	GithubService   model.GithubService
 }
 
 type loginUserInput struct {
@@ -182,4 +183,10 @@ func (h *UserHandler) GetBy(id int64) output {
 		ClippingCount: count,
 		Clippings:     headClippings,
 	})
+}
+
+func (h *UserHandler) PostWechat() output {
+
+	// todo
+	return NewJSONOutput(http.StatusOK, nil, nil)
 }
