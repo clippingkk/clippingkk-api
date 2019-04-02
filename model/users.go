@@ -4,6 +4,7 @@ import (
 	"errors"
 	"flag"
 	"log"
+	"time"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
@@ -12,12 +13,14 @@ import (
 
 // User is a database related model
 type User struct {
-	ID      int64  `json:"id"`
-	Name    string `json:"name" db:"name"`
-	Email   string `json:"email" db:"email"`
-	Pwd     string `json:"-" db:"pwd"`
-	Avatar  string `json:"avatar" db:"avatar"`
-	Checked bool   `json:"checked" db:"checked"`
+	ID        int64     `json:"id"`
+	Name      string    `json:"name" db:"name"`
+	Email     string    `json:"email" db:"email"`
+	Pwd       string    `json:"-" db:"pwd"`
+	Avatar    string    `json:"avatar" db:"avatar"`
+	Checked   bool      `json:"checked" db:"checked"`
+	CreatedAt time.Time `json:"created_at" db:"created_at"`
+	UpdatedAt time.Time `json:"updated_at" db:"updated_at"`
 }
 
 type UserID = int64
@@ -27,7 +30,7 @@ type UserService interface {
 	Auth(user *User) error
 	Create(user *User) error
 	Books(uid int64, take, from int) ([]string, error)
-	LoadByEmail(email string) (user *User, err error)
+	LoadByEmail(email string) (user User, err error)
 	CreateUser(user *User) error
 	Clippings(uid int64, take, from int) ([]*Clipping, error)
 	Comments(uid int64, take, from int) ([]*Comment, error)
@@ -55,8 +58,9 @@ func (s *userService) Get(u *User) error {
 	return s.DB.Get(&u, "SELECT name, email, pwd, avatar FROM users WHERE id = $1", u.ID)
 }
 
-func (s *userService) LoadByEmail(email string) (user *User, err error) {
-	err = s.DB.Get(&user, "SELECT name, email, pwd, avatar FROM users WHERE email = $1", email)
+func (s *userService) LoadByEmail(email string) (User, error) {
+	var user User
+	err := s.DB.Get(&user, "SELECT * FROM users WHERE email = $1", email)
 	return user, err
 }
 

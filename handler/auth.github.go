@@ -1,19 +1,20 @@
 package handler
 
 import (
-	"bytes"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io/ioutil"
-	"log"
 	"net/http"
+	"net/url"
 	"time"
 
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
+
+	log "github.com/sirupsen/logrus"
 )
 
 type oauthGithubCodeReq struct {
@@ -32,17 +33,14 @@ type githubAccessResponseBody struct {
 }
 
 func getGithubAccessToken(code string) (githubRespJson githubAccessResponseBody, err error) {
-	authReqBody, err := json.Marshal(githubAccessRequestBody{
-		ClientID:     config.GithubClientID,
-		ClientSecret: config.GithubClientSecret,
-		Code:         code,
-	})
+	requestUrl, _ := url.Parse("https://github.com/login/oauth/access_token")
+	requestParam := url.Values{}
+	requestParam.Add("client_id", config.GithubClientID)
+	requestParam.Add("client_secret", config.GithubClientSecret)
+	requestParam.Add("code", code)
+	requestUrl.RawQuery = requestParam.Encode()
 
-	if err != nil {
-		return
-	}
-
-	req, err := http.NewRequest(http.MethodPost, "https://github.com/login/oauth/access_token", bytes.NewBuffer(authReqBody))
+	req, err := http.NewRequest(http.MethodPost, requestUrl.String(), nil)
 
 	if err != nil {
 		return
@@ -63,6 +61,11 @@ func getGithubAccessToken(code string) (githubRespJson githubAccessResponseBody,
 	}
 
 	err = json.Unmarshal(githubResp, &githubRespJson)
+
+	if githubRespJson.AccessToken == "" {
+		err = errors.New("code has error")
+	}
+
 	return
 }
 
@@ -83,18 +86,18 @@ type githubUserProfile struct {
 	EventsURL         string    `json:"events_url"`
 	ReceivedEventsURL string    `json:"received_events_url"`
 	Type              string    `json:"type"`
-	SiteAdmin         string    `json:"site_admin"`
+	SiteAdmin         bool      `json:"site_admin"`
 	Name              string    `json:"name"`
 	Company           string    `json:"company"`
 	Blog              string    `json:"blog"`
 	Location          string    `json:"location"`
 	Email             string    `json:"email"`
-	Hireable          string    `json:"hireable"`
+	Hireable          bool      `json:"hireable"`
 	Bio               string    `json:"bio"`
-	PublicRepos       string    `json:"public_repos"`
-	PublicGists       string    `json:"public_gists"`
-	Followers         string    `json:"followers"`
-	Following         string    `json:"following"`
+	PublicRepos       int       `json:"public_repos"`
+	PublicGists       int       `json:"public_gists"`
+	Followers         int       `json:"followers"`
+	Following         int       `json:"following"`
 	CreatedAt         time.Time `json:"created_at"`
 	UpdatedAt         time.Time `json:"updated_at"`
 }
@@ -108,6 +111,12 @@ func getGithubUserProfile(accessToken string) (githubUser githubUserProfile, err
 
 	defer resp.Body.Close()
 
+	log.Info("status code", resp.StatusCode)
+	if resp.StatusCode != http.StatusOK {
+		err = fmt.Errorf("fetch github user status code with: %d", resp.StatusCode)
+		return
+	}
+
 	respBuf, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
 		return
@@ -117,7 +126,7 @@ func getGithubUserProfile(accessToken string) (githubUser githubUserProfile, err
 	return
 }
 
-func (h *UserHandler) GetGithub() output {
+func (h *UserHandler) PostGithub() output {
 	var reqData oauthGithubCodeReq
 
 	if err := h.Ctx.ReadJSON(&reqData); err != nil {
@@ -126,7 +135,10 @@ func (h *UserHandler) GetGithub() output {
 
 	githubRespJson, err := getGithubAccessToken(reqData.Code)
 
+	log.Info("github user error", err)
+
 	if err != nil {
+		log.Error(err)
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 
@@ -139,24 +151,28 @@ func (h *UserHandler) GetGithub() output {
 			ID: externalAccount.UserID,
 		}
 		if exp := h.Service.Get(user); exp != nil {
+			log.Error(err)
 			return NewJSONOutput(http.StatusInternalServerError, err, nil)
 		}
+
 		token, _ := utils.TokenGenerator(user.ID)
-		log.Println(token, user.ID)
 		return NewJSONOutput(http.StatusOK, nil, profileWithToken{
 			Profile: *user,
 			Token:   token,
 		})
 	}
 
-	// 没有账户，而且是未知错误
+	log.Info("account error", accountErr)
+	// 没有外币账户，而且是未知错误
 	if accountErr != nil && accountErr != sql.ErrNoRows {
-		return NewJSONOutput(http.StatusInternalServerError, err, nil)
+		log.Error(accountErr)
+		return NewJSONOutput(http.StatusInternalServerError, accountErr, nil)
 	}
 
 	// 没有外部账户，需要检查是不是未绑定状态
 	githubUser, err := getGithubUserProfile(githubRespJson.AccessToken)
 	if err != nil {
+		log.Error(err)
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 
@@ -166,41 +182,63 @@ func (h *UserHandler) GetGithub() output {
 
 	user, err := h.Service.LoadByEmail(githubUser.Email)
 
-	// 已有账户，绑定
-	if err == nil {
-		if exp := h.GithubService.BindWhithinExternalAndUsers(user.ID, githubRespJson.AccessToken); exp != nil {
+	// 有外部账户，有个人账户，单纯绑定即可
+	if err != nil && accountErr == sql.ErrNoRows {
+		if err := h.GithubService.BindWhithinExternalAndUsers(user.ID, githubRespJson.AccessToken); err != nil {
+			log.Error(err)
 			return NewJSONOutput(http.StatusInternalServerError, err, nil)
 		}
+
 		token, _ := utils.TokenGenerator(user.ID)
 
 		return NewJSONOutput(http.StatusOK, nil, profileWithToken{
-			Profile: *user,
+			Profile: user,
 			Token:   token,
 		})
 	}
 
-	u := &model.User{
-		Email:   githubUser.Email,
-		Name:    githubUser.Login,
-		Pwd:     utils.RandStringRunes(16),
-		Avatar:  githubUser.AvatarURL,
-		Checked: true,
+	// 没有外部账户，没有个人账户
+	if err == sql.ErrNoRows {
+		// 创建个人账户
+		u := &model.User{
+			Email:   githubUser.Email,
+			Name:    githubUser.Login,
+			Pwd:     utils.RandStringRunes(16),
+			Avatar:  githubUser.AvatarURL,
+			Checked: true,
+		}
+
+		if err := h.Service.CreateUser(u); err != nil {
+			log.Error(err)
+			return NewJSONOutput(http.StatusInternalServerError, err, nil)
+		}
+
+		user, err = h.Service.LoadByEmail(githubUser.Email)
+
+		if err != nil {
+			log.Error(err)
+			return NewJSONOutput(http.StatusInternalServerError, err, nil)
+		}
 	}
 
-	if err := h.Service.CreateUser(u); err != nil {
+	// 没有帐户，外部账户信息
+	githubUserBuf, _ := json.Marshal(githubUser)
+
+	ea := &model.ExternalAccount{
+		UserID:            user.ID,
+		GithubAccessToken: githubRespJson.AccessToken,
+		GithubUser:        githubUserBuf,
+	}
+
+	if err := ea.Create(); err != nil {
+		log.Error(err)
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 
-	createdUser, _ := h.Service.LoadByEmail(githubUser.Email)
-
-	if err := h.GithubService.BindWhithinExternalAndUsers(createdUser.ID, githubRespJson.AccessToken); err != nil {
-		return NewJSONOutput(http.StatusInternalServerError, err, nil)
-	}
-
-	token, _ := utils.TokenGenerator(createdUser.ID)
+	token, _ := utils.TokenGenerator(user.ID)
 
 	return NewJSONOutput(http.StatusOK, nil, profileWithToken{
-		Profile: *createdUser,
+		Profile: user,
 		Token:   token,
 	})
 }

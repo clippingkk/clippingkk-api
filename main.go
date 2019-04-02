@@ -3,13 +3,13 @@ package main
 import (
 	"time"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/worker"
-
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
 	"git.annatarhe.com/kindle-viewer/clippingkk-api/handler"
+	"git.annatarhe.com/kindle-viewer/clippingkk-api/worker"
 	aliUtils "github.com/aliyun/alibaba-cloud-sdk-go/sdk/utils"
 	raven "github.com/getsentry/raven-go"
 	"github.com/kataras/iris"
+	log "github.com/sirupsen/logrus"
 )
 
 func mockAliUtils() {
@@ -20,6 +20,7 @@ func mockAliUtils() {
 }
 
 func main() {
+	log.SetReportCaller(true)
 	mockAliUtils()
 	raven.SetDSN(config.SentryDSN)
 	raven.SetEnvironment("debug")
