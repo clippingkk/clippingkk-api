@@ -12,6 +12,7 @@ type ExternalAccount struct {
 	WechatUnionID     string         `json:"wechat_unionid" db:"wechat_unionid"`
 	GithubAccessToken string         `json:"github_access_token" db:"github_access_token"`
 	GithubUser        types.JSONText `json:"-" db:"github_user"`
+	WechatUser        types.JSONText `json:"-" db:"wechat_user"`
 }
 
 type GithubService interface {

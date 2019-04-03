@@ -79,7 +79,8 @@ const Schema = `
 		wechat_openid VARCHAR(32) NOT NULL DEFAULT '',
 		wechat_unionid VARCHAR(32) NOT NULL DEFAULT '',
 		github_access_token VARCHAR NOT NULL DEFAULT '',
-		github_user JSON
+		github_user JSON,
+		wechat_user JSON
 	)
 `
 
