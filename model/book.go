@@ -163,6 +163,7 @@ func (b bookService) Fetch(title string) (*doubanBook, string, error) {
 	requestParam.Add("q", title)
 	requestParam.Add("start", "0")
 	requestParam.Add("count", "1")
+	requestParam.Add("apiKey", "0b2bdeda43b5688921839c8ecb20399b")
 	requestUrl.RawQuery = requestParam.Encode()
 
 	log.Println("request douban api", requestUrl.String())
@@ -204,7 +205,7 @@ func (b bookService) Load(doubanID string) (*doubanBook, string, error) {
 
 	defer locker.Unlock()
 
-	res, err := http.Get("https://api.douban.com/v2/book/" + doubanID)
+	res, err := http.Get("https://api.douban.com/v2/book/" + doubanID + "?apiKey=0b2bdeda43b5688921839c8ecb20399b")
 	if err != nil {
 		return nil, "", err
 	}
