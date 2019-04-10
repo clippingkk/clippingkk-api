@@ -1,60 +1,27 @@
 ## clippingkk api
 
-## develop
+clippingkk 的后端服务。
 
-启动 redis， postgres，注意要 restore db/stash.sql
+## 使用
 
-## build
+首先需要修改代码中的 `config/config.debug.go.example` 到 `config/config.debug.go` 填入必要信息
 
-go 1.10+ 把 timezone 的 file 分离出来了，所以生产环境的二进制包会失败。
+1. 启动 docker
+2. `docker run --rm -it -p 5432:5432 -e POSTGRES_PASSWORD='admin' -e POSTGRES_DB='clippingkk' postgres`
+3. `docker run --rm -p 6379:6379 redis`
+4. `go run main.go`
 
-所以生产环境打包需要用 `annatarhe/busybox-go:v0.0.1` 这个 docker 镜像。而且自己在 build 的时候还要在 docker-compose 里面再 build 一次
+访问接口 `http://localhost:9654/url/list` 即可
 
-```docker
-version: '2'
-services:
-    db:
-        image: postgres
-        volumes:
-            - ~/sites/clippingkk-api/data:/var/lib/postgresql/data
-        environment:
-            - POSTGRES_PASSWORD=admin
-            - POSTGRES_DB=clippingkk
-    redis:
-        image: redis
-    api-server:
-        build: ./container
-        volumes:
-            - ~/sites/clippingkk-api/server:/go
-        command: /go/up-clippingkk-api
-        ports:
-            - "9654:9654"
-        depends_on:
-            - db
-            - redis
-        links:
-            - db
-            - redis
+## 生产环境发布
+
+```bash
+$ make release
+$ scp up-clippingkk-api user@host.com
+$ ssh xxxxx # 随后拷贝 dcoker-compose 到应用文件夹中，在 api-server 中的 command 命令启动即可
 ```
 
-container.dockerfile:
-
-```docker
-FROM annatarhe/busybox-go:v0.0.1
-MAINTAINER AnnatarHe <iamhele1994@gmail.com>
-
-RUN mkdir -p /usr/local/opt/go/libexec/lib/time
-RUN mv /go/lib/time/zoneinfo.zip /usr/local/opt/go/libexec/lib/time/
-```
-
-然而 build 只能在 mac 里进行，并且 `GOPATH=/usr/local/opt/go/libexec`
-
-然后执行 `make release`
-
-最后 scp 上传到服务器
-
-## db
-
+## db 测试数据
 ```sql
 -- test user
 insert into 
