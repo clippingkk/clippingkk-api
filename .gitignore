@@ -5,3 +5,6 @@ config/config.release.go
 .DS_Store
 up-clippingkk-api
 zoneinfo.zip
+temp-dump-1.sql
+.vscode/
+config/config.debug.go
