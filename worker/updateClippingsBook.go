@@ -4,9 +4,9 @@ import (
 	"database/sql"
 	"log"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/model"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
 )

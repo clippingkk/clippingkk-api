@@ -8,8 +8,8 @@ import (
 
 	lock "github.com/bsm/redis-lock"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
+	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/utils"
 )
 
 // Clipping is a book clipping item

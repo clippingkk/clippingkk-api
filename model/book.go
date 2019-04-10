@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/db"
 	lock "github.com/bsm/redis-lock"
 )
 

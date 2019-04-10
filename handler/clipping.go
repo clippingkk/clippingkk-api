@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/worker"
+	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/jrallison/go-workers"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/model"
 	lock "github.com/bsm/redis-lock"
 	"github.com/kataras/iris"
 )

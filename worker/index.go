@@ -1,7 +1,7 @@
 package worker
 
 import (
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/jrallison/go-workers"
 )
 

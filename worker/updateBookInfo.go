@@ -3,8 +3,8 @@ package worker
 import (
 	"strings"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
 )

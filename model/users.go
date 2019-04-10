@@ -6,8 +6,8 @@ import (
 	"log"
 	"time"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
+	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/jmoiron/sqlx"
 )
 

@@ -1,7 +1,7 @@
 package model
 
 import (
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/jmoiron/sqlx/types"
 )
 

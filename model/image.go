@@ -11,8 +11,8 @@ import (
 
 	"github.com/getsentry/raven-go"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/qiniu/api.v7/auth/qbox"
 	"github.com/qiniu/api.v7/storage"
 )

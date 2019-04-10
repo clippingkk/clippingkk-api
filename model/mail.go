@@ -6,7 +6,7 @@ import (
 	"html/template"
 	"log"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/aliyun/alibaba-cloud-sdk-go/services/dm"
 )
 

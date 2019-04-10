@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/config"
 	jwt "github.com/dgrijalva/jwt-go"
 )
 

@@ -3,7 +3,7 @@ package handler
 import (
 	"net/http"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/kataras/iris"
 )
 

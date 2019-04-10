@@ -10,9 +10,9 @@ import (
 	"net/url"
 	"time"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/utils"
+	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/utils"
 
 	log "github.com/sirupsen/logrus"
 )

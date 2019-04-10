@@ -5,9 +5,9 @@ import (
 	"log"
 	"net/http"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/worker"
+	"github.com/clippingkk/clippingkk-api/worker"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
 	"github.com/kataras/iris"

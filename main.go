@@ -3,9 +3,9 @@ package main
 import (
 	"time"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/handler"
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/worker"
+	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/handler"
+	"github.com/clippingkk/clippingkk-api/worker"
 	aliUtils "github.com/aliyun/alibaba-cloud-sdk-go/sdk/utils"
 	raven "github.com/getsentry/raven-go"
 	"github.com/kataras/iris"

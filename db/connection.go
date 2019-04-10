@@ -3,7 +3,7 @@ package db
 import (
 	"log"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/jmoiron/sqlx"
 
 	"github.com/go-redis/redis"

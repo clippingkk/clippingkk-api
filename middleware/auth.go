@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/http"
 
-	"git.annatarhe.com/kindle-viewer/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/model"
 	jwt "github.com/dgrijalva/jwt-go"
 	"github.com/kataras/iris"
 )
