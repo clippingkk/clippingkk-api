@@ -8,3 +8,5 @@ zoneinfo.zip
 temp-dump-1.sql
 .vscode/
 config/config.debug.go
+db/backup.sql
+vendor/
