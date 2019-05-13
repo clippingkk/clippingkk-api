@@ -7,16 +7,22 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/config"
+
 	"github.com/go-redis/redis"
 )
 
 type WechatService interface {
 	getAccessToken() (string, error)
-	Login(code string) (string, error)
+	Login(code string) (WechatLoginResponse, error)
+
+	Load(openID string) (ExternalAccount, error)
+	HasBind(openID string) bool
+	Bind(externalAccount ExternalAccount) error
 }
 
 type wechatService struct {
-	cache     redis.Client
+	cache     *redis.Client
 	accessKey string
 }
 
@@ -27,7 +33,15 @@ type wechatAccessTokenResponse struct {
 	ErrMsg      string `json:"errmsg"`
 }
 
-func NewWechatService(cache redis.Client) WechatService {
+type WechatLoginResponse struct {
+	OpenID     string `json:"openid"`
+	SessionKey string `json:"session_key"`
+	UnionID    string `json:"unionid"`
+	ErrCode    int    `json:"errcode"`
+	ErrMsg     string `json:"errmsg"`
+}
+
+func NewWechatService(cache *redis.Client) WechatService {
 	return &wechatService{
 		cache:     cache,
 		accessKey: "wechat:accessToken",
@@ -46,8 +60,8 @@ func (w *wechatService) getAccessToken() (string, error) {
 	requestParam := url.Values{}
 	requestParam.Add("grant_type", "client_credential")
 	// TODO: update appid, appsecret
-	requestParam.Add("appid", "")
-	requestParam.Add("appsecret", "")
+	requestParam.Add("appid", config.WECHAT_APPID)
+	requestParam.Add("appsecret", config.WECHAT_SECRET)
 	requestUrl.RawQuery = requestParam.Encode()
 
 	res, err := http.Get(requestUrl.String())
@@ -71,39 +85,41 @@ func (w *wechatService) getAccessToken() (string, error) {
 	return result.AccessToken, exp
 }
 
-type loginResponse struct {
-	Openid     string `json:"openid"`
-	sessionKey string `json:"session_key"`
-	ErrCode    int    `json:"errcode"`
-	ErrMsg     string `json:"errmsg"`
-}
-
-func (w *wechatService) Login(code string) (string, error) {
+func (w *wechatService) Login(code string) (WechatLoginResponse, error) {
 	requestUrl, _ := url.Parse("https://api.weixin.qq.com/sns/jscode")
 	requestParam := url.Values{}
 	requestParam.Add("js_code", code)
 	requestParam.Add("grant_type", "authorization_code")
 	// TODO: update appid, appsecret
-	requestParam.Add("appid", "")
-	requestParam.Add("appsecret", "")
+	requestParam.Add("appid", config.WECHAT_APPID)
+	requestParam.Add("appsecret", config.WECHAT_SECRET)
 	requestUrl.RawQuery = requestParam.Encode()
 
 	res, err := http.Get(requestUrl.String())
+	var result WechatLoginResponse
 
 	if err != nil {
-		return "", err
+		return result, err
 	}
 
 	defer res.Body.Close()
 
 	body, err := ioutil.ReadAll(res.Body)
 	if err != nil {
-		return "", err
+		return result, err
 	}
-
-	var result loginResponse
 
 	exp := json.Unmarshal(body, &result)
 
-	return result.Openid, exp
+	return result, exp
+}
+
+func (w *wechatService) Load(openID string) (ExternalAccount, error) {
+
+}
+func (w *wechatService) HasBind(openID string) bool {
+
+}
+func (w *wechatService) Bind(externalAccount ExternalAccount) error {
+
 }

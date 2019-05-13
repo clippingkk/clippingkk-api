@@ -26,4 +26,6 @@ const (
 
 	GithubClientID     = ""
 	GithubClientSecret = ""
+	WECHAT_APPID  = ""
+	WECHAT_SECRET = ""
 )
