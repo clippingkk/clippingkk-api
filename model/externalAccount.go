@@ -43,3 +43,8 @@ func (externalAcc *ExternalAccount) Create() error {
 	_, err := db.DB.NamedExec("INSERT INTO external_accounts(user_id, github_access_token, github_user) VALUES(:user_id, :github_access_token, :github_user)", externalAcc)
 	return err
 }
+
+func (externalAcc *ExternalAccount) CreateWechat() error {
+	_, err := db.DB.NamedExec("INSERT INTO external_accounts(user_id, wechat_openid, wechat_user) VALUES(:user_id, :wechat_openid, :wechat_user)", externalAcc)
+	return err
+}

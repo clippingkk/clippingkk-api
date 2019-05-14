@@ -108,7 +108,7 @@ func (h *UserHandler) PostSignup() output {
 		return NewJSONOutput(http.StatusBadGateway, err, nil)
 	}
 
-	uuid, _ := uuid.NewV4()
+	uuid := uuid.NewV4()
 	code := uuid.String()
 
 	go func() {

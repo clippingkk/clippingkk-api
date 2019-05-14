@@ -2,7 +2,6 @@ package handler
 
 import (
 	"errors"
-	"log"
 	"net/http"
 
 	"github.com/clippingkk/clippingkk-api/config"
@@ -15,6 +14,7 @@ import (
 	"github.com/kataras/iris"
 	"github.com/kataras/iris/hero"
 	"github.com/kataras/iris/mvc"
+	log "github.com/sirupsen/logrus"
 )
 
 func GetApp() *iris.Application {
@@ -111,6 +111,14 @@ func GetApp() *iris.Application {
 
 	app.Handle(http.MethodGet, "/url/list", func(ctx iris.Context) {
 		ctx.JSON(app.GetRoutes())
+	})
+
+	app.Use(func(ctx iris.Context) {
+		log.Println("use midlleware")
+		ctx.Header("Access-Control-Allow-Origin", "*")
+		ctx.Header("Access-Control-Allow-Credentials", "true")
+		ctx.Header("Access-Control-Allow-Headers", "Access-Control-Allow-Origin,Content-Type")
+		ctx.Next()
 	})
 
 	return app

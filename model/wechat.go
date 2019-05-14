@@ -8,8 +8,9 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
-
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/go-redis/redis"
+	log "github.com/sirupsen/logrus"
 )
 
 type WechatService interface {
@@ -86,7 +87,7 @@ func (w *wechatService) getAccessToken() (string, error) {
 }
 
 func (w *wechatService) Login(code string) (WechatLoginResponse, error) {
-	requestUrl, _ := url.Parse("https://api.weixin.qq.com/sns/jscode")
+	requestUrl, _ := url.Parse("https://api.weixin.qq.com/sns/jscode2session")
 	requestParam := url.Values{}
 	requestParam.Add("js_code", code)
 	requestParam.Add("grant_type", "authorization_code")
@@ -115,11 +116,22 @@ func (w *wechatService) Login(code string) (WechatLoginResponse, error) {
 }
 
 func (w *wechatService) Load(openID string) (ExternalAccount, error) {
+	var externalAccount ExternalAccount
+	err := db.DB.Get(&externalAccount, "SELECT * from external_accounts WHERE wechat_openid = $0", openID)
 
+	return externalAccount, err
 }
 func (w *wechatService) HasBind(openID string) bool {
+	var has int
+	err := db.DB.Get(&has, "SELECT 1 from external_accounts WHERE wechat_openid = $0", openID)
+	if err != nil {
+		log.Println(err)
+		return false
+	}
 
+	return has == 1
 }
 func (w *wechatService) Bind(externalAccount ExternalAccount) error {
-
+	_, err := db.DB.Exec("UPDATE external_accounts SET wechat_openid = $1 WHERE user_id = $2", externalAccount.WechatOpenID, externalAccount.UserID)
+	return err
 }
