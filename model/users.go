@@ -55,7 +55,7 @@ func (s *userService) Get(u *User) error {
 		return errors.New("user id are required")
 	}
 
-	return s.DB.Get(&u, "SELECT name, email, pwd, avatar FROM users WHERE id = $1", u.ID)
+	return s.DB.Get(&u, "SELECT name, email, pwd, avatar, checked FROM users WHERE id = $1", u.ID)
 }
 
 func (s *userService) LoadByEmail(email string) (User, error) {
