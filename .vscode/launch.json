@@ -9,7 +9,7 @@
             "type": "go",
             "request": "launch",
             "mode": "auto",
-            "program": "D:/github/golang/src/git.annatarhe.com/kindle-viewer/clippingkk-api/main.go",
+            "program": "D:/github/golang/src/github.com/clippingkk/clippingkk-api/main.go",
             "env": {},
             "args": []
         }

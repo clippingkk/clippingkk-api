@@ -9,9 +9,9 @@ import (
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/jrallison/go-workers"
 
+	lock "github.com/bsm/redis-lock"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
-	lock "github.com/bsm/redis-lock"
 	"github.com/kataras/iris"
 )
 

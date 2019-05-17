@@ -164,6 +164,7 @@ func (h *UserHandler) GetBy(id int64) output {
 	user := &model.User{
 		ID: id,
 	}
+
 	// 后续三个 db 请求可以并行
 	if err := h.Service.Get(user); err != nil {
 		return NewJSONOutput(http.StatusNotFound, err, nil)

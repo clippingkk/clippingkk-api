@@ -3,10 +3,10 @@ package main
 import (
 	"time"
 
+	aliUtils "github.com/aliyun/alibaba-cloud-sdk-go/sdk/utils"
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/handler"
 	"github.com/clippingkk/clippingkk-api/worker"
-	aliUtils "github.com/aliyun/alibaba-cloud-sdk-go/sdk/utils"
 	raven "github.com/getsentry/raven-go"
 	"github.com/kataras/iris"
 	log "github.com/sirupsen/logrus"
@@ -26,5 +26,6 @@ func main() {
 	raven.SetEnvironment("debug")
 	go worker.InitWorker()
 	app := handler.GetApp()
-	app.Run(iris.Addr(config.APIPort), iris.WithoutServerError(iris.ErrServerClosed))
+	app.Run(iris.Addr(config.APIPort))
+	// app.Run(iris.Addr(config.APIPort), iris.WithoutServerError(iris.ErrServerClosed))
 }

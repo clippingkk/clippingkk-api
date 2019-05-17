@@ -2,6 +2,7 @@ package handler
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/clippingkk/clippingkk-api/config"
@@ -9,12 +10,12 @@ import (
 	"github.com/clippingkk/clippingkk-api/middleware"
 	"github.com/clippingkk/clippingkk-api/model"
 	jwt "github.com/dgrijalva/jwt-go"
+	"github.com/getsentry/raven-go"
 	jwtmiddleware "github.com/iris-contrib/middleware/jwt"
 	"github.com/iris-contrib/middleware/newrelic"
 	"github.com/kataras/iris"
 	"github.com/kataras/iris/hero"
 	"github.com/kataras/iris/mvc"
-	log "github.com/sirupsen/logrus"
 )
 
 func GetApp() *iris.Application {
@@ -24,6 +25,12 @@ func GetApp() *iris.Application {
 	NewValidator()
 
 	app := iris.Default()
+	app.Use(func(ctx iris.Context) {
+		ctx.Header("Access-Control-Allow-Origin", "https://kindle.annatarhe.com")
+		ctx.Header("Access-Control-Allow-Credentials", "true")
+		ctx.Header("Access-Control-Allow-Headers", "Access-Control-Allow-Origin,Content-Type")
+		ctx.Next()
+	})
 
 	nrConfig := newrelic.Config("clippingkk-api", config.NRKey)
 	nrConfig.Enabled = config.NRKey != ""
@@ -36,16 +43,21 @@ func GetApp() *iris.Application {
 	app.Use(m.ServeHTTP)
 
 	app.OnErrorCode(iris.StatusNotFound, func(ctx iris.Context) {
-		ctx.JSON(NewJSONOutput(http.StatusNotFound, errors.New("url not found"), nil))
+		err := errors.New("url not found")
+		raven.CaptureErrorAndWait(err, nil)
+		ctx.JSON(NewJSONOutput(http.StatusNotFound, err, nil))
 		return
 	})
 
 	app.OnAnyErrorCode(func(ctx iris.Context) {
-		log.Println("error", ctx.Method(), ctx.Path())
+		err := errors.New(fmt.Sprintf("%s %s error", ctx.Method(), ctx.Path()))
+		raven.CaptureErrorAndWait(err, nil)
 	})
 
 	app.OnErrorCode(iris.StatusInternalServerError, func(ctx iris.Context) {
-		ctx.JSON(NewJSONOutput(http.StatusInternalServerError, errors.New("server down"), nil))
+		err := errors.New("server down")
+		raven.CaptureErrorAndWait(err, nil)
+		ctx.JSON(NewJSONOutput(http.StatusInternalServerError, err, nil))
 		return
 	})
 
@@ -111,14 +123,6 @@ func GetApp() *iris.Application {
 
 	app.Handle(http.MethodGet, "/url/list", func(ctx iris.Context) {
 		ctx.JSON(app.GetRoutes())
-	})
-
-	app.Use(func(ctx iris.Context) {
-		log.Println("use midlleware")
-		ctx.Header("Access-Control-Allow-Origin", "*")
-		ctx.Header("Access-Control-Allow-Credentials", "true")
-		ctx.Header("Access-Control-Allow-Headers", "Access-Control-Allow-Origin,Content-Type")
-		ctx.Next()
 	})
 
 	return app
