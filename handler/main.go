@@ -26,9 +26,9 @@ func GetApp() *iris.Application {
 
 	app := iris.Default()
 	app.Use(func(ctx iris.Context) {
-		ctx.Header("Access-Control-Allow-Origin", "https://kindle.annatarhe.com")
-		ctx.Header("Access-Control-Allow-Credentials", "true")
-		ctx.Header("Access-Control-Allow-Headers", "Access-Control-Allow-Origin,Content-Type")
+		// ctx.Header("Access-Control-Allow-Origin", "https://kindle.annatarhe.com")
+		// ctx.Header("Access-Control-Allow-Credentials", "true")
+		// ctx.Header("Access-Control-Allow-Headers", "Access-Control-Allow-Origin,Content-Type")
 		ctx.Next()
 	})
 
