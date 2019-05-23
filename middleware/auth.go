@@ -34,6 +34,7 @@ func AuthToken(ctx iris.Context) model.UserID {
 		"msg":    "unauthorized",
 		"data":   nil,
 	})
+	ctx.StatusCode(http.StatusUnauthorized)
 	ctx.StopExecution()
 	return -1
 }
