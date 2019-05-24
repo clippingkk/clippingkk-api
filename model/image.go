@@ -9,12 +9,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsentry/raven-go"
-
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/getsentry/raven-go"
 	"github.com/qiniu/api.v7/auth/qbox"
 	"github.com/qiniu/api.v7/storage"
+	log "github.com/sirupsen/logrus"
 )
 
 type ImageService interface {
@@ -125,8 +125,9 @@ func (s imageService) UploadImage(file io.Reader, filename string, size int64) (
 	uploader := s.getUploader()
 	token := s.getAccessToken()
 
+	log.Println("uploader", uploader, token)
 	ret := storage.PutExtra{}
-	if err := uploader.Put(context.Background(), &ret, token, pathName, file, size, nil); err != nil {
+	if err := uploader.Put(context.Background(), &ret, token, pathName, file, size, &storage.PutExtra{}); err != nil {
 		if err == io.EOF {
 			raven.CaptureErrorAndWait(errors.New("error when post the image to qiniu server"), nil)
 			return "", err

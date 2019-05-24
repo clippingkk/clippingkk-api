@@ -19,7 +19,7 @@ type SearchHandler struct {
 type searchRequestBody struct {
 	Query  string `json:"query" validate:"required,max=100,min=0"`
 	Take   int    `json:"take" validate:"required,max=100,min=0"`
-	Offset int    `json:"offset" validate:"required,max=65535,min=0"`
+	Offset int    `json:"offset" validate:"max=65535,min=0"`
 }
 
 func (s SearchHandler) PostAll() mvc.Response {
@@ -66,7 +66,7 @@ func (s SearchHandler) PostAll() mvc.Response {
 
 	return mvc.Response{
 		Code: http.StatusOK,
-		Object: NewJSONOutput(http.StatusBadRequest, nil, map[string]interface{}{
+		Object: NewJSONOutput(http.StatusOK, nil, map[string]interface{}{
 			"books":     books,
 			"clippings": clippings,
 		}),

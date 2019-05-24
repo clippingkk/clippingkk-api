@@ -45,7 +45,9 @@ func GetApp() *iris.Application {
 	app.OnErrorCode(iris.StatusNotFound, func(ctx iris.Context) {
 		err := errors.New("url not found")
 		raven.CaptureErrorAndWait(err, nil)
-		ctx.JSON(NewJSONOutput(http.StatusNotFound, err, nil))
+		ctx.JSON(NewJSONOutput(http.StatusNotFound, err, map[string]string{
+			"message": "page not found",
+		}))
 		return
 	})
 
@@ -60,6 +62,12 @@ func GetApp() *iris.Application {
 		ctx.JSON(NewJSONOutput(http.StatusInternalServerError, err, nil))
 		return
 	})
+
+	app.Get("/", func(ctx iris.Context) {
+        ctx.JSON(iris.Map{
+            "message": "welcome",
+        })
+    })
 
 	jwtHandler := jwtmiddleware.New(jwtmiddleware.Config{
 		ValidationKeyGetter: func(token *jwt.Token) (interface{}, error) {
@@ -81,6 +89,7 @@ func GetApp() *iris.Application {
 	bookService := model.NewBookService()
 	githubService := model.NewGithubService()
 	wechatService := model.NewWechatService(db.Redis)
+	searchService := model.NewSearchService()
 
 	hero.Register(
 		userService,
@@ -92,6 +101,7 @@ func GetApp() *iris.Application {
 		imageService,
 		githubService,
 		wechatService,
+		searchService,
 	)
 
 	auth := mvc.New(app.Party("/api/auth"))
@@ -117,6 +127,11 @@ func GetApp() *iris.Application {
 
 	misc := mvc.New(app.Party("/api/misc"))
 	misc.Handle(new(MiscHandler))
+
+	search := mvc.New(app.Party("/api/search"))
+	search.Router.Use(jwtHandler.Serve)
+	search.Register(middleware.AuthToken)
+	search.Handle(new(SearchHandler))
 
 	version := mvc.New(app.Party("/api/version"))
 	version.Handle(new(VersionHandler))
