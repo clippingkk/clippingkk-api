@@ -26,6 +26,9 @@ func (s *searchService) SimpleMineSearch(uid int64, keyword string, take, offset
 		return
 	}
 
+	// TODO: 加入书目返回
+	return
+
 	var bookIDs []string
 
 	for _, val := range clippings {
