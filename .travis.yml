@@ -24,6 +24,6 @@ go_import_path: github.com/clippingkk/clippingkk-api
 before_script:
   - psql -c 'create database clippingkk;' -U postgres
   # - make dbmigrate
-  - docker run -v $(TRAVIS_BUILD_DIR)/db/migrations:/migrations --network host migrate/migrate -path=/migrations/ -database postgres://localhost:5432/clippingkk up
+  - docker run -v $(TRAVIS_BUILD_DIR)/db/migrations:/migrations --network host migrate/migrate -path=/migrations/ -database postgres://postgres:@localhost:5432/clippingkk up
 
 script: go test -tags ci -v ./...
