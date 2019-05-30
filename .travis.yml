@@ -1,0 +1,28 @@
+language: go
+
+go:
+- 1.12
+
+env:
+  global:
+    - GO111MODULE=on
+
+services:
+  - postgresql
+  - redis-server
+
+
+before_install:
+  - curl -L https://packagecloud.io/golang-migrate/migrate/gpgkey | apt-key add -
+  - echo "deb https://packagecloud.io/golang-migrate/migrate/ubuntu/ $(lsb_release -sc) main" > /etc/apt/sources.list.d/migrate.list
+  - apt-get update
+  - apt-get install -y migrate
+
+install:
+  - go mod get
+
+before_script:
+  - psql -c 'create database clippingkk;' -U postgres
+  - make dbmigrate
+
+script: go test -v ./...
