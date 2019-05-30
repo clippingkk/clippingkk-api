@@ -9,15 +9,13 @@ env:
     - GO111MODULE=on
 
 services:
+  - docker
   - postgresql
   - redis-server
 
 
 before_install:
-  - curl -L https://packagecloud.io/golang-migrate/migrate/gpgkey | apt-key add -
-  - echo "deb https://packagecloud.io/golang-migrate/migrate/ubuntu/ $(lsb_release -sc) main" > /etc/apt/sources.list.d/migrate.list
-  - apt-get update
-  - apt-get install -y migrate
+  - go get -tags 'postgres' -u github.com/golang-migrate/migrate/cmd/migrate
 
 install:
   - go mod get
@@ -25,5 +23,6 @@ install:
 before_script:
   - psql -c 'create database clippingkk;' -U postgres
   - make dbmigrate
+  # -  docker run -v {{ migration dir }}:/migrations --network host migrate/migrate -path=/migrations/ -database postgres://localhost:5432/database up 2
 
 script: go test -v ./...
