@@ -23,7 +23,6 @@ func InitDB() *sqlx.DB {
 	}
 	log.Println(db)
 	// db.DB.SetMaxOpenConns(50)
-	db.MustExec(Schema)
 
 	DB = db
 	log.Println("DB connected")

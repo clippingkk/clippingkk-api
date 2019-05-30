@@ -2,6 +2,13 @@
 
 clippingkk 的后端服务。
 
+## db migration
+
+```bash
+$ curl -L https://github.com/golang-migrate/migrate/releases/download/$version/migrate.$platform-amd64.tar.gz | tar xvz
+$ go-db-migrate create -ext sql -dir db/migations/ FILE_NAME
+```
+
 ## 使用
 
 首先需要修改代码中的 `config/config.debug.go.example` 到 `config/config.debug.go` 填入必要信息
