@@ -2,7 +2,6 @@ package model
 
 import (
 	"errors"
-	"flag"
 	"log"
 	"time"
 
@@ -72,11 +71,11 @@ func (s *userService) Auth(u *User) error {
 		return errors.New("email and password are required")
 	}
 
-	if flag.Lookup("test.v") != nil {
-		// test mode
-		u.ID = 11
-		return nil
-	}
+	// if flag.Lookup("test.v") != nil {
+	// 	// test mode
+	// 	u.ID = 11
+	// 	return nil
+	// }
 
 	err := s.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
 	if err != nil {
@@ -97,16 +96,17 @@ func (s *userService) Create(u *User) error {
 	if u.Name == "" || u.Email == "" || u.Pwd == "" || u.Avatar == "" {
 		return errors.New("column should not be empty")
 	}
-	if flag.Lookup("test.v") != nil {
-		// test mode
-		u.ID = 22
-		return nil
-	}
+	// if flag.Lookup("test.v") != nil {
+	// 	// test mode
+	// 	u.ID = 22
+	// 	return nil
+	// }
 
 	result := s.DB.QueryRow(
 		"INSERT INTO users(name, email, pwd, avatar) VALUES($1, $2, $3, $4) RETURNING id",
 		u.Name, u.Email, utils.Sha256Encode(u.Pwd), u.Avatar,
 	)
+
 	var id int64
 
 	err := result.Scan(&id)
@@ -117,6 +117,8 @@ func (s *userService) Create(u *User) error {
 	if id != 0 {
 		u.ID = id
 	}
+
+	log.Println("create user done", result, u)
 
 	return nil
 }

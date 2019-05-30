@@ -3,7 +3,6 @@ package handler
 import (
 	"errors"
 	"fmt"
-	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -14,7 +13,9 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/go-redis/redis"
 	"github.com/kataras/iris"
+	"github.com/kataras/iris/mvc"
 	uuid "github.com/satori/go.uuid"
+	log "github.com/sirupsen/logrus"
 )
 
 type profileWithToken struct {
@@ -44,11 +45,15 @@ type signupUserInput struct {
 	FingerPrint string `json:"fp" validate:"required,max=255,min=6"`
 }
 
-func (h *UserHandler) PostLogin() output {
+func (h *UserHandler) PostLogin() mvc.Response {
 	var jsonReq loginUserInput
 	h.Ctx.ReadJSON(&jsonReq)
+
 	if err := validate.Struct(jsonReq); err != nil {
-		return NewJSONOutput(http.StatusBadRequest, err, nil)
+		return mvc.Response{
+			Code:   http.StatusBadRequest,
+			Object: NewJSONOutput(http.StatusBadRequest, err, nil),
+		}
 	}
 
 	u := &model.User{
@@ -56,15 +61,21 @@ func (h *UserHandler) PostLogin() output {
 		Pwd:   jsonReq.Pwd,
 	}
 	if err := h.Service.Auth(u); err != nil {
-		return NewJSONOutput(http.StatusForbidden, err, nil)
+		return mvc.Response{
+			Code:   http.StatusForbidden,
+			Object: NewJSONOutput(http.StatusForbidden, err, nil),
+		}
 	}
 
 	token, _ := utils.TokenGenerator(u.ID)
 	log.Println(token, *u)
-	return NewJSONOutput(http.StatusOK, nil, profileWithToken{
-		Profile: *u,
-		Token:   token,
-	})
+	return mvc.Response{
+		Code: http.StatusOK,
+		Object: NewJSONOutput(http.StatusOK, nil, profileWithToken{
+			Profile: *u,
+			Token:   token,
+		}),
+	}
 }
 
 func getUserRequestLimitRedisKey(fp string) string {
@@ -80,11 +91,14 @@ func getUserIDBy(code string) string {
 // 然后进行数据库存储，
 // 然后根据 user id 生成 code，之后发送注册邮件
 // 注册完成后不可直接登陆，需要验证邮箱
-func (h *UserHandler) PostSignup() output {
+func (h *UserHandler) PostSignup() mvc.Response {
 	var jsonReq signupUserInput
 	h.Ctx.ReadJSON(&jsonReq)
 	if err := validate.Struct(jsonReq); err != nil {
-		return NewJSONOutput(http.StatusBadRequest, err, nil)
+		return mvc.Response{
+			Code:   http.StatusBadRequest,
+			Object: NewJSONOutput(http.StatusBadRequest, err, nil),
+		}
 	}
 
 	var fpRequestCount int
@@ -93,7 +107,10 @@ func (h *UserHandler) PostSignup() output {
 	}
 
 	if fpRequestCount > 3 && !config.IsDev {
-		return NewJSONOutput(http.StatusTooManyRequests, errors.New("一天只能注册两次"), nil)
+		return mvc.Response{
+			Code:   http.StatusTooManyRequests,
+			Object: NewJSONOutput(http.StatusTooManyRequests, errors.New("一天只能注册两次"), nil),
+		}
 	}
 
 	user := &model.User{
@@ -105,7 +122,10 @@ func (h *UserHandler) PostSignup() output {
 
 	if err := h.Service.Create(user); err != nil {
 		log.Println(err)
-		return NewJSONOutput(http.StatusBadGateway, err, nil)
+		return mvc.Response{
+			Code:   http.StatusInternalServerError,
+			Object: NewJSONOutput(http.StatusInternalServerError, nil, nil),
+		}
 	}
 
 	uuid := uuid.NewV4()
@@ -124,7 +144,10 @@ func (h *UserHandler) PostSignup() output {
 		db.Redis.Expire(getUserRequestLimitRedisKey(jsonReq.FingerPrint), time.Hour*24)
 	}()
 
-	return NewJSONOutput(http.StatusOK, nil, user)
+	return mvc.Response{
+		Code:   http.StatusOK,
+		Object: NewJSONOutput(http.StatusOK, nil, user),
+	}
 }
 
 func (h *UserHandler) GetVerifyBy(code string) output {

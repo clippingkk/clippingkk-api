@@ -2,7 +2,6 @@ package handler
 
 import (
 	"database/sql"
-	"log"
 	"net/http"
 
 	"github.com/clippingkk/clippingkk-api/model"
@@ -11,6 +10,7 @@ import (
 	"github.com/jrallison/go-workers"
 	"github.com/kataras/iris"
 	"github.com/kataras/iris/mvc"
+	log "github.com/sirupsen/logrus"
 )
 
 type BookHandler struct {
