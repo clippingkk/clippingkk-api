@@ -16,6 +16,8 @@ services:
 # before_install:
 #   - go get -tags 'postgres' -u github.com/golang-migrate/migrate/cmd/migrate
 
+go_import_path: github.com/clippingkk/clippingkk-api
+
 install:
   - go get
 
