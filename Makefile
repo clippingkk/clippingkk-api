@@ -4,6 +4,10 @@ release: export GOARCH=amd64
 release:
 	CGO_ENABLED=0 go build -tags release -o up-clippingkk-api main.go
 
+dbmigrate:
+	curl -L https://github.com/golang-migrate/migrate/releases/download/$(version)/migrate.$(platform)-amd64.tar.gz | tar xvz
+	go-db-migrate -source file:./db/migrations -database postgres://postgres:admin@localhost:5432/clippingkk?sslmode=disable up
+
 .PHONY: db
 db:
 	docker run --rm -it -p 5432:5432 -e POSTGRES_PASSWORD='admin' -e POSTGRES_DB='clippingkk' postgres
