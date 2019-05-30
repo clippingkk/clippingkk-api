@@ -17,7 +17,7 @@ services:
 #   - go get -tags 'postgres' -u github.com/golang-migrate/migrate/cmd/migrate
 
 install:
-  - go mod get
+  - go get
 
 before_script:
   - psql -c 'create database clippingkk;' -U postgres
