@@ -13,16 +13,15 @@ services:
   - postgresql
   - redis-server
 
-
-before_install:
-  - go get -tags 'postgres' -u github.com/golang-migrate/migrate/cmd/migrate
+# before_install:
+#   - go get -tags 'postgres' -u github.com/golang-migrate/migrate/cmd/migrate
 
 install:
   - go mod get
 
 before_script:
   - psql -c 'create database clippingkk;' -U postgres
-  - make dbmigrate
-  # -  docker run -v {{ migration dir }}:/migrations --network host migrate/migrate -path=/migrations/ -database postgres://localhost:5432/database up 2
+  # - make dbmigrate
+  - docker run -v $(TRAVIS_BUILD_DIR)/db/migrations:/migrations --network host migrate/migrate -path=/migrations/ -database postgres://localhost:5432/clippingkk up
 
 script: go test -v ./...
