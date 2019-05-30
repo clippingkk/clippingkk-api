@@ -1,4 +1,4 @@
-## clippingkk api
+## clippingkk api [![Build Status](https://travis-ci.org/clippingkk/clippingkk-api.svg?branch=master)](https://travis-ci.org/clippingkk/clippingkk-api)
 
 clippingkk 的后端服务。
 
