@@ -103,7 +103,7 @@ func (s imageService) Upload(url string, filename string) (string, error) {
 	defer content.Close()
 
 	ret := storage.PutExtra{}
-	if err := uploader.Put(context.Background(), &ret, token, pathName, content, length, nil); err != nil {
+	if err := uploader.Put(context.Background(), &ret, token, pathName, content, length, &storage.PutExtra{}); err != nil {
 		if err == io.EOF {
 			raven.CaptureErrorAndWait(errors.New("error when post the image to qiniu server"), nil)
 			return "", err
