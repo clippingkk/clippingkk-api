@@ -2,13 +2,12 @@ package worker
 
 import (
 	"database/sql"
-	"log"
-
-	"github.com/clippingkk/clippingkk-api/model"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
+	log "github.com/sirupsen/logrus"
 )
 
 func updateClippingsBookProcessor(msg *workers.Msg) {
