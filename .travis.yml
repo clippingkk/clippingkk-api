@@ -29,7 +29,7 @@ before_script:
 
 script:
   - go test -tags ci -v ./...
-  - base64 -d '${CONFIG_RELEASE}' > config/config.release.go
+  - echo CONFIG_RELEASE | base64 -d > config/config.release.go
   - make release
 
 before_deploy:
