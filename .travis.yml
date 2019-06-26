@@ -7,6 +7,7 @@ go:
 env:
   global:
     - GO111MODULE=on
+    - CGO_ENABLE=0
 
 services:
   - docker
@@ -28,6 +29,8 @@ before_script:
 
 script:
   - go test -tags ci -v ./...
+  - base64 -d '${CONFIG_RELEASE}' > config/config.release.go
+  - make release
 
 before_deploy:
   - docker login reg.qiniu.com -u ${QINIU_USERNAME} -p ${QINIU_PWD}

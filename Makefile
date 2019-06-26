@@ -2,7 +2,7 @@ release: export GOOS=linux
 release: export GOARCH=amd64
 
 release:
-	CGO_ENABLED=0 go build -tags release -o up-clippingkk-api main.go
+	go build -tags release -o up-clippingkk-api main.go
 
 dbmigrate:
 	curl -L https://github.com/golang-migrate/migrate/releases/download/$(version)/migrate.$(platform)-amd64.tar.gz | tar xvz
