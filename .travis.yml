@@ -14,13 +14,7 @@ services:
   - postgresql
   - redis-server
 
-# before_install:
-#   - go get -tags 'postgres' -u github.com/golang-migrate/migrate/cmd/migrate
-
 go_import_path: github.com/clippingkk/clippingkk-api
-
-# install:
-#   - go get
 
 before_script:
   - psql -c 'create database clippingkk;' -U postgres
@@ -46,8 +40,7 @@ install:
 deploy:
   provider: script
   skip_cleanup: true
+#  TODO: 自动化发布，修改 docker compose 文件
   script: ssh travis@${SERVER_HOST} -o StrictHostKeyChecking=no 'echo 1'
   on:
-    all_branches: true
-#  on:
-#    tags: true
+    tags: true
