@@ -30,7 +30,7 @@ before_deploy:
   - docker login reg.qiniu.com -u ${QINIU_USERNAME} -p ${QINIU_PWD}
   - export TRAVIS_TAG=${TRAVIS_TAG:-$(date +'%Y%m%d%H%M%S')-$(git log --format=%h -1)}
   - docker build -t reg.qiniu.com/annatarhe/clippingkk:v${TRAVIS_TAG} .
-  - docker push reg.qiniu.com/annatarhe/clippingkk:v${TRAVIS_TAG}
+  - travis_wait 30 docker push reg.qiniu.com/annatarhe/clippingkk:v${TRAVIS_TAG}
   - echo ${QCLOUD_USER_PK} | base64 -d > ~/.ssh/id_rsa
   - chmod 600 ~/.ssh/id_rsa
 
