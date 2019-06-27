@@ -41,6 +41,7 @@ deploy:
   provider: script
   skip_cleanup: true
 #  TODO: 自动化发布，修改 docker compose 文件
-  script: ssh travis@${SERVER_HOST} -o StrictHostKeyChecking=no 'echo 1'
+  script: ssh travis@${SERVER_HOST} -o StrictHostKeyChecking=no 'fish clippingkk-deploy.fish ${TRAVIS_TAG}'
   on:
-    tags: true
+    all_branches: true
+#    tags: true

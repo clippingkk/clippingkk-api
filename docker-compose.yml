@@ -10,10 +10,7 @@ services:
     redis:
         image: redis
     api-server:
-        image: busybox
-        volumes:
-            - ~/sites/clippingkk-api/server:/go
-        command: /go/up-clippingkk-api
+        image: reg.qiniu.com/annatarhe/clippingkk:v20190626172916-554ff97
         ports:
             - "9654:9654"
         depends_on:
