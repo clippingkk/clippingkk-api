@@ -24,7 +24,7 @@ before_script:
 script:
   - go test -tags ci -v ./...
   - echo ${CONFIG_RELEASE} | base64 -d > config/config.release.go
-#  - cat config/config.release.go
+  - cat config/config.release.go
   - make release
 
 before_deploy:
