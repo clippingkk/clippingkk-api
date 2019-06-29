@@ -2,10 +2,10 @@ package handler
 
 import (
 	"database/sql"
-	"log"
 	"net/http"
 	"time"
 
+	log "github.com/sirupsen/logrus"
 	lock "github.com/bsm/redis-lock"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
