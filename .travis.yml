@@ -26,7 +26,6 @@ before_script:
 script:
   - go test -tags ci -v ./...
   - echo ${CONFIG_RELEASE} | base64 -d > config/config.release.go
-#  - cat config/config.release.go
   - make release
 
 before_deploy:
@@ -43,8 +42,6 @@ install:
 deploy:
   provider: script
   skip_cleanup: true
-#  TODO: 自动化发布，修改 docker compose 文件
   script: ssh travis@${SERVER_HOST} -o StrictHostKeyChecking=no 'fish clippingkk-deploy.fish ${TRAVIS_TAG}'
   on:
-    all_branches: true
-#    tags: true
+    tags: true
