@@ -23,3 +23,6 @@ deps:
 	go get -u gopkg.in/go-playground/validator.v9
 	go get -u github.com/aliyun/alibaba-cloud-sdk-go/services/dm
 	go get -u github.com/bsm/redis-lock
+
+version:
+    conventional-changelog -p angular -i CHANGELOG.md -s && git add CHANGELOG.md
