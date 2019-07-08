@@ -1,6 +1,7 @@
 FROM busybox
 MAINTAINER AnnatarHe <iamhele1994@gmail.com>
 
+RUN apk --no-cache add ca-certificates
 WORKDIR /usr/app
 
 COPY up-clippingkk-api .
