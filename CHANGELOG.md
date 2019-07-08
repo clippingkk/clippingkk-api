@@ -1,8 +1,152 @@
-# [](https://github.com/clippingkk/clippingkk-api/compare/v1.0.4...v) (2019-07-08)
+
+<a name="v1.0.4"></a>
+## [v1.0.4](https://github.com/clippingkk/clippingkk-api/compare/v1.0.3...v1.0.4) (2019-07-08)
+
+### Fix
+
+* **cd:** fix base image
+* **version:** and changelog generator
 
 
+<a name="v1.0.3"></a>
+## [v1.0.3](https://github.com/clippingkk/clippingkk-api/compare/v1.0.2...v1.0.3) (2019-07-08)
 
-# [](https://github.com/clippingkk/clippingkk-api/compare/v1.0.3...v) (2019-07-08)
+### Feat
+
+* **ci:** resolve [#2](https://github.com/clippingkk/clippingkk-api/issues/2) ([#6](https://github.com/clippingkk/clippingkk-api/issues/6))
+* **db:** add db migration ([#5](https://github.com/clippingkk/clippingkk-api/issues/5))
+
+### Fix
+
+* **auth:** resolve [#3](https://github.com/clippingkk/clippingkk-api/issues/3) fix auth test ([#7](https://github.com/clippingkk/clippingkk-api/issues/7))
+* **cd:** fix new relic ca issue ([#15](https://github.com/clippingkk/clippingkk-api/issues/15))
+* **image:** fix [#8](https://github.com/clippingkk/clippingkk-api/issues/8) the upload arg ([#10](https://github.com/clippingkk/clippingkk-api/issues/10))
+* **search:** search api return clippings only
 
 
+<a name="v1.0.2"></a>
+## [v1.0.2](https://github.com/clippingkk/clippingkk-api/compare/v1.0.1...v1.0.2) (2019-05-24)
+
+### Feat
+
+* **book:** add book handler
+* **book:** add book api
+* **book:** add book api so now can request book by user clippings
+* **build:** update build command
+* **clipping:** update createdAt
+* **clipping:** add an api for clipping detail
+* **clipping:** 提供入口以修改摘录的书本内容
+* **clipping:** add content trim
+* **create:** load douban book after create clipping
+* **db:** limit max connection
+* **docs:** update docs
+* **github:** add github oauth
+* **github:** add github oauth
+* **monitor:** add monitor api
+* **nr:** add new relic
+* **search:** add search api
+* **upload:** add image upload api
+* **version:** add param checker
+* **version:** add version checker api
+* **wechat:** add wechat schema
+* **wechat:** add wechat service and update go modules
+* **wechat:** add wechat mp support
+
+### Fix
+
+* **api:** fix api response
+* **book:** change clipping info by db book
+* **book:** fix book rechange api
+* **book:** fix douban image migrate
+* **clipping:** fix clipping api
+* **clipping:** fix clipping model
+* **clipping:** fix clipping order
+* **clipping:** fix order
+* **clipping:** fix clipping detail api
+* **clipping:** fix clipping detail api
+* **clippings:** add lock for parallel create multip clipping
+* **db:** fix db limit
+* **db:** fix deps
+* **douban:** add douban book api key
+* **misc:** fix image upload issue and add search service to root
+* **public:** 更换代码地址
+* **public:** remove backup sql
+* **public:** mark some file as ignore
+* **raven:** fix raven error log
+* **response:** fix response header
+* **schema:** fix schema
+* **user:** fix user api
+* **user:** change type to match di type cast
+* **wechat:** fix wechat service
+
+### Perf
+
+* **cgo:** disable cgo
+
+### Refactor
+
+* **mail:** mock zone method to avoid load zoneinfo.gz
+
+
+<a name="v1.0.1"></a>
+## [v1.0.1](https://github.com/clippingkk/clippingkk-api/compare/v1.0.0...v1.0.1) (2018-11-04)
+
+### Feat
+
+* **404:** add error page
+* **auth:** add auth check point
+* **docker:** add dockerfile for prod
+* **glide:** add glide
+* **mail:** add mail section
+* **mail:** add mail service
+* **make:** add makefile
+* **profile:** update profile api
+* **profile:** add profile fetch api
+* **redis:** add redis as deps
+
+### Fix
+
+* **auth:** fix auth data type
+* **config:** fix docker config
+* **doc:** add build doc
+* **resp:** fix json response
+
+### Refactor
+
+* **app:** refactor app with iris
+* **auth:** refactor auth by sqlx and mail service update
+
+
+<a name="v1.0.0"></a>
+## v1.0.0 (2018-09-11)
+
+### Feat
+
+* **auth:** add login logic and testcase
+* **clippings:** add multip upload method
+* **clippings:** add clippings and comments route
+* **db:** add db schema
+* **db:** add title in clippings table
+* **db:** init with db
+* **db:** add comments and collections prototype
+* **db:** add users and clippings
+* **init:** init project with docker
+* **init:** init with rails
+* **model:** update user, clipping, comment schema
+* **prod:** add prod config
+* **revel:** init project with revel
+* **test:** add auth handler testcase
+* **user:** add user route
+
+### Fix
+
+* **db:** fix db settings and  successfully got data from client
+* **db:** fix schema and others
+* **db:** fix db issue
+
+### Refactor
+
+* **app:** remove rails
+* **handler:** refactor handler to plain golang without any framework
+* **http:** refactor http server, remove revel
 

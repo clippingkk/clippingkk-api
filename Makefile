@@ -25,4 +25,4 @@ deps:
 	go get -u github.com/bsm/redis-lock
 
 version:
-    conventional-changelog -p angular -i CHANGELOG.md -s && git add CHANGELOG.md
+	git-chglog_windows_amd64.exe -o CHANGELOG.md
