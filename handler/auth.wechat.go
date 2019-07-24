@@ -1,9 +1,11 @@
 package handler
 
 import (
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
@@ -23,7 +25,15 @@ type oauthWechatResponse struct {
 	ErrMsg     string `json:"errmsg"`
 }
 
-func (h *UserHandler) PostWechat() mvc.Response {
+// code 获取微信 openid
+// 根据 openid 获取 有无 external_account
+//     有 - users 表拿用户数据
+//     无 - 创建 external_account
+//          创建 users 一条记录
+//          绑定 external_account 与 users 的关系
+//
+// 这里有个问题是已有 email 账户的用户在小程序中重新登陆是有两个账户的。需要在 bind 中删掉一个账户，并修复数据
+func (h *UserHandler) PostWechatLogin() mvc.Response {
 	var reqData oauthWechatRequest
 
 	if err := h.Ctx.ReadJSON(&reqData); err != nil {
@@ -36,29 +46,23 @@ func (h *UserHandler) PostWechat() mvc.Response {
 	resp, err := h.WechatService.Login(reqData.Code)
 
 	if err != nil {
+		log.Println(err)
 		return mvc.Response{
 			Code:   http.StatusBadRequest,
 			Object: NewJSONOutput(http.StatusNotFound, err, nil),
 		}
 	}
 
-	log.Println(resp.OpenID)
+	log.Println("user openid: ", resp.OpenID)
 
 	external, err := h.WechatService.Load(resp.OpenID)
 	// 404 web create account
 	// 没有 external account, 需要创建一个
-	if err != nil || external.ID == 0 {
-		return mvc.Response{
-			Code:   http.StatusNotFound,
-			Object: NewJSONOutput(http.StatusNotFound, err, nil),
-		}
-	}
-
-	if external.WechatOpenID == "" {
+	if err != nil && err == sql.ErrNoRows {
 		external.WechatOpenID = resp.OpenID
 		buf, _ := json.Marshal(resp)
 		external.WechatUser = buf
-		if err := h.WechatService.Bind(external); err != nil {
+		if err := external.CreateWechat(); err != nil {
 			return mvc.Response{
 				Code:   http.StatusInternalServerError,
 				Object: NewJSONOutput(http.StatusNotFound, err, nil),
@@ -70,9 +74,29 @@ func (h *UserHandler) PostWechat() mvc.Response {
 		ID: external.UserID,
 	}
 	if err := h.Service.Get(user); err != nil {
-		return mvc.Response{
-			Code:   http.StatusNotFound,
-			Object: NewJSONOutput(http.StatusNotFound, err, nil),
+		user = &model.User{
+			Name:   "NULL",
+			Email:  "wechat.mp." + external.WechatOpenID + "@clippingkk.annatarhe.com",
+			Pwd:    "not_allow_to_login",
+			Avatar: "null",
+			CreatedAt: time.Now(),
+			Checked: true,
+		}
+
+		if err := h.Service.Create(user); err != nil {
+			log.Println(err)
+			return mvc.Response{
+				Code:   http.StatusInternalServerError,
+				Object: NewJSONOutput(http.StatusInternalServerError, err, nil),
+			}
+		}
+
+		external.UserID = user.ID
+		if err := h.WechatService.BindByOpenID(external); err != nil {
+			return mvc.Response{
+				Code:   http.StatusInternalServerError,
+				Object: NewJSONOutput(http.StatusInternalServerError, err, nil),
+			}
 		}
 	}
 
@@ -90,9 +114,14 @@ func (h *UserHandler) PostWechat() mvc.Response {
 type wechatBindRequest struct {
 	Email     string `json:"email" validate:"required,email,max=255,min=2"`
 	Pwd       string `json:"password" validate:"required,max=255,min=6"`
-	LoginCode string `json:"code" validate:"required,max=255,min=6"`
+	Openid 	  string `json:"openid" validate:"required,max=255,min=6"`
 }
 
+// email + pwd 登陆
+// openid 获取 external 账户
+//                         由于微信登陆账户只读，所以不存在更新 clippings
+// 更新 external_account 指向已有账户
+// 删除旧的 user
 func (h *UserHandler) PostWechatBind() mvc.Response {
 	var bindReq wechatBindRequest
 	if err := h.Ctx.ReadJSON(&bindReq); err != nil {
@@ -121,35 +150,22 @@ func (h *UserHandler) PostWechatBind() mvc.Response {
 		}
 	}
 
-	loginRes, err := h.WechatService.Login(bindReq.LoginCode)
+	ea, err := h.WechatService.Load(bindReq.Openid)
+
 	if err != nil {
 		return mvc.Response{
-			Code:   http.StatusBadGateway,
-			Object: NewJSONOutput(http.StatusBadRequest, err, nil),
-		}
-	}
-	ea, err := h.WechatService.Load(loginRes.OpenID)
-
-	if err != nil || ea.ID == 0 {
-		return mvc.Response{
-			Code:   http.StatusForbidden,
-			Object: NewJSONOutput(http.StatusForbidden, errors.New("已经绑定过了哦~"), nil),
+			Code:   http.StatusNotFound,
+			Object: NewJSONOutput(http.StatusNotFound, errors.New("不存在外部账户，请先小程序登陆哟~"), nil),
 		}
 	}
 
-	ea = model.ExternalAccount{
-		UserID:       user.ID,
-		WechatOpenID: loginRes.OpenID,
-		WechatUser:   []byte("{}"),
-	}
-
-	if err := ea.CreateWechat(); err != nil {
-		log.Error(err)
+	if err := h.WechatService.BindExistUser(ea, user.ID); err != nil {
 		return mvc.Response{
-			Code:   http.StatusInternalServerError,
+			Code: http.StatusInternalServerError,
 			Object: NewJSONOutput(http.StatusInternalServerError, err, nil),
 		}
 	}
+
 
 	token, _ := utils.TokenGenerator(user.ID)
 	return mvc.Response{

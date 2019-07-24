@@ -11,3 +11,4 @@ config/config.debug.go
 db/backup.sql
 vendor/
 .idea
+.data

@@ -2,6 +2,7 @@ package model
 
 import (
 	"encoding/json"
+	"errors"
 	"io/ioutil"
 	"net/http"
 	"net/url"
@@ -19,13 +20,18 @@ type WechatService interface {
 
 	Load(openID string) (ExternalAccount, error)
 	HasBind(openID string) bool
-	Bind(externalAccount ExternalAccount) error
+	BindByUserID(externalAccount ExternalAccount) error
+	BindByOpenID(externalAccount ExternalAccount) error
+
+	// 绑定已有账户
+	BindExistUser(account ExternalAccount, newUserID int64) error
 }
 
 type wechatService struct {
 	cache     *redis.Client
 	accessKey string
 }
+
 
 type wechatAccessTokenResponse struct {
 	AccessToken string `json:"access_token"`
@@ -93,7 +99,7 @@ func (w *wechatService) Login(code string) (WechatLoginResponse, error) {
 	requestParam.Add("grant_type", "authorization_code")
 	// TODO: update appid, appsecret
 	requestParam.Add("appid", config.WECHAT_APPID)
-	requestParam.Add("appsecret", config.WECHAT_SECRET)
+	requestParam.Add("secret", config.WECHAT_SECRET)
 	requestUrl.RawQuery = requestParam.Encode()
 
 	res, err := http.Get(requestUrl.String())
@@ -112,12 +118,16 @@ func (w *wechatService) Login(code string) (WechatLoginResponse, error) {
 
 	exp := json.Unmarshal(body, &result)
 
+	if result.ErrCode != 0 {
+		return result, errors.New(result.ErrMsg)
+	}
+
 	return result, exp
 }
 
 func (w *wechatService) Load(openID string) (ExternalAccount, error) {
 	var externalAccount ExternalAccount
-	err := db.DB.Get(&externalAccount, "SELECT * from external_accounts WHERE wechat_openid = $0", openID)
+	err := db.DB.Get(&externalAccount, "SELECT * from external_accounts WHERE wechat_openid = $1", openID)
 
 	return externalAccount, err
 }
@@ -131,7 +141,35 @@ func (w *wechatService) HasBind(openID string) bool {
 
 	return has == 1
 }
-func (w *wechatService) Bind(externalAccount ExternalAccount) error {
+func (w *wechatService) BindByUserID(externalAccount ExternalAccount) error {
 	_, err := db.DB.Exec("UPDATE external_accounts SET wechat_openid = $1 WHERE user_id = $2", externalAccount.WechatOpenID, externalAccount.UserID)
 	return err
+}
+
+func (w *wechatService) BindByOpenID(externalAccount ExternalAccount) error {
+	_, err := db.DB.Exec("UPDATE external_accounts SET user_id = $1 WHERE wechat_openid = $2", externalAccount.UserID, externalAccount.WechatOpenID)
+	return err
+}
+
+func (w *wechatService) BindExistUser(account ExternalAccount, newUserID int64) error {
+
+	tx, _ := db.DB.Begin()
+
+	if _, err := tx.Exec("UPDATE external_accounts SET user_id = $1 WHERE wechat_openid = $2", newUserID, account.WechatOpenID); err != nil {
+		tx.Rollback()
+		return err
+	}
+
+	if _, err := tx.Exec("DELETE FROM users where id = $1", account.UserID); err != nil {
+		tx.Rollback()
+		return err
+	}
+
+	err := tx.Commit()
+	if err != nil {
+		return err
+	}
+
+	account.UserID = newUserID
+	return nil
 }

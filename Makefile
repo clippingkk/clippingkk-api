@@ -10,7 +10,7 @@ dbmigrate:
 
 .PHONY: db
 db:
-	docker run --rm -it -p 5432:5432 -e POSTGRES_PASSWORD='admin' -e POSTGRES_DB='clippingkk' postgres
+	docker run --rm -it -p 5432:5432 -e POSTGRES_PASSWORD='admin' -e POSTGRES_DB='clippingkk' -v pgdata:/var/lib/postgresql/data postgres:9.6
 
 redis:
 	docker run --rm -p 6379:6379 redis
