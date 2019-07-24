@@ -1,4 +1,24 @@
 
+<a name="1.1.0"></a>
+## [1.1.0](https://github.com/clippingkk/clippingkk-api/compare/v1.0.5...1.1.0) (2019-07-25)
+
+### Feat
+
+* **wechat:** 完成 微信登陆及账户绑定功能
+
+
+<a name="v1.0.5"></a>
+## [v1.0.5](https://github.com/clippingkk/clippingkk-api/compare/v1.0.4...v1.0.5) (2019-07-08)
+
+### Chore
+
+* **release:** release 1.0.4
+
+### Fix
+
+* **version:** fix changelog
+
+
 <a name="v1.0.4"></a>
 ## [v1.0.4](https://github.com/clippingkk/clippingkk-api/compare/v1.0.3...v1.0.4) (2019-07-08)
 
