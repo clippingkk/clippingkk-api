@@ -75,12 +75,13 @@ func (h *UserHandler) PostWechatLogin() mvc.Response {
 	}
 	if err := h.Service.Get(user); err != nil {
 		user = &model.User{
-			Name:   "NULL",
-			Email:  "wechat.mp." + external.WechatOpenID + "@clippingkk.annatarhe.com",
-			Pwd:    "not_allow_to_login",
-			Avatar: "null",
+			Name:      "NULL",
+			Email:     "wechat.mp." + external.WechatOpenID + "@clippingkk.annatarhe.com",
+			Pwd:       "not_allow_to_login",
+			Avatar:    "null",
 			CreatedAt: time.Now(),
-			Checked: true,
+			Checked:   true,
+			UpdatedAt: time.Now(),
 		}
 
 		if err := h.Service.Create(user); err != nil {
@@ -112,9 +113,9 @@ func (h *UserHandler) PostWechatLogin() mvc.Response {
 }
 
 type wechatBindRequest struct {
-	Email     string `json:"email" validate:"required,email,max=255,min=2"`
-	Pwd       string `json:"password" validate:"required,max=255,min=6"`
-	Openid 	  string `json:"openid" validate:"required,max=255,min=6"`
+	Email  string `json:"email" validate:"required,email,max=255,min=2"`
+	Pwd    string `json:"password" validate:"required,max=255,min=6"`
+	Openid string `json:"openid" validate:"required,max=255,min=6"`
 }
 
 // email + pwd 登陆
@@ -161,11 +162,10 @@ func (h *UserHandler) PostWechatBind() mvc.Response {
 
 	if err := h.WechatService.BindExistUser(ea, user.ID); err != nil {
 		return mvc.Response{
-			Code: http.StatusInternalServerError,
+			Code:   http.StatusInternalServerError,
 			Object: NewJSONOutput(http.StatusInternalServerError, err, nil),
 		}
 	}
-
 
 	token, _ := utils.TokenGenerator(user.ID)
 	return mvc.Response{

@@ -18,8 +18,8 @@ type User struct {
 	Pwd       string    `json:"-" db:"pwd"`
 	Avatar    string    `json:"avatar" db:"avatar"`
 	Checked   bool      `json:"checked" db:"checked"`
-	CreatedAt time.Time `json:"created_at" db:"created_at"`
-	UpdatedAt time.Time `json:"updated_at" db:"updated_at"`
+	CreatedAt time.Time `json:"createdAt" db:"created_at"`
+	UpdatedAt time.Time `json:"updatedAt" db:"updated_at"`
 }
 
 type UserID = int64
@@ -103,8 +103,8 @@ func (s *userService) Create(u *User) error {
 	// }
 
 	result := s.DB.QueryRow(
-		"INSERT INTO users(name, email, pwd, avatar) VALUES($1, $2, $3, $4) RETURNING id",
-		u.Name, u.Email, utils.Sha256Encode(u.Pwd), u.Avatar,
+		"INSERT INTO users(name, email, pwd, avatar, created_at, updated_at, checked) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING id",
+		u.Name, u.Email, utils.Sha256Encode(u.Pwd), u.Avatar, u.CreatedAt, u.UpdatedAt, u.Checked,
 	)
 
 	var id int64

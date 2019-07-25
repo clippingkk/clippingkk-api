@@ -133,6 +133,11 @@ func GetApp() *iris.Application {
 	search.Register(middleware.AuthToken)
 	search.Handle(new(SearchHandler))
 
+	mp := mvc.New(app.Party("/api/mp"))
+	mp.Router.Use(jwtHandler.Serve)
+	search.Register(middleware.AuthToken)
+	mp.Handle(new(MPHandler))
+
 	version := mvc.New(app.Party("/api/version"))
 	version.Handle(new(VersionHandler))
 

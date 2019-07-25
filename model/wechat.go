@@ -1,6 +1,7 @@
 package model
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io/ioutil"
@@ -25,6 +26,8 @@ type WechatService interface {
 
 	// 绑定已有账户
 	BindExistUser(account ExternalAccount, newUserID int64) error
+
+	GetQRCode(scene string, page string, isHyaline bool) ([]byte, string, error)
 }
 
 type wechatService struct {
@@ -57,18 +60,17 @@ func NewWechatService(cache *redis.Client) WechatService {
 
 func (w *wechatService) getAccessToken() (string, error) {
 
-	accessTokenInCache := w.cache.Get(w.accessKey).String()
+	accessTokenInCache, err := w.cache.Get(w.accessKey).Result()
 
-	if accessTokenInCache != "" {
+	if err == nil {
 		return accessTokenInCache, nil
 	}
 
 	requestUrl, _ := url.Parse("https://api.weixin.qq.com/cgi-bin/token")
 	requestParam := url.Values{}
 	requestParam.Add("grant_type", "client_credential")
-	// TODO: update appid, appsecret
 	requestParam.Add("appid", config.WECHAT_APPID)
-	requestParam.Add("appsecret", config.WECHAT_SECRET)
+	requestParam.Add("secret", config.WECHAT_SECRET)
 	requestUrl.RawQuery = requestParam.Encode()
 
 	res, err := http.Get(requestUrl.String())
@@ -152,7 +154,6 @@ func (w *wechatService) BindByOpenID(externalAccount ExternalAccount) error {
 }
 
 func (w *wechatService) BindExistUser(account ExternalAccount, newUserID int64) error {
-
 	tx, _ := db.DB.Begin()
 
 	if _, err := tx.Exec("UPDATE external_accounts SET user_id = $1 WHERE wechat_openid = $2", newUserID, account.WechatOpenID); err != nil {
@@ -172,4 +173,50 @@ func (w *wechatService) BindExistUser(account ExternalAccount, newUserID int64) 
 
 	account.UserID = newUserID
 	return nil
+}
+
+
+type mpQRCodeRequest struct {
+	Scene     string `json:"scene"`
+	Page      string `json:"page"`
+	IsHyaline bool   `json:"is_hyaline"`
+}
+
+func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool) ([]byte, string, error) {
+	token, err := w.getAccessToken()
+	if err != nil {
+		return nil, "", err
+	}
+
+	requestUrl, _ := url.Parse("https://api.weixin.qq.com/wxa/getwxacodeunlimit")
+	requestParam := url.Values{}
+	requestParam.Add("access_token", token)
+	requestUrl.RawQuery = requestParam.Encode()
+
+	data := mpQRCodeRequest{
+		Scene: scene,
+		Page: page,
+		IsHyaline: isHyaline,
+	}
+
+	requestBody, _ := json.Marshal(data)
+
+	req, _ := http.NewRequest(http.MethodPost, requestUrl.String(), bytes.NewBuffer(requestBody))
+	req.Header.Set("Content-Type", "application/json")
+	client := &http.Client{}
+	resp, err := client.Do(req)
+
+	if err != nil {
+		return nil, "", err
+	}
+	defer resp.Body.Close()
+	f, err := ioutil.ReadAll(resp.Body)
+
+	if err != nil {
+		return nil, "", err
+	}
+
+	contentType := resp.Header.Get("Content-Type")
+
+	return f, contentType, err
 }
