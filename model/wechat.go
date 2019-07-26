@@ -27,7 +27,7 @@ type WechatService interface {
 	// 绑定已有账户
 	BindExistUser(account ExternalAccount, newUserID int64) error
 
-	GetQRCode(scene string, page string, isHyaline bool) ([]byte, string, error)
+	GetQRCode(scene string, page string, isHyaline bool, width int) ([]byte, string, error)
 }
 
 type wechatService struct {
@@ -180,9 +180,10 @@ type mpQRCodeRequest struct {
 	Scene     string `json:"scene"`
 	Page      string `json:"page"`
 	IsHyaline bool   `json:"is_hyaline"`
+	Wdith 	  int    `json:"width"`
 }
 
-func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool) ([]byte, string, error) {
+func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool, width int) ([]byte, string, error) {
 	token, err := w.getAccessToken()
 	if err != nil {
 		return nil, "", err
@@ -197,6 +198,7 @@ func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool) ([]
 		Scene: scene,
 		Page: page,
 		IsHyaline: isHyaline,
+		Wdith: width,
 	}
 
 	requestBody, _ := json.Marshal(data)

@@ -18,9 +18,17 @@ func (m MPHandler) GetQrcode() mvc.Response {
 
 	scene := m.Ctx.URLParam("scene")
 	page := m.Ctx.URLParam("page")
-	isHyaline, _ := m.Ctx.URLParamBool("isHyaline")
+	isHyaline, err := m.Ctx.URLParamBool("isHyaline")
 
-	body, contentType, err := m.WechatService.GetQRCode(scene, page, isHyaline)
+	if err != nil {
+		return mvc.Response{
+			Code: http.StatusBadRequest,
+			Object: NewJSONOutput(http.StatusBadRequest, err, nil),
+		}
+	}
+	width := m.Ctx.URLParamIntDefault("width", 120)
+
+	body, contentType, err := m.WechatService.GetQRCode(scene, page, isHyaline, width)
 
 	if err != nil {
 		return mvc.Response{
