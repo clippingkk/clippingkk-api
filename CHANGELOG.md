@@ -1,4 +1,20 @@
 
+<a name="1.1.1"></a>
+## [1.1.1](https://github.com/clippingkk/clippingkk-api/compare/1.1.0...1.1.1) (2019-07-27)
+
+### Chore
+
+* **release:** changelog
+
+### Feat
+
+* **mp:** add qrcode request
+
+### Fix
+
+* **mp:** add width as param
+
+
 <a name="1.1.0"></a>
 ## [1.1.0](https://github.com/clippingkk/clippingkk-api/compare/v1.0.5...1.1.0) (2019-07-25)
 
