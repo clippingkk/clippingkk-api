@@ -141,6 +141,10 @@ func GetApp() *iris.Application {
 	version := mvc.New(app.Party("/api/version"))
 	version.Handle(new(VersionHandler))
 
+	picsumPhotos := mvc.New(app.Party("/api/picsum-photos"))
+	picsumPhotos.Router.Use(jwtHandler.Serve)
+	picsumPhotos.Handle(new(PicsumPhotoshHandler))
+
 	app.Handle(http.MethodGet, "/url/list", func(ctx iris.Context) {
 		ctx.JSON(app.GetRoutes())
 	})
