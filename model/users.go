@@ -20,6 +20,8 @@ type User struct {
 	Checked   bool      `json:"checked" db:"checked"`
 	CreatedAt time.Time `json:"createdAt" db:"created_at"`
 	UpdatedAt time.Time `json:"updatedAt" db:"updated_at"`
+
+	WechatOpenid string `json:"wechatOpenid" db:"-"`
 }
 
 type UserID = int64

@@ -69,6 +69,8 @@ func (h *UserHandler) PostLogin() mvc.Response {
 
 	token, _ := utils.TokenGenerator(u.ID)
 	log.Println(token, *u)
+
+
 	return mvc.Response{
 		Code: http.StatusOK,
 		Object: NewJSONOutput(http.StatusOK, nil, profileWithToken{
