@@ -1,4 +1,16 @@
 
+<a name="1.2.0"></a>
+## [1.2.0](https://github.com/clippingkk/clippingkk-api/compare/1.1.1...1.2.0) (2019-08-08)
+
+### Chore
+
+* **release:** update changlelog
+
+### Feat
+
+* **picsum-photos:** add reverse proxy to picsum photos ([#16](https://github.com/clippingkk/clippingkk-api/issues/16))
+
+
 <a name="1.1.1"></a>
 ## [1.1.1](https://github.com/clippingkk/clippingkk-api/compare/1.1.0...1.1.1) (2019-07-27)
 
