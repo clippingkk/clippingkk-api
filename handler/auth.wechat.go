@@ -9,6 +9,9 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/getsentry/raven-go"
+	"github.com/jrallison/go-workers"
 	"github.com/kataras/iris/mvc"
 	log "github.com/sirupsen/logrus"
 )
@@ -168,6 +171,16 @@ func (h *UserHandler) PostWechatBind() mvc.Response {
 	}
 
 	token, _ := utils.TokenGenerator(user.ID)
+
+	// 审核绑定则会在一小时后取消
+	if bindReq.Email == worker.AUDITING_EMAIL_FOR_WECHAT_MP {
+		if _, err := workers.EnqueueWithOptions(worker.CANCEL_WECHAT_BIND, "Add", bindReq.Email, workers.EnqueueOptions{
+			At: float64(time.Now().Add(time.Hour).UnixNano()),
+		}); err != nil {
+			raven.CaptureErrorAndWait(err, nil)
+		}
+	}
+
 	return mvc.Response{
 		Code: http.StatusOK,
 		Object: NewJSONOutput(http.StatusOK, nil, profileWithToken{

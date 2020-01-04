@@ -50,3 +50,5 @@ require (
 	gopkg.in/mgo.v2 v2.0.0-20180705113604-9856a29383ce // indirect
 	qiniupkg.com/x v7.0.8+incompatible // indirect
 )
+
+go 1.13

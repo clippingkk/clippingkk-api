@@ -64,10 +64,10 @@ func GetApp() *iris.Application {
 	})
 
 	app.Get("/", func(ctx iris.Context) {
-        ctx.JSON(iris.Map{
-            "message": "welcome",
-        })
-    })
+		ctx.JSON(iris.Map{
+			"message": "welcome",
+		})
+	})
 
 	jwtHandler := jwtmiddleware.New(jwtmiddleware.Config{
 		ValidationKeyGetter: func(token *jwt.Token) (interface{}, error) {
@@ -88,7 +88,7 @@ func GetApp() *iris.Application {
 	imageService := model.NewImageService()
 	bookService := model.NewBookService()
 	githubService := model.NewGithubService()
-	wechatService := model.NewWechatService(db.Redis)
+	wechatService := model.NewWechatService(db.Redis, userService)
 	searchService := model.NewSearchService()
 
 	hero.Register(

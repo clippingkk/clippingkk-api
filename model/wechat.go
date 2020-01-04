@@ -23,6 +23,7 @@ type WechatService interface {
 	HasBind(openID string) bool
 	BindByUserID(externalAccount ExternalAccount) error
 	BindByOpenID(externalAccount ExternalAccount) error
+	UnbindByEmail(email string) error
 
 	// 绑定已有账户
 	BindExistUser(account ExternalAccount, newUserID int64) error
@@ -31,10 +32,10 @@ type WechatService interface {
 }
 
 type wechatService struct {
-	cache     *redis.Client
-	accessKey string
+	cache       *redis.Client
+	accessKey   string
+	userService UserService
 }
-
 
 type wechatAccessTokenResponse struct {
 	AccessToken string `json:"access_token"`
@@ -51,10 +52,11 @@ type WechatLoginResponse struct {
 	ErrMsg     string `json:"errmsg"`
 }
 
-func NewWechatService(cache *redis.Client) WechatService {
+func NewWechatService(cache *redis.Client, userService UserService) WechatService {
 	return &wechatService{
-		cache:     cache,
-		accessKey: "wechat:accessToken",
+		cache:       cache,
+		accessKey:   "wechat:accessToken",
+		userService: userService,
 	}
 }
 
@@ -175,12 +177,24 @@ func (w *wechatService) BindExistUser(account ExternalAccount, newUserID int64) 
 	return nil
 }
 
+func (w *wechatService) UnbindByEmail(email string) error {
+	user, err := w.userService.LoadByEmail(email)
+	if err != nil {
+		return err
+	}
+
+	if _, err := db.DB.Exec("DELETE FROM external_accounts WHERE user_id = $1", user.ID); err != nil {
+		return err
+	}
+
+	return nil
+}
 
 type mpQRCodeRequest struct {
 	Scene     string `json:"scene"`
 	Page      string `json:"page"`
 	IsHyaline bool   `json:"is_hyaline"`
-	Wdith 	  int    `json:"width"`
+	Wdith     int    `json:"width"`
 }
 
 func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool, width int) ([]byte, string, error) {
@@ -189,21 +203,21 @@ func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool, wid
 		return nil, "", err
 	}
 
-	requestUrl, _ := url.Parse("https://api.weixin.qq.com/wxa/getwxacodeunlimit")
+	requestURL, _ := url.Parse("https://api.weixin.qq.com/wxa/getwxacodeunlimit")
 	requestParam := url.Values{}
 	requestParam.Add("access_token", token)
-	requestUrl.RawQuery = requestParam.Encode()
+	requestURL.RawQuery = requestParam.Encode()
 
 	data := mpQRCodeRequest{
-		Scene: scene,
-		Page: page,
+		Scene:     scene,
+		Page:      page,
 		IsHyaline: isHyaline,
-		Wdith: width,
+		Wdith:     width,
 	}
 
 	requestBody, _ := json.Marshal(data)
 
-	req, _ := http.NewRequest(http.MethodPost, requestUrl.String(), bytes.NewBuffer(requestBody))
+	req, _ := http.NewRequest(http.MethodPost, requestURL.String(), bytes.NewBuffer(requestBody))
 	req.Header.Set("Content-Type", "application/json")
 	client := &http.Client{}
 	resp, err := client.Do(req)
