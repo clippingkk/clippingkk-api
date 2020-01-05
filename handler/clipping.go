@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"time"
 
-	log "github.com/sirupsen/logrus"
 	lock "github.com/bsm/redis-lock"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
@@ -13,6 +12,7 @@ import (
 	"github.com/jrallison/go-workers"
 	"github.com/kataras/iris"
 	"github.com/kataras/iris/mvc"
+	log "github.com/sirupsen/logrus"
 )
 
 type ClippingHandler struct {
@@ -196,8 +196,9 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 func (h *ClippingHandler) GetBooksBy(id int64) output {
 	take, _ := h.Ctx.URLParamInt("take")
 	from, _ := h.Ctx.URLParamInt("from")
+	after, _ := h.Ctx.URLParamInt("after")
 
-	clippingsDoubanID, err := h.UserService.Books(id, take, from)
+	clippingsDoubanID, err := h.UserService.Books(id, take, from, after)
 
 	if err != nil {
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)

@@ -30,7 +30,7 @@ type UserService interface {
 	Get(user *User) error
 	Auth(user *User) error
 	Create(user *User) error
-	Books(uid int64, take, from int) ([]string, error)
+	Books(uid int64, take, from, after int) ([]string, error)
 	LoadByEmail(email string) (user User, err error)
 	CreateUser(user *User) error
 	Clippings(uid int64, take, from int) ([]*Clipping, error)
@@ -197,13 +197,13 @@ func (s *userService) Comments(uid int64, take, from int) ([]*Comment, error) {
 	return comments, nil
 }
 
-func (u userService) Books(uid int64, take, from int) ([]string, error) {
+func (u userService) Books(uid int64, take, from, after int) ([]string, error) {
 	var clippingDoubanID []string
 	// 根据 title 获取对应列表，然后需要查
 	err := db.DB.Select(
 		&clippingDoubanID,
-		"SELECT book_id FROM clippings WHERE created_by = $1 GROUP BY book_id LIMIT $2 OFFSET $3",
-		uid, take, from,
+		"SELECT book_id FROM clippings WHERE created_by = $1 AND id >= $2 ORDER BY id DESC GROUP BY book_id LIMIT $3 OFFSET $4",
+		uid, after, take, from,
 	)
 
 	return clippingDoubanID, err
