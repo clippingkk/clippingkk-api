@@ -11,7 +11,9 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/go-redis/redis"
+	"github.com/jrallison/go-workers"
 	"github.com/kataras/iris"
 	"github.com/kataras/iris/mvc"
 	uuid "github.com/satori/go.uuid"
@@ -69,7 +71,6 @@ func (h *UserHandler) PostLogin() mvc.Response {
 
 	token, _ := utils.TokenGenerator(u.ID)
 	log.Println(token, *u)
-
 
 	return mvc.Response{
 		Code: http.StatusOK,
@@ -142,9 +143,10 @@ func (h *UserHandler) PostSignup() mvc.Response {
 	}()
 
 	db.Redis.Incr(getUserRequestLimitRedisKey(jsonReq.FingerPrint))
-	go func() {
-		db.Redis.Expire(getUserRequestLimitRedisKey(jsonReq.FingerPrint), time.Hour*24)
-	}()
+	go db.Redis.Expire(getUserRequestLimitRedisKey(jsonReq.FingerPrint), time.Hour*24)
+
+	// 24h 后如果未认证则删除账户
+	workers.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "ADD", time.Now().Add(time.Hour*24), user.ID)
 
 	return mvc.Response{
 		Code:   http.StatusOK,

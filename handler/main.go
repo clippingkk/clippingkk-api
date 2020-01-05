@@ -80,7 +80,6 @@ func GetApp() *iris.Application {
 		},
 	})
 
-	userService := model.NewUserService(dbInstance)
 	clippingService := model.NewClippingService()
 	commentService := model.NewCommentService()
 	mailService := model.NewMailService()
@@ -88,6 +87,7 @@ func GetApp() *iris.Application {
 	imageService := model.NewImageService()
 	bookService := model.NewBookService()
 	githubService := model.NewGithubService()
+	userService := model.NewUserService(dbInstance)
 	wechatService := model.NewWechatService(db.Redis, userService)
 	searchService := model.NewSearchService()
 

@@ -48,7 +48,7 @@ require (
 	gopkg.in/go-playground/assert.v1 v1.2.1 // indirect
 	gopkg.in/go-playground/validator.v9 v9.23.0
 	gopkg.in/mgo.v2 v2.0.0-20180705113604-9856a29383ce // indirect
-	qiniupkg.com/x v7.0.8+incompatible // indirect
+	qiniupkg.com/x v7.0.8+incompatible
 )
 
 go 1.13

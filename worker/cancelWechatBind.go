@@ -5,6 +5,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
+	"qiniupkg.com/x/log.v7"
 )
 
 const AUDITING_EMAIL_FOR_WECHAT_MP = "wechat.mp.aduiting@annatarhe.com"
@@ -25,5 +26,26 @@ func cancelWechatBind(msg *workers.Msg) {
 		return
 	}
 
+	return
+}
+
+func destroyUserIfNotValid(msg *workers.Msg) {
+	id := msg.Args().MustInt64()
+
+	u := &model.User{
+		ID: id,
+	}
+
+	log.Info("destroy user")
+	u.FetchByID()
+
+	if u.Checked {
+		return
+	}
+
+	if err := model.NewUserService(db.DB).Destroy(u); err != nil {
+		raven.CaptureErrorAndWait(err, nil)
+		return
+	}
 	return
 }

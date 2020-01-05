@@ -3,6 +3,7 @@ package model
 import (
 	"errors"
 	"log"
+	"net/http"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
@@ -38,6 +39,11 @@ type UserService interface {
 	// ClippingsHasUpdate 客户端用户存在的长度，以这个长度和服务端做对比来判断客户端是否需要更新
 	ClippingsHasUpdate(uid int64, index int) (bool, error)
 	SessionValidated(uid int64) error
+	Destroy(user *User) error
+}
+
+func (u *User) FetchByID() {
+	db.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked FROM users WHERE id = $1", u.ID)
 }
 
 type userService struct {
@@ -70,7 +76,7 @@ func (s *userService) LoadByEmail(email string) (User, error) {
 // Auth will receive email and pwd to auth this user and set data to this object
 func (s *userService) Auth(u *User) error {
 	if u.Email == "" || u.Pwd == "" {
-		return errors.New("email and password are required")
+		return NewModelError(http.StatusBadRequest, "email and password are required", false)
 	}
 
 	// if flag.Lookup("test.v") != nil {
@@ -82,11 +88,11 @@ func (s *userService) Auth(u *User) error {
 	err := s.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
 	if err != nil {
 		log.Println("no record", err)
-		return err
+		return NewModelError(http.StatusNotFound, err.Error(), false)
 	}
 
 	if !u.Checked {
-		return errors.New("user unchecked")
+		return NewModelError(http.StatusForbidden, "user unchecked", true)
 	}
 
 	log.Println(err, u, u.Email, u.Pwd)
@@ -221,5 +227,10 @@ func (u userService) CreateUser(user *User) error {
 		"INSERT INTO users(name, email, pwd, avatar, checked) VALUES(:name, :email, :pwd, :avatar, :checked) RETURNING id",
 		user,
 	)
+	return err
+}
+
+func (u userService) Destroy(user *User) error {
+	_, err := db.DB.NamedExec("DELETE FROM users WHERE id = $1", user.ID)
 	return err
 }

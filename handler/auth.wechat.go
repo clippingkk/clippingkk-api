@@ -174,9 +174,7 @@ func (h *UserHandler) PostWechatBind() mvc.Response {
 
 	// 审核绑定则会在一小时后取消
 	if bindReq.Email == worker.AUDITING_EMAIL_FOR_WECHAT_MP {
-		if _, err := workers.EnqueueWithOptions(worker.CANCEL_WECHAT_BIND, "Add", bindReq.Email, workers.EnqueueOptions{
-			At: float64(time.Now().Add(time.Hour).UnixNano()),
-		}); err != nil {
+		if _, err := workers.EnqueueAt(worker.CANCEL_WECHAT_BIND, "Add", time.Now().Add(time.Hour), bindReq.Email); err != nil {
 			raven.CaptureErrorAndWait(err, nil)
 		}
 	}
