@@ -14,8 +14,8 @@ import (
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/go-redis/redis"
 	"github.com/jrallison/go-workers"
-	"github.com/kataras/iris"
-	"github.com/kataras/iris/mvc"
+	"github.com/kataras/iris/v12"
+	"github.com/kataras/iris/v12/mvc"
 	uuid "github.com/satori/go.uuid"
 	log "github.com/sirupsen/logrus"
 )
@@ -124,10 +124,9 @@ func (h *UserHandler) PostSignup() mvc.Response {
 	}
 
 	if err := h.Service.Create(user); err != nil {
-		log.Println(err)
 		return mvc.Response{
 			Code:   http.StatusInternalServerError,
-			Object: NewJSONOutput(http.StatusInternalServerError, nil, nil),
+			Object: NewJSONOutput(http.StatusInternalServerError, err, nil),
 		}
 	}
 
@@ -145,8 +144,10 @@ func (h *UserHandler) PostSignup() mvc.Response {
 	db.Redis.Incr(getUserRequestLimitRedisKey(jsonReq.FingerPrint))
 	go db.Redis.Expire(getUserRequestLimitRedisKey(jsonReq.FingerPrint), time.Hour*24)
 
+	log.Println(user.ID)
 	// 24h 后如果未认证则删除账户
-	workers.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "ADD", time.Now().Add(time.Hour*24), user.ID)
+	jid, err := workers.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "Add", time.Now().Add(time.Hour*24), user.ID)
+	log.Println("gogogo", jid, err)
 
 	return mvc.Response{
 		Code:   http.StatusOK,

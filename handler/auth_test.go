@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"github.com/clippingkk/clippingkk-api/worker"
 	"net/http"
 	"testing"
 	"time"
@@ -8,8 +9,8 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
-	"github.com/kataras/iris"
-	"github.com/kataras/iris/httptest"
+	"github.com/kataras/iris/v12"
+	"github.com/kataras/iris/v12/httptest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 )
@@ -27,6 +28,7 @@ type UserAuthTestSuite struct {
 // before each test
 func (suite *UserAuthTestSuite) SetupSuite() {
 	suite.app = GetApp()
+	go worker.InitWorker()
 	db.DB.MustExec("TRUNCATE users RESTART IDENTITY CASCADE;")
 	db.Redis.FlushAll()
 	suite.email = utils.RandStringRunes(18) + "@annatarhe.com"

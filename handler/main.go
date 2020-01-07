@@ -13,9 +13,10 @@ import (
 	"github.com/getsentry/raven-go"
 	jwtmiddleware "github.com/iris-contrib/middleware/jwt"
 	"github.com/iris-contrib/middleware/newrelic"
-	"github.com/kataras/iris"
-	"github.com/kataras/iris/hero"
-	"github.com/kataras/iris/mvc"
+	"github.com/kataras/iris/v12"
+	irisContext "github.com/kataras/iris/v12/context"
+	"github.com/kataras/iris/v12/hero"
+	"github.com/kataras/iris/v12/mvc"
 )
 
 func GetApp() *iris.Application {
@@ -74,8 +75,8 @@ func GetApp() *iris.Application {
 			return []byte(config.JWTSecret), nil
 		},
 		SigningMethod: jwt.SigningMethodHS256,
-		ErrorHandler: func(ctx iris.Context, msg string) {
-			ctx.JSON(NewJSONOutput(http.StatusUnauthorized, errors.New(msg), nil))
+		ErrorHandler: func(ctx irisContext.Context, err error) {
+			ctx.JSON(NewJSONOutput(http.StatusUnauthorized, err, nil))
 			return
 		},
 	})

@@ -8,8 +8,8 @@ import (
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
-	"github.com/kataras/iris"
-	"github.com/kataras/iris/mvc"
+	"github.com/kataras/iris/v12"
+	"github.com/kataras/iris/v12/mvc"
 	log "github.com/sirupsen/logrus"
 )
 

@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"runtime"
 
-	"github.com/kataras/iris"
+	"github.com/kataras/iris/v12"
 )
 
 type StatusHandler struct {

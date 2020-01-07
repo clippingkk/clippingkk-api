@@ -7,7 +7,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/model"
 	jwt "github.com/dgrijalva/jwt-go"
-	"github.com/kataras/iris"
+	"github.com/kataras/iris/v12"
 )
 
 // AuthMiddleware will check user token

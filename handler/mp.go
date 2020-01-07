@@ -1,12 +1,11 @@
 package handler
 
 import (
-
 	"net/http"
 
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/kataras/iris"
-	"github.com/kataras/iris/mvc"
+	"github.com/kataras/iris/v12"
+	"github.com/kataras/iris/v12/mvc"
 )
 
 type MPHandler struct {

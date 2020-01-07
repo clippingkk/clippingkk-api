@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/kataras/iris"
+	"github.com/kataras/iris/v12"
 )
 
 type CommentHandler struct {

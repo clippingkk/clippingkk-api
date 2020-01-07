@@ -1,0 +1,34 @@
+package worker
+
+import (
+	"testing"
+
+	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/kataras/iris/v12"
+	"github.com/stretchr/testify/suite"
+)
+
+type CancelWechatBindTestSuite struct {
+	suite.Suite
+	app *iris.Application
+}
+
+// Make sure that VariableThatShouldStartAtFive is set to five
+// before each test
+func (suite *CancelWechatBindTestSuite) SetupSuite() {
+	db.InitDB()
+	db.InitRedis()
+	go InitWorker()
+	// db.DB.MustExec("TRUNCATE uses RESTART IDENTITY CASCADE;")
+	// db.DB.MustExec("insert into users")
+	// db.Redis.FlushAll()
+}
+
+func TestUserTestSuite(t *testing.T) {
+	suite.Run(t, new(CancelWechatBindTestSuite))
+}
+
+func (suite *CancelWechatBindTestSuite) TearDownSuite() {
+	db.DB.Close()
+	db.Redis.Close()
+}

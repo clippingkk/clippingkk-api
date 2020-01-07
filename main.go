@@ -8,7 +8,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/handler"
 	"github.com/clippingkk/clippingkk-api/worker"
 	raven "github.com/getsentry/raven-go"
-	"github.com/kataras/iris"
+	"github.com/kataras/iris/v12"
 	log "github.com/sirupsen/logrus"
 )
 
