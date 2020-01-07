@@ -1,9 +1,6 @@
 package main
 
 import (
-	"time"
-
-	aliUtils "github.com/aliyun/alibaba-cloud-sdk-go/sdk/utils"
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/handler"
 	"github.com/clippingkk/clippingkk-api/worker"
@@ -13,10 +10,10 @@ import (
 )
 
 func mockAliUtils() {
-	aliUtils.LoadLocationFromTZData = func(name string, data []byte) (*time.Location, error) {
-		return time.LoadLocation("Local")
-	}
-	aliUtils.TZData = []byte("mock data")
+	//aliUtils.LoadLocationFromTZData = func(name string, data []byte) (*time.Location, error) {
+	//	return time.LoadLocation("Local")
+	//}
+	//aliUtils.TZData = []byte("mock data")
 }
 
 func main() {
