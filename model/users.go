@@ -208,7 +208,7 @@ func (u userService) Books(uid int64, take, from, after int) ([]string, error) {
 	// 根据 title 获取对应列表，然后需要查
 	err := db.DB.Select(
 		&clippingDoubanID,
-		"SELECT book_id FROM clippings WHERE created_by = $1 AND id >= $2 ORDER BY id DESC GROUP BY book_id LIMIT $3 OFFSET $4",
+		"SELECT book_id FROM clippings WHERE created_by = $1 AND id >= $2 GROUP BY book_id ORDER BY id DESC LIMIT $3 OFFSET $4",
 		uid, after, take, from,
 	)
 
