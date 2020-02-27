@@ -1,4 +1,43 @@
 
+<a name="1.2.3"></a>
+## [1.2.3](https://github.com/clippingkk/clippingkk-api/compare/1.2.2...1.2.3) (2020-02-27)
+
+### Fix
+
+* **books:** fix books api
+
+
+<a name="1.2.2"></a>
+## [1.2.2](https://github.com/clippingkk/clippingkk-api/compare/1.2.1...1.2.2) (2020-01-08)
+
+### Fix
+
+* **books:** fix sql error
+
+
+<a name="1.2.1"></a>
+## [1.2.1](https://github.com/clippingkk/clippingkk-api/compare/1.2.0...1.2.1) (2020-01-08)
+
+### Chore
+
+* **release:** 1.2.0
+
+### Feat
+
+* **books:** 分页支持 after 参数
+* **mp:** 新增审核用户一小时后取消绑定
+
+### Fix
+
+* **ci:** remove ali utils mock
+* **ci:** fix golang version in ci
+* **user:** 修复用户注册后 24h 后不确认无法重新注册的问题（删除账户）
+
+### Test
+
+* **auth:** fix auth testcase
+
+
 <a name="1.2.0"></a>
 ## [1.2.0](https://github.com/clippingkk/clippingkk-api/compare/1.1.1...1.2.0) (2019-08-08)
 
