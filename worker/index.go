@@ -1,6 +1,7 @@
 package worker
 
 import (
+	"flag"
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/jrallison/go-workers"
 )
@@ -23,6 +24,9 @@ func InitWorker() {
 		// unique process id for this instance of workers (for proper recovery of inprogress jobs on crash)
 		"process": "1",
 	})
+	if flag.Lookup("test.v") != nil {
+		return
+	}
 
 	workers.Process(UPDATE_CLIPPINGS_BOOKS, updateClippingsBookProcessor, 1)
 	workers.Process(UPDATE_BOOK_INFO, updateBookInfo, 1)
