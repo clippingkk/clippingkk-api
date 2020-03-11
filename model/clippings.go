@@ -97,8 +97,8 @@ func (s *clippingService) Create(c *Clipping) error {
 		}
 	}
 	if _, err := tx.Exec(
-		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id, seq) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING id",
-		strings.TrimSpace(c.Title), strings.TrimSpace(c.Content), c.BookID, c.PageAt, c.CreatedBy, dataID, lastClipping.Sequence+1,
+		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id, seq, created_at) VALUES($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
+		strings.TrimSpace(c.Title), strings.TrimSpace(c.Content), c.BookID, c.PageAt, c.CreatedBy, dataID, lastClipping.Sequence+1, c.CreatedAt,
 	); err != nil {
 		log.Println("insert clipping data error", err, c)
 		tx.Rollback()

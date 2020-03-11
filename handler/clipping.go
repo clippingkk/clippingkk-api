@@ -164,12 +164,17 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	bookTitles := make([]string, 0)
 
 	for _, item := range data.Clippings {
+		t, err := time.Parse(time.RFC3339, item.CreatedAt)
+		if err != nil {
+			t = time.Now()
+		}
 		clipping := &model.Clipping{
 			Title:     item.Title,
 			Content:   item.Content,
 			BookID:    item.BookID,
 			PageAt:    item.PageAt,
 			CreatedBy: jwtUid,
+			CreatedAt: t,
 		}
 
 		if err := h.ClippingService.Create(clipping); err != nil {
