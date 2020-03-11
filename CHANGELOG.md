@@ -1,4 +1,36 @@
 
+<a name="1.3.0"></a>
+## [1.3.0](https://github.com/clippingkk/clippingkk-api/compare/1.2.4...1.3.0) (2020-03-12)
+
+### Fix
+
+* **ci:** mock auth response
+* **ci:** fix clipping test
+* **ci:** set ci db as clippingkkci
+* **clippings:** add created_at to db
+* **test:** fix clippings test
+
+### Pull Requests
+
+* Merge pull request [#18](https://github.com/clippingkk/clippingkk-api/issues/18) from clippingkk/fix/ci
+
+
+<a name="1.2.4"></a>
+## [1.2.4](https://github.com/clippingkk/clippingkk-api/compare/1.2.3...1.2.4) (2020-03-05)
+
+### Chore
+
+* **doc:** update changelog
+
+### Fix
+
+* **test:** remove clipping test for now
+
+### Refactor
+
+* **build:** migrate to aliyun docker service
+
+
 <a name="1.2.3"></a>
 ## [1.2.3](https://github.com/clippingkk/clippingkk-api/compare/1.2.2...1.2.3) (2020-02-27)
 
