@@ -1,10 +1,10 @@
 package handler
 
 import (
+	"encoding/json"
 	"net/http"
 	"strconv"
 	"testing"
-	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
@@ -63,20 +63,26 @@ func (suite *UserClippingTestSuite) TestCreateClippings() {
 		clippings = append(clippings, l)
 
 		expectedClipping = append(expectedClipping, model.Clipping{
-			ID:        int64(i),
+			// ID:        int64(i),
 			Title:     l.Title,
 			Content:   l.Content,
 			BookID:    l.BookID,
 			PageAt:    l.PageAt,
 			DataID:    "",
 			CreatedBy: 1,
-			CreatedAt: time.Now(),
-			UpdatedAt: time.Now(),
-			Sequence:  i,
+			// CreatedAt: time.Now(),
+			// UpdatedAt: time.Now(),
+			// Sequence: i,
 		})
 	}
 
-	result403 := e.POST("/api/clippings/multip/create").WithJSON(clippings).Expect().Status(200).JSON()
+	t, _ := utils.TokenGenerator(1)
+
+	b, _ := json.Marshal(localClippings{
+		Clippings: clippings,
+	})
+
+	result403 := e.POST("/api/clippings/multip/create").WithHeader("authorization", "Bearer "+t).WithBytes(b).Expect().Status(200).JSON()
 	result403.Equal(output{
 		Status: http.StatusOK,
 		Msg:    "",
