@@ -51,7 +51,7 @@ func (suite *UserClippingTestSuite) TestCreateClippings() {
 
 	clippings := make([]localClippingItem, 0)
 	expectedClipping := make([]model.Clipping, 0)
-
+	// d, _ := time.Parse(time.RFC3339, "2020-03-11T18:12:18.945547725Z")
 	for i := 0; i < 10; i++ {
 		l := localClippingItem{
 			Title:     "论法的精神 (孟德斯鸠)",
@@ -70,7 +70,7 @@ func (suite *UserClippingTestSuite) TestCreateClippings() {
 			PageAt:    l.PageAt,
 			DataID:    "",
 			CreatedBy: 1,
-			// CreatedAt: time.Now(),
+			// CreatedAt: d,
 			// UpdatedAt: time.Now(),
 			// Sequence: i,
 		})
