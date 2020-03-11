@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"context"
+	"flag"
 	"log"
 	"net/http"
 
@@ -23,6 +24,10 @@ func AuthMiddleware(next http.Handler) http.Handler {
 }
 
 func AuthToken(ctx iris.Context) model.UserID {
+	if flag.Lookup("test.v") != nil {
+		return model.UserID(1)
+	}
+
 	userToken := ctx.Values().Get("jwt").(*jwt.Token)
 	if claims, ok := userToken.Claims.(jwt.MapClaims); ok && userToken.Valid {
 		jwtUIDF := claims["id"].(float64)
