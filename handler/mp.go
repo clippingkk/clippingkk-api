@@ -14,14 +14,13 @@ type MPHandler struct {
 }
 
 func (m MPHandler) GetQrcode() mvc.Response {
-
 	scene := m.Ctx.URLParam("scene")
 	page := m.Ctx.URLParam("page")
 	isHyaline, err := m.Ctx.URLParamBool("isHyaline")
 
 	if err != nil {
 		return mvc.Response{
-			Code: http.StatusBadRequest,
+			Code:   http.StatusBadRequest,
 			Object: NewJSONOutput(http.StatusBadRequest, err, nil),
 		}
 	}
@@ -31,14 +30,14 @@ func (m MPHandler) GetQrcode() mvc.Response {
 
 	if err != nil {
 		return mvc.Response{
-			Code: http.StatusInternalServerError,
+			Code:   http.StatusInternalServerError,
 			Object: NewJSONOutput(http.StatusInternalServerError, err, nil),
 		}
 	}
 
 	return mvc.Response{
-		Code: http.StatusOK,
+		Code:        http.StatusOK,
 		ContentType: contentType,
-		Content: body,
+		Content:     body,
 	}
 }
