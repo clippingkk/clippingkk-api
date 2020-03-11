@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
@@ -30,6 +31,7 @@ func (suite *UserClippingTestSuite) SetupSuite() {
 	suite.app = GetApp()
 	go worker.InitWorker()
 	db.DB.MustExec("TRUNCATE users RESTART IDENTITY CASCADE;")
+	db.DB.MustExec("TRUNCATE clippings RESTART IDENTITY CASCADE;")
 	db.Redis.FlushAll()
 	suite.email = utils.RandStringRunes(18) + "@annatarhe.com"
 	suite.pwd = utils.RandStringRunes(18)
@@ -51,14 +53,15 @@ func (suite *UserClippingTestSuite) TestCreateClippings() {
 
 	clippings := make([]localClippingItem, 0)
 	expectedClipping := make([]model.Clipping, 0)
-
+	atime := "2020-02-01T18:12:18.000000000Z"
+	d, _ := time.Parse(time.RFC3339, atime)
 	for i := 0; i < 10; i++ {
 		l := localClippingItem{
 			Title:     "论法的精神 (孟德斯鸠)",
 			Content:   "很显然，这段对人类尊严的歌颂中所描写的一些“不平凡的，伟大的”事物正是美学家所谓“崇高”的对象，其中有康德所说的“数量的”（大河和海洋）和“力量的”（人的尊严）两种崇高，并且指出“崇高”的特征是伟大和不平凡，“崇高”的效果是提高人的情绪和自尊感。这里面已经有康德的解释崇高的学说的萌芽了。趁便指出，这段话也是古典主义者所崇奉的“人道主义”的最早的一段文献" + strconv.Itoa(i),
 			BookID:    "10876715",
 			PageAt:    "Location 901-903",
-			CreatedAt: "",
+			CreatedAt: atime,
 		}
 		clippings = append(clippings, l)
 
@@ -70,7 +73,7 @@ func (suite *UserClippingTestSuite) TestCreateClippings() {
 			PageAt:    l.PageAt,
 			DataID:    "",
 			CreatedBy: 1,
-			// CreatedAt: time.Now(),
+			CreatedAt: d,
 			// UpdatedAt: time.Now(),
 			// Sequence: i,
 		})
