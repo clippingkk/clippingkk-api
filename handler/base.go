@@ -1,6 +1,8 @@
 package handler
 
-import validator "gopkg.in/go-playground/validator.v9"
+import (
+	validator "gopkg.in/go-playground/validator.v9"
+)
 
 type output struct {
 	Status int         `json:"status"`

@@ -12,12 +12,12 @@ import (
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
-	"github.com/kataras/iris/mvc"
+	"github.com/kataras/iris/v12/mvc"
 	log "github.com/sirupsen/logrus"
 )
 
 type oauthWechatRequest struct {
-	Code string `json:"code"`
+	Code string `json:"code" validate:"required,max=255,min=6"`
 }
 
 type oauthWechatResponse struct {
@@ -46,13 +46,20 @@ func (h *UserHandler) PostWechatLogin() mvc.Response {
 		}
 	}
 
+	if err := validate.Struct(reqData); err != nil {
+		return mvc.Response{
+			Code:   http.StatusBadRequest,
+			Object: NewJSONOutput(http.StatusBadRequest, err, nil),
+		}
+	}
+
 	resp, err := h.WechatService.Login(reqData.Code)
 
 	if err != nil {
 		log.Println(err)
 		return mvc.Response{
 			Code:   http.StatusBadRequest,
-			Object: NewJSONOutput(http.StatusNotFound, err, nil),
+			Object: NewJSONOutput(http.StatusBadRequest, err, nil),
 		}
 	}
 
