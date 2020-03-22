@@ -113,6 +113,11 @@ func (h *UserHandler) PostWechatLogin() mvc.Response {
 
 	token, _ := utils.TokenGenerator(user.ID)
 	log.Println(token, *user)
+
+	if user.WechatOpenid == "" {
+		user.WechatOpenid = resp.OpenID
+	}
+
 	return mvc.Response{
 		Code: http.StatusOK,
 		Object: NewJSONOutput(http.StatusOK, nil, profileWithToken{
@@ -185,6 +190,8 @@ func (h *UserHandler) PostWechatBind() mvc.Response {
 			raven.CaptureErrorAndWait(err, nil)
 		}
 	}
+
+	user.WechatOpenid = bindReq.Openid
 
 	return mvc.Response{
 		Code: http.StatusOK,

@@ -37,4 +37,6 @@ values('AnnatarHe', '1@1.cn', 'bcb15f821479b4d5772bd0ca866c00ad5f926e3580720659c
 
 -- mstester001
 INSERT INTO users(name, email, pwd, checked, avatar) VALUES('ms-tester', 'ms-tester@annatarhe.com', '2548423d810efc74aac843eff35e901ee4f7ab40974a3b7d185a2695188fc3ad', true, 'https://avatars3.githubusercontent.com/u/8704175?v=4&s=460');
+-- wechat-aduiting
+INSERT INTO users(name, email, pwd, checked, avatar) VALUES('ms-tester', 'wechat.mp.aduiting@annatarhe.com', '72a9e4ac8c1179aaa4f1ea59e67704e6b80f0e071dc26d09a7342aa269bc36f2', true, 'https://avatars3.githubusercontent.com/u/8704175?v=4&s=460');
 ```
