@@ -5,8 +5,7 @@ require (
 	github.com/aliyun/alibaba-cloud-sdk-go v1.61.108
 	github.com/bitly/go-simplejson v0.5.0 // indirect
 	github.com/bmizerany/assert v0.0.0-20160611221934-b7ed37b82869 // indirect
-	github.com/bsm/redis-lock v8.0.0+incompatible
-	github.com/bsm/redislock v0.5.0 // indirect
+	github.com/bsm/redislock v0.5.0
 	github.com/certifi/gocertifi v0.0.0-20200211180108-c7c1fbc02894 // indirect
 	github.com/customerio/gospec v0.0.0-20130710230057-a5cc0e48aa39 // indirect
 	github.com/dgrijalva/jwt-go v3.2.0+incompatible
@@ -14,7 +13,7 @@ require (
 	github.com/garyburd/redigo v1.6.0 // indirect
 	github.com/getsentry/raven-go v0.2.0
 	github.com/go-playground/universal-translator v0.17.0 // indirect
-	github.com/go-redis/redis v6.15.7+incompatible
+	github.com/go-redis/redis/v7 v7.2.0
 	github.com/gobwas/ws v1.0.3 // indirect
 	github.com/google/go-querystring v1.0.0 // indirect
 	github.com/imkira/go-interpol v1.1.0 // indirect
@@ -63,7 +62,7 @@ require (
 	gopkg.in/ini.v1 v1.54.0 // indirect
 	gopkg.in/yaml.v2 v2.2.8 // indirect
 	gopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c // indirect
-	qiniupkg.com/x v7.0.8+incompatible
+	qiniupkg.com/x v7.0.8+incompatible // indirect
 )
 
 go 1.13
