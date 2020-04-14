@@ -5,14 +5,14 @@ import (
 	"net/http"
 	"time"
 
-	lock "github.com/bsm/redis-lock"
+	"github.com/bsm/redislock"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/jrallison/go-workers"
 	"github.com/kataras/iris/v12"
 	"github.com/kataras/iris/v12/mvc"
-	log "github.com/sirupsen/logrus"
+	"github.com/sirupsen/logrus"
 )
 
 type ClippingHandler struct {
@@ -114,7 +114,7 @@ func (h *ClippingHandler) PostCreate(jwtUid model.UserID) mvc.Response {
 
 	createdAt, err := time.Parse("2019-02-01T15:37:26.824Z", clippingItem.CreatedAt)
 	if err != nil {
-		log.Println("parse time error", err)
+		logrus.Println("parse time error", err)
 		createdAt = time.Now()
 	}
 
@@ -147,6 +147,8 @@ type localClippings struct {
 func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	var data localClippings
 
+	lock := redislock.New(db.Redis)
+
 	if err := h.Ctx.ReadJSON(&data); err != nil {
 		return NewJSONOutput(http.StatusBadRequest, err, nil)
 	}
@@ -154,12 +156,12 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	results := []model.Clipping{}
 
 	// 并发插入会导致数据库的 seq 错乱，所以这里需要一个锁
-	locker, err := lock.Obtain(db.Redis, "lock:clippings:create", nil)
+	locker, err := lock.Obtain("lock:clippings:create", time.Minute, nil)
 	if err != nil {
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 
-	defer locker.Unlock()
+	defer locker.Release()
 
 	bookTitles := make([]string, 0)
 
@@ -202,6 +204,8 @@ func (h *ClippingHandler) GetBooksBy(id int64) output {
 	take, _ := h.Ctx.URLParamInt("take")
 	from, _ := h.Ctx.URLParamInt("from")
 	after, _ := h.Ctx.URLParamInt("after")
+
+	logrus.Println(take, from, after)
 
 	clippingsDoubanID, err := h.UserService.Books(id, take, from, after)
 

@@ -13,7 +13,7 @@ import (
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
 	"github.com/kataras/iris/v12/mvc"
-	log "github.com/sirupsen/logrus"
+	"github.com/sirupsen/logrus"
 )
 
 type oauthWechatRequest struct {
@@ -56,14 +56,14 @@ func (h *UserHandler) PostWechatLogin() mvc.Response {
 	resp, err := h.WechatService.Login(reqData.Code)
 
 	if err != nil {
-		log.Println(err)
+		logrus.Println(err)
 		return mvc.Response{
 			Code:   http.StatusBadRequest,
 			Object: NewJSONOutput(http.StatusBadRequest, err, nil),
 		}
 	}
 
-	log.Println("user openid: ", resp.OpenID)
+	logrus.Println("user openid: ", resp.OpenID)
 
 	external, err := h.WechatService.Load(resp.OpenID)
 	// 404 web create account
@@ -95,7 +95,7 @@ func (h *UserHandler) PostWechatLogin() mvc.Response {
 		}
 
 		if err := h.Service.Create(user); err != nil {
-			log.Println(err)
+			logrus.Println(err)
 			return mvc.Response{
 				Code:   http.StatusInternalServerError,
 				Object: NewJSONOutput(http.StatusInternalServerError, err, nil),
@@ -112,7 +112,7 @@ func (h *UserHandler) PostWechatLogin() mvc.Response {
 	}
 
 	token, _ := utils.TokenGenerator(user.ID)
-	log.Println(token, *user)
+	logrus.Println(token, *user)
 
 	if user.WechatOpenid == "" {
 		user.WechatOpenid = resp.OpenID

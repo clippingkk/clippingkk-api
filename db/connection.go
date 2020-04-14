@@ -1,12 +1,11 @@
 package db
 
 import (
-	"log"
-
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/jmoiron/sqlx"
+	"github.com/sirupsen/logrus"
 
-	"github.com/go-redis/redis"
+	"github.com/go-redis/redis/v7"
 	_ "github.com/lib/pq"
 )
 
@@ -21,11 +20,11 @@ func InitDB() *sqlx.DB {
 	if err != nil {
 		panic(err)
 	}
-	log.Println(db)
+	logrus.Println(db)
 	// db.DB.SetMaxOpenConns(50)
 
 	DB = db
-	log.Println("DB connected")
+	logrus.Println("DB connected")
 	return db
 }
 
@@ -40,7 +39,7 @@ func InitRedis() *redis.Client {
 	if err != nil {
 		panic(err)
 	}
-	log.Println("redis connected")
+	logrus.Println("redis connected")
 	Redis = client
 	return client
 }

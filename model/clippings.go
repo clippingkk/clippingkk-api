@@ -2,11 +2,11 @@ package model
 
 import (
 	"errors"
-	"log"
 	"strings"
 	"time"
 
-	lock "github.com/bsm/redis-lock"
+	"github.com/bsm/redislock"
+	"github.com/sirupsen/logrus"
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/utils"
@@ -73,17 +73,19 @@ func (s *clippingService) Create(c *Clipping) error {
 
 	var exist existClipping
 
-	locker, err := lock.Obtain(db.Redis, s.lockKey, nil)
+	lock := redislock.New(db.Redis)
+
+	locker, err := lock.Obtain(s.lockKey, time.Second, nil)
 	if err != nil {
 		return err
 	}
 
-	defer locker.Unlock()
+	defer locker.Release()
 
 	db.DB.Get(&exist, "SELECT id FROM clippings WHERE data_id=$1 AND created_by=$2", dataID, c.CreatedBy)
 
 	if exist.ID != 0 {
-		log.Println("already exist", dataID, exist.ID)
+		logrus.Println("already exist", dataID, exist.ID)
 		return nil
 	}
 
@@ -91,7 +93,7 @@ func (s *clippingService) Create(c *Clipping) error {
 
 	tx, _ := db.DB.Beginx()
 	if err := tx.Get(&lastClipping, "SELECT seq FROM clippings ORDER BY id DESC LIMIT 1 FOR UPDATE"); err != nil {
-		log.Println("get last clipping data error", err)
+		logrus.Println("get last clipping data error", err)
 		lastClipping = Clipping{
 			Sequence: 0,
 		}
@@ -100,12 +102,12 @@ func (s *clippingService) Create(c *Clipping) error {
 		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id, seq, created_at) VALUES($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
 		strings.TrimSpace(c.Title), strings.TrimSpace(c.Content), c.BookID, c.PageAt, c.CreatedBy, dataID, lastClipping.Sequence+1, c.CreatedAt,
 	); err != nil {
-		log.Println("insert clipping data error", err, c)
+		logrus.Println("insert clipping data error", err, c)
 		tx.Rollback()
 		return err
 	}
 
-	log.Println("all passed")
+	logrus.Println("all passed")
 	return tx.Commit()
 }
 
@@ -182,7 +184,7 @@ func (s *clippingService) ClippingsByBook(doubanID string, uid int64, take, from
 
 // AssocClippingsWithBook 链接 clippings title and douban id
 func (s *clippingService) AssocClippingsWithBook(doubanID string, clippingTitle string, uid int64) error {
-	log.Println("lalala", doubanID, clippingTitle, uid)
+	logrus.Println("lalala", doubanID, clippingTitle, uid)
 	// TODO: 自己改自己的，不要影响别人的笔记，这里暂时是全局改变
 	_, err := db.DB.Exec("UPDATE clippings SET book_id = $1 WHERE title = $2", doubanID, clippingTitle)
 	return err

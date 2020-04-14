@@ -10,7 +10,7 @@ import (
 	"github.com/jrallison/go-workers"
 	"github.com/kataras/iris/v12"
 	"github.com/kataras/iris/v12/mvc"
-	log "github.com/sirupsen/logrus"
+	"github.com/sirupsen/logrus"
 )
 
 type BookHandler struct {
@@ -62,7 +62,7 @@ func (b *BookHandler) PutClippingsBy(uid int64) mvc.Response {
 		}
 	}
 
-	log.Println(clippingID)
+	logrus.Println(clippingID)
 
 	clipping := &model.Clipping{
 		ID: clippingID,
@@ -124,7 +124,7 @@ func (b *BookHandler) PutClippingsBy(uid int64) mvc.Response {
 		}
 	}
 
-	log.Println("book id will update", dbBook.ID)
+	logrus.Println("book id will update", dbBook.ID)
 	if _, err := workers.Enqueue(worker.UPDATE_BOOK_INFO, "Add", dbBook.ID); err != nil {
 		raven.CaptureErrorAndWait(err, nil)
 		return mvc.Response{

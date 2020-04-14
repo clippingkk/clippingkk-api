@@ -12,12 +12,12 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
-	"github.com/go-redis/redis"
+	"github.com/go-redis/redis/v7"
 	"github.com/jrallison/go-workers"
 	"github.com/kataras/iris/v12"
 	"github.com/kataras/iris/v12/mvc"
 	uuid "github.com/satori/go.uuid"
-	log "github.com/sirupsen/logrus"
+	"github.com/sirupsen/logrus"
 )
 
 type profileWithToken struct {
@@ -70,7 +70,7 @@ func (h *UserHandler) PostLogin() mvc.Response {
 	}
 
 	token, _ := utils.TokenGenerator(u.ID)
-	log.Println(token, *u)
+	logrus.Println(token, *u)
 
 	return mvc.Response{
 		Code: http.StatusOK,
@@ -136,18 +136,18 @@ func (h *UserHandler) PostSignup() mvc.Response {
 	go func() {
 		db.Redis.Set(getUserIDBy(code), user.ID, time.Hour*3*24)
 		if err := h.MailService.Send(jsonReq.Email, code); err != nil {
-			log.Println("send mail error with: ", err.Error())
+			logrus.Println("send mail error with: ", err.Error())
 		}
-		log.Println("sent mail success")
+		logrus.Println("sent mail success")
 	}()
 
 	db.Redis.Incr(getUserRequestLimitRedisKey(jsonReq.FingerPrint))
 	go db.Redis.Expire(getUserRequestLimitRedisKey(jsonReq.FingerPrint), time.Hour*24)
 
-	log.Println(user.ID)
+	logrus.Println(user.ID)
 	// 24h 后如果未认证则删除账户
 	jid, err := workers.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "Add", time.Now().Add(time.Hour*24), user.ID)
-	log.Println("gogogo", jid, err)
+	logrus.Println("gogogo", jid, err)
 
 	return mvc.Response{
 		Code:   http.StatusOK,
@@ -162,7 +162,7 @@ func (h *UserHandler) GetVerifyBy(code string) output {
 	}
 	if err := db.Redis.Get(getUserIDBy(code)).Scan(&userID); err != nil {
 		if err != redis.Nil {
-			log.Println(err)
+			logrus.Println(err)
 		}
 		return NewJSONOutput(http.StatusNotFound, errors.New("you should signup first"), nil)
 	}

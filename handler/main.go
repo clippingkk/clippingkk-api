@@ -11,6 +11,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	jwt "github.com/dgrijalva/jwt-go"
 	"github.com/getsentry/raven-go"
+	"github.com/iris-contrib/middleware/cors"
 	jwtmiddleware "github.com/iris-contrib/middleware/jwt"
 	"github.com/iris-contrib/middleware/newrelic"
 	"github.com/kataras/iris/v12"
@@ -25,7 +26,13 @@ func GetApp() *iris.Application {
 	db.InitRedis()
 	NewValidator()
 
+	crs := cors.New(cors.Options{
+		AllowedOrigins:   []string{"*"}, // allows everything, use that to change the hosts.
+		AllowCredentials: true,
+	})
+
 	app := iris.Default()
+	app.AllowMethods(iris.MethodOptions).Use(crs)
 	app.Use(func(ctx iris.Context) {
 		// ctx.Header("Access-Control-Allow-Origin", "https://kindle.annatarhe.com")
 		// ctx.Header("Access-Control-Allow-Credentials", "true")

@@ -13,8 +13,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
-
-	log "github.com/sirupsen/logrus"
+	"github.com/sirupsen/logrus"
 )
 
 type oauthGithubCodeReq struct {
@@ -111,7 +110,7 @@ func getGithubUserProfile(accessToken string) (githubUser githubUserProfile, err
 
 	defer resp.Body.Close()
 
-	log.Info("status code", resp.StatusCode)
+	logrus.Info("status code", resp.StatusCode)
 	if resp.StatusCode != http.StatusOK {
 		err = fmt.Errorf("fetch github user status code with: %d", resp.StatusCode)
 		return
@@ -135,10 +134,10 @@ func (h *UserHandler) PostGithub() output {
 
 	githubRespJson, err := getGithubAccessToken(reqData.Code)
 
-	log.Info("github user error", err)
+	logrus.Info("github user error", err)
 
 	if err != nil {
-		log.Error(err)
+		logrus.Error(err)
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 
@@ -151,7 +150,7 @@ func (h *UserHandler) PostGithub() output {
 			ID: externalAccount.UserID,
 		}
 		if exp := h.Service.Get(user); exp != nil {
-			log.Error(err)
+			logrus.Error(err)
 			return NewJSONOutput(http.StatusInternalServerError, err, nil)
 		}
 
@@ -162,17 +161,17 @@ func (h *UserHandler) PostGithub() output {
 		})
 	}
 
-	log.Info("account error", accountErr)
+	logrus.Info("account error", accountErr)
 	// 没有外币账户，而且是未知错误
 	if accountErr != nil && accountErr != sql.ErrNoRows {
-		log.Error(accountErr)
+		logrus.Error(accountErr)
 		return NewJSONOutput(http.StatusInternalServerError, accountErr, nil)
 	}
 
 	// 没有外部账户，需要检查是不是未绑定状态
 	githubUser, err := getGithubUserProfile(githubRespJson.AccessToken)
 	if err != nil {
-		log.Error(err)
+		logrus.Error(err)
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 
@@ -185,7 +184,7 @@ func (h *UserHandler) PostGithub() output {
 	// 有外部账户，有个人账户，单纯绑定即可
 	if err != nil && accountErr == sql.ErrNoRows {
 		if err := h.GithubService.BindWhithinExternalAndUsers(user.ID, githubRespJson.AccessToken); err != nil {
-			log.Error(err)
+			logrus.Error(err)
 			return NewJSONOutput(http.StatusInternalServerError, err, nil)
 		}
 
@@ -209,14 +208,14 @@ func (h *UserHandler) PostGithub() output {
 		}
 
 		if err := h.Service.CreateUser(u); err != nil {
-			log.Error(err)
+			logrus.Error(err)
 			return NewJSONOutput(http.StatusInternalServerError, err, nil)
 		}
 
 		user, err = h.Service.LoadByEmail(githubUser.Email)
 
 		if err != nil {
-			log.Error(err)
+			logrus.Error(err)
 			return NewJSONOutput(http.StatusInternalServerError, err, nil)
 		}
 	}
@@ -231,7 +230,7 @@ func (h *UserHandler) PostGithub() output {
 	}
 
 	if err := ea.Create(); err != nil {
-		log.Error(err)
+		logrus.Error(err)
 		return NewJSONOutput(http.StatusInternalServerError, err, nil)
 	}
 

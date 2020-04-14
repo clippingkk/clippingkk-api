@@ -3,15 +3,15 @@ package model
 import (
 	"encoding/json"
 	"io/ioutil"
-	"log"
 	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/bsm/redislock"
 	"github.com/clippingkk/clippingkk-api/db"
-	lock "github.com/bsm/redis-lock"
+	"github.com/sirupsen/logrus"
 )
 
 type Book struct {
@@ -105,7 +105,7 @@ func NewBookService() BookService {
 }
 
 func (b bookService) Search(doubanID string) (Book, error) {
-	log.Println("search book: ", doubanID)
+	logrus.Println("search book: ", doubanID)
 	var book Book
 	err := db.DB.Get(&book, "SELECT * FROM books WHERE douban_id = $1 LIMIT 1", doubanID)
 	return book, err
@@ -124,13 +124,13 @@ func (b bookService) Save(dbBook *doubanBook, raw string) (*Book, error) {
 		if yerr == nil && merr == nil && derr == nil {
 			pubdate = time.Date(year, time.Month(month), day, 0, 0, 0, 0, time.UTC)
 		} else {
-			log.Println("parse date error", yerr, merr, derr)
+			logrus.Println("parse date error", yerr, merr, derr)
 		}
 	}
 
 	rating, err := strconv.ParseFloat(dbBook.Rating.Average, 32)
 	if err != nil {
-		log.Println(err)
+		logrus.Println(err)
 		rating = 0.0
 	}
 
@@ -166,15 +166,16 @@ func (b bookService) Fetch(title string) (*doubanBook, string, error) {
 	requestParam.Add("apiKey", "0b2bdeda43b5688921839c8ecb20399b")
 	requestUrl.RawQuery = requestParam.Encode()
 
-	log.Println("request douban api", requestUrl.String())
+	logrus.Println("request douban api", requestUrl.String())
 
 	// 由于豆瓣 api 有 rate limit, 所以这里加锁
-	locker, err := lock.Obtain(db.Redis, b.fetchLockKey, nil)
+	lock := redislock.New(db.Redis)
+	locker, err := lock.Obtain(b.fetchLockKey, time.Second, nil)
 	if err != nil {
 		return nil, "", err
 	}
 
-	defer locker.Unlock()
+	defer locker.Release()
 
 	res, err := http.Get(requestUrl.String())
 	if err != nil {
@@ -197,13 +198,14 @@ func (b bookService) Fetch(title string) (*doubanBook, string, error) {
 }
 
 func (b bookService) Load(doubanID string) (*doubanBook, string, error) {
+	lock := redislock.New(db.Redis)
 
-	locker, err := lock.Obtain(db.Redis, b.fetchLockKey, nil)
+	locker, err := lock.Obtain(b.fetchLockKey, time.Second, nil)
 	if err != nil {
 		return nil, "", err
 	}
 
-	defer locker.Unlock()
+	defer locker.Release()
 
 	res, err := http.Get("https://api.douban.com/v2/book/" + doubanID + "?apiKey=0b2bdeda43b5688921839c8ecb20399b")
 	if err != nil {

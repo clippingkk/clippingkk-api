@@ -11,8 +11,8 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
-	"github.com/go-redis/redis"
-	log "github.com/sirupsen/logrus"
+	"github.com/go-redis/redis/v7"
+	"github.com/sirupsen/logrus"
 )
 
 type WechatService interface {
@@ -139,7 +139,7 @@ func (w *wechatService) HasBind(openID string) bool {
 	var has int
 	err := db.DB.Get(&has, "SELECT 1 from external_accounts WHERE wechat_openid = $0", openID)
 	if err != nil {
-		log.Println(err)
+		logrus.Println(err)
 		return false
 	}
 

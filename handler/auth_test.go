@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"github.com/clippingkk/clippingkk-api/worker"
 	"net/http"
 	"testing"
 	"time"
@@ -9,6 +8,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/kataras/iris/v12"
 	"github.com/kataras/iris/v12/httptest"
 	"github.com/stretchr/testify/assert"

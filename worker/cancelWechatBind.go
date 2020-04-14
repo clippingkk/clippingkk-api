@@ -5,7 +5,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
-	"qiniupkg.com/x/log.v7"
+	"github.com/sirupsen/logrus"
 )
 
 const AUDITING_EMAIL_FOR_WECHAT_MP = "wechat.mp.aduiting@annatarhe.com"
@@ -36,7 +36,7 @@ func destroyUserIfNotValid(msg *workers.Msg) {
 		ID: id,
 	}
 
-	log.Info("destroy user")
+	logrus.Info("destroy user")
 	u.FetchByID()
 
 	if u.Checked {

@@ -2,13 +2,13 @@ package model
 
 import (
 	"errors"
-	"log"
 	"net/http"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/jmoiron/sqlx"
+	"github.com/sirupsen/logrus"
 )
 
 // User is a database related model
@@ -87,7 +87,7 @@ func (s *userService) Auth(u *User) error {
 
 	err := s.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
 	if err != nil {
-		log.Println("no record", err)
+		logrus.Println("no record", err)
 		return NewModelError(http.StatusNotFound, err.Error(), false)
 	}
 
@@ -95,7 +95,7 @@ func (s *userService) Auth(u *User) error {
 		return NewModelError(http.StatusForbidden, "user unchecked", true)
 	}
 
-	log.Println(err, u, u.Email, u.Pwd)
+	logrus.Println(err, u, u.Email, u.Pwd)
 	return nil
 }
 
@@ -126,7 +126,7 @@ func (s *userService) Create(u *User) error {
 		u.ID = id
 	}
 
-	log.Println("create user done", result, u)
+	logrus.Println("create user done", result, u)
 
 	return nil
 }
@@ -154,7 +154,7 @@ func (s *userService) Clippings(uid int64, take, from int) ([]*Clipping, error) 
 		clipping.Content = utils.TrimChineseComma(clipping.Content)
 	}
 
-	log.Println("clippings", clippings)
+	logrus.Println("clippings", clippings)
 
 	return clippings, nil
 }

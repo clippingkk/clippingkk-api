@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"fmt"
 	"html/template"
-	"log"
 
-	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/aliyun/alibaba-cloud-sdk-go/services/dm"
+	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/sirupsen/logrus"
 )
 
 type MailService interface {
@@ -21,7 +21,7 @@ type mailService struct {
 func NewMailService() MailService {
 	dmClient, err := dm.NewClientWithAccessKey("cn-shanghai", config.AliYunAccessKey, config.AliYunAccessKeySecret)
 	if err != nil {
-		log.Println("init aliyun dm service fail with ", err.Error())
+		logrus.Println("init aliyun dm service fail with ", err.Error())
 	}
 	return &mailService{
 		AliDM: dmClient,

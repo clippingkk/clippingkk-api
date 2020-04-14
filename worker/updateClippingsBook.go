@@ -2,9 +2,9 @@ package worker
 
 import (
 	"database/sql"
-	"log"
 
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/sirupsen/logrus"
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/getsentry/raven-go"
@@ -17,9 +17,9 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 
 	for _, title := range titles {
 		var bookID string
-		log.Println("do title", title)
+		logrus.Println("do title", title)
 		err := db.DB.Get(&bookID, "SELECT book_id FROM clippings WHERE title = $1", title)
-		log.Println("do title done", err, bookID)
+		logrus.Println("do title done", err, bookID)
 		if err != nil && err != sql.ErrNoRows {
 			raven.CaptureErrorAndWait(err, nil)
 			continue
@@ -27,7 +27,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 
 		// 数据库没找到，从 douban api 里找
 		if err != nil || bookID == "0" {
-			log.Println("fetch book from db", err)
+			logrus.Println("fetch book from db", err)
 			if err != nil && err != sql.ErrNoRows {
 				raven.CaptureErrorAndWait(err, nil)
 				continue
@@ -35,7 +35,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 
 			// 从 douban api 拉数据
 			book, raw, err := bookService.Fetch(title)
-			log.Println("fetch book done", err)
+			logrus.Println("fetch book done", err)
 
 			if err != nil {
 				raven.CaptureErrorAndWait(err, nil)
@@ -50,7 +50,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 				continue
 			}
 
-			log.Println("book id will update", bookID)
+			logrus.Println("book id will update", bookID)
 			if _, err := workers.Enqueue(UPDATE_BOOK_INFO, "Add", bookID); err != nil {
 				raven.CaptureErrorAndWait(err, nil)
 				continue
