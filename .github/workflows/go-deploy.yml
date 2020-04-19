@@ -2,6 +2,8 @@ name: Go
 
 on:
   push:
+    branches:
+      - master
     tags: 
       - '*'
 
@@ -64,6 +66,7 @@ jobs:
       run: |
         mkdir -p ~/.ssh
         echo ${QCLOUD_USER_PK} | base64 -d > ~/.ssh/id_rsa
+        sed -i -e "s#\\\\n#\n#g" ~/.ssh/id_rsa
         chmod 600 ~/.ssh/id_rsa
         echo ${SERVER_HOST} >> $HOME/.ssh/know_hosts
 
