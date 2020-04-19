@@ -7,4 +7,5 @@ WORKDIR /usr/app
 COPY up-clippingkk-api .
 
 EXPOSE 9654
-CMD ['/usr/app/up-clippingkk-api']
+CMD ["/usr/app/up-clippingkk-api"]
+ENTRYPOINT ["/usr/app/up-clippingkk-api"]
