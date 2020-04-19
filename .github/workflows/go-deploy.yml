@@ -49,8 +49,8 @@ jobs:
 #       uses: opspresso/action-docker@v0.2.8
       run: |
           docker login registry.cn-shanghai.aliyuncs.com -u ${ALIYUN_USERNAME} -p ${ALIYUN_PWD}
-          docker build -t registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk:v$GITHUB_REF .
-          docker push registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk:v$GITHUB_REF
+          docker build -t registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk:v${GITHUB_REF/refs\/tags\//} .
+          docker push registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk:v${GITHUB_REF/refs\/tags\//}
           echo ${QCLOUD_USER_PK} | base64 -d > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           
