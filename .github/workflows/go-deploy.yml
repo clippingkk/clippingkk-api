@@ -76,7 +76,6 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/')
       env:
         SERVER_HOST: ${{ secrets.SERVER_HOST }}
-        DEPLOY_CMD: fish clippingkk-deploy.fish ${GITHUB_REF/refs\/tags\//}
       run: |
-        ssh travis@${SERVER_HOST} -o StrictHostKeyChecking=no '${{ env.DEPLOY_CMD }}'
+        ssh travis@${SERVER_HOST} -o StrictHostKeyChecking=no 'fish clippingkk-deploy.fish ${{GITHUB_REF/refs\/tags\//}}'
         
