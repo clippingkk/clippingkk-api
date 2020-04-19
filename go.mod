@@ -2,7 +2,7 @@ module github.com/clippingkk/clippingkk-api
 
 require (
 	github.com/ajg/form v1.5.1 // indirect
-	github.com/aliyun/alibaba-cloud-sdk-go v1.61.108
+	github.com/aliyun/alibaba-cloud-sdk-go v1.61.113
 	github.com/bitly/go-simplejson v0.5.0 // indirect
 	github.com/bmizerany/assert v0.0.0-20160611221934-b7ed37b82869 // indirect
 	github.com/bsm/redislock v0.5.0
@@ -34,7 +34,7 @@ require (
 	github.com/modern-go/reflect2 v1.0.1 // indirect
 	github.com/moul/http2curl v1.0.0 // indirect
 	github.com/nats-io/nats-server/v2 v2.1.4 // indirect
-	github.com/newrelic/go-agent v3.3.0+incompatible // indirect
+	github.com/newrelic/go-agent v3.4.0+incompatible // indirect
 	github.com/orfjackal/nanospec.go v0.0.0-20120727230329-de4694c1d701 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/qiniu/api.v7 v7.2.5+incompatible
