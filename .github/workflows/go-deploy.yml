@@ -35,6 +35,7 @@ jobs:
         CGO_ENABLED: 0
         GOOS: linux
       run: |
+        echo ::set-env name=GH_TAG::$(echo $GITHUB_REF | awk -F / '{print $3}')
         echo $CONFIG_RELEASE  | base64 -d > config/config.release.go
         make release
         chmod +x up-clippingkk-api
@@ -76,6 +77,7 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/')
       env:
         SERVER_HOST: ${{ secrets.SERVER_HOST }}
+        TAG: ${GITHUB_REF:10}
       run: |
-        ssh travis@${SERVER_HOST} -o StrictHostKeyChecking=no 'fish clippingkk-deploy.fish ${{GITHUB_REF/refs\/tags\//}}'
+        ssh travis@${SERVER_HOST} -o StrictHostKeyChecking=no 'fish clippingkk-deploy.fish ${{ env.GH_TAG }}'
         
