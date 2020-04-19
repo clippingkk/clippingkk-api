@@ -54,13 +54,22 @@ jobs:
           echo ${QCLOUD_USER_PK} | base64 -d > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           
-    - name: Install
-      env:
-        SERVER_HOST: ${{ secrets.SERVER_HOST }}
-      run: echo ${SERVER_HOST} >> $HOME/.ssh/know_hosts
+#     - name: Install
+#       env:
+#         SERVER_HOST: ${{ secrets.SERVER_HOST }}
+#       run: echo ${SERVER_HOST} >> $HOME/.ssh/know_hosts
+    
+    - name: Install SSH Key
+      uses: shimataro/ssh-key-action@v2.0.2
+      with:
+    # SSH private key
+        key: ${{ secrets.QCLOUD_USER_PK_PLAIN }}
+        known_hosts: ${{ secrets.SERVER_HOST }}
 
     - name: Deploy
       if: startsWith(github.ref, 'refs/tags/')
+      env:
+        SERVER_HOST: ${{ secrets.SERVER_HOST }}
       run: |
-        echo "TODO"
+        ssh travis@${SERVER_HOST} -o StrictHostKeyChecking=no 'fish clippingkk-deploy.fish ${GITHUB_REF/refs\/tags\//}'
         
