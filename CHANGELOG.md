@@ -1,4 +1,156 @@
 
+<a name="1.3.16"></a>
+## [1.3.16](https://github.com/clippingkk/clippingkk-api/compare/1.3.17...1.3.16) (2020-04-19)
+
+
+<a name="1.3.17"></a>
+## [1.3.17](https://github.com/clippingkk/clippingkk-api/compare/1.3.15...1.3.17) (2020-04-19)
+
+### Fix
+
+* **env:** try to fix the fucking tag env
+
+
+<a name="1.3.15"></a>
+## [1.3.15](https://github.com/clippingkk/clippingkk-api/compare/1.3.14...1.3.15) (2020-04-19)
+
+### Fix
+
+* **action:** fix deploy script
+
+
+<a name="1.3.14"></a>
+## [1.3.14](https://github.com/clippingkk/clippingkk-api/compare/1.3.13...1.3.14) (2020-04-19)
+
+### Fix
+
+* **docker:** fix goenv
+
+
+<a name="1.3.13"></a>
+## [1.3.13](https://github.com/clippingkk/clippingkk-api/compare/1.3.12...1.3.13) (2020-04-19)
+
+### Fix
+
+* **action:** fix action
+
+
+<a name="1.3.12"></a>
+## [1.3.12](https://github.com/clippingkk/clippingkk-api/compare/1.3.11...1.3.12) (2020-04-19)
+
+### Fix
+
+* **action:** fix
+* **action:** try to fix action
+
+
+<a name="1.3.11"></a>
+## [1.3.11](https://github.com/clippingkk/clippingkk-api/compare/1.3.10...1.3.11) (2020-04-19)
+
+
+<a name="1.3.10"></a>
+## [1.3.10](https://github.com/clippingkk/clippingkk-api/compare/1.3.9...1.3.10) (2020-04-19)
+
+### Fix
+
+* **action:** update ssh key config
+
+
+<a name="1.3.9"></a>
+## [1.3.9](https://github.com/clippingkk/clippingkk-api/compare/1.3.8...1.3.9) (2020-04-19)
+
+### Fix
+
+* **action:** remove legacy config
+
+
+<a name="1.3.8"></a>
+## [1.3.8](https://github.com/clippingkk/clippingkk-api/compare/1.3.7...1.3.8) (2020-04-19)
+
+### Fix
+
+* **action:** fix github action ssh step
+
+
+<a name="1.3.7"></a>
+## [1.3.7](https://github.com/clippingkk/clippingkk-api/compare/1.3.6...1.3.7) (2020-04-19)
+
+### Fix
+
+* **action:** fix action tag
+
+
+<a name="1.3.6"></a>
+## [1.3.6](https://github.com/clippingkk/clippingkk-api/compare/1.3.5...1.3.6) (2020-04-19)
+
+### Feat
+
+* **action:** move to github action due to travis.com migration fail
+
+
+<a name="1.3.5"></a>
+## [1.3.5](https://github.com/clippingkk/clippingkk-api/compare/1.3.4...1.3.5) (2020-04-14)
+
+### Chore
+
+* **deps:** bump github.com/aliyun/alibaba-cloud-sdk-go
+* **deps:** bump github.com/sirupsen/logrus from 1.4.2 to 1.5.0
+
+### Feat
+
+* **deps:** update deps
+
+### Fix
+
+* **deps:** fix missing deps
+
+### Pull Requests
+
+* Merge pull request [#21](https://github.com/clippingkk/clippingkk-api/issues/21) from clippingkk/dependabot/go_modules/github.com/sirupsen/logrus-1.5.0
+* Merge pull request [#22](https://github.com/clippingkk/clippingkk-api/issues/22) from clippingkk/dependabot/go_modules/github.com/aliyun/alibaba-cloud-sdk-go-1.61.108
+
+
+<a name="1.3.4"></a>
+## [1.3.4](https://github.com/clippingkk/clippingkk-api/compare/1.3.3...1.3.4) (2020-03-22)
+
+### Fix
+
+* **wechat:** fix wechat binding response
+
+
+<a name="1.3.3"></a>
+## [1.3.3](https://github.com/clippingkk/clippingkk-api/compare/1.3.2...1.3.3) (2020-03-15)
+
+### Perf
+
+* **ci:** remove 15 mins delay
+
+
+<a name="1.3.2"></a>
+## [1.3.2](https://github.com/clippingkk/clippingkk-api/compare/1.3.1...1.3.2) (2020-03-15)
+
+### Fix
+
+* **wechat:** fix wechat handler
+
+
+<a name="1.3.1"></a>
+## [1.3.1](https://github.com/clippingkk/clippingkk-api/compare/1.3.0...1.3.1) (2020-03-12)
+
+### Chore
+
+* **changelog:** update changelog
+
+### Fix
+
+* **ci:** fix created_at in ci stage
+* **clippings:** fix testcase
+
+### Pull Requests
+
+* Merge pull request [#19](https://github.com/clippingkk/clippingkk-api/issues/19) from clippingkk/fix/clipping
+
+
 <a name="1.3.0"></a>
 ## [1.3.0](https://github.com/clippingkk/clippingkk-api/compare/1.2.4...1.3.0) (2020-03-12)
 
