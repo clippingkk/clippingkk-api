@@ -85,7 +85,7 @@ func (s *userService) Auth(u *User) error {
 	// 	return nil
 	// }
 
-	err := s.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
+	err := s.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked, created_at, updated_at FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
 	if err != nil {
 		logrus.Println("no record", err)
 		return NewModelError(http.StatusNotFound, err.Error(), false)
