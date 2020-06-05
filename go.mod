@@ -13,7 +13,7 @@ require (
 	github.com/garyburd/redigo v1.6.0 // indirect
 	github.com/getsentry/raven-go v0.2.0
 	github.com/go-playground/universal-translator v0.17.0 // indirect
-	github.com/go-redis/redis/v7 v7.2.0
+	github.com/go-redis/redis/v7 v7.4.0
 	github.com/gobwas/ws v1.0.3 // indirect
 	github.com/google/go-querystring v1.0.0 // indirect
 	github.com/imkira/go-interpol v1.1.0 // indirect
