@@ -2,6 +2,7 @@ package worker
 
 import (
 	"database/sql"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/sirupsen/logrus"
@@ -43,6 +44,9 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 			}
 
 			bookID = book.ID
+
+			// 避免触发 rate limit
+			time.Sleep(time.Second)
 
 			// 保存图书信息
 			if _, err := bookService.Save(book, raw); err != nil {
