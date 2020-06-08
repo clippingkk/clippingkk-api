@@ -5,8 +5,6 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/bsm/redislock"
-	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/jrallison/go-workers"
@@ -147,7 +145,7 @@ type localClippings struct {
 func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	var data localClippings
 
-	lock := redislock.New(db.Redis)
+	// lock := redislock.New(db.Redis)
 
 	if err := h.Ctx.ReadJSON(&data); err != nil {
 		return NewJSONOutput(http.StatusBadRequest, err, nil)
@@ -156,12 +154,12 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	results := []model.Clipping{}
 
 	// 并发插入会导致数据库的 seq 错乱，所以这里需要一个锁
-	locker, err := lock.Obtain("lock:clippings:create", time.Minute, nil)
-	if err != nil {
-		return NewJSONOutput(http.StatusInternalServerError, err, nil)
-	}
+	// locker, err := lock.Obtain("lock:clippings:create", time.Minute, nil)
+	// if err != nil {
+	// 	return NewJSONOutput(http.StatusInternalServerError, err, nil)
+	// }
 
-	defer locker.Release()
+	// defer locker.Release()
 
 	bookTitles := make([]string, 0)
 
@@ -195,6 +193,7 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 		}
 	}
 
+	logrus.Println("enqueue job")
 	workers.Enqueue(worker.UPDATE_CLIPPINGS_BOOKS, "Add", bookTitles)
 
 	return NewJSONOutput(http.StatusOK, nil, results)

@@ -31,6 +31,7 @@ $ ssh xxxxx # 随后拷贝 dcoker-compose 到应用文件夹中，在 api-server
 ## db 测试数据
 ```sql
 -- test user
+-- 111111
 insert into 
 users(name, email, pwd, avatar, checked) 
 values('AnnatarHe', '1@1.cn', 'bcb15f821479b4d5772bd0ca866c00ad5f926e3580720659cc80d39c9d09802a', 'https://avatars3.githubusercontent.com/u/8704175?v=4&s=460', true);

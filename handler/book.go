@@ -45,7 +45,6 @@ type bookUpdateInput struct {
 
 // PutClippingsBy 目前仅可更新 book id， 还不能更新 clipping content or others
 func (b *BookHandler) PutClippingsBy(uid int64) mvc.Response {
-
 	clippingID, err := b.Ctx.Params().GetInt64("param1")
 	if err != nil {
 		return mvc.Response{

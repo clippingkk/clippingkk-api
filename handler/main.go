@@ -18,6 +18,7 @@ import (
 	irisContext "github.com/kataras/iris/v12/context"
 	"github.com/kataras/iris/v12/hero"
 	"github.com/kataras/iris/v12/mvc"
+	"github.com/sirupsen/logrus"
 )
 
 func GetApp() *iris.Application {
@@ -27,16 +28,30 @@ func GetApp() *iris.Application {
 	NewValidator()
 
 	crs := cors.New(cors.Options{
-		AllowedOrigins:   []string{"*"}, // allows everything, use that to change the hosts.
-		AllowCredentials: true,
+		AllowedOrigins: []string{"*"}, // allows everything, use that to change the hosts.
+		AllowedMethods: []string{
+			http.MethodPost,
+			http.MethodGet,
+			http.MethodOptions,
+			http.MethodPut,
+			http.MethodDelete,
+		},
+		AllowedHeaders: []string{
+			"Authorization",
+		},
+		OptionsPassthrough: false,
+		AllowCredentials:   true,
+		Debug:              false,
 	})
 
 	app := iris.Default()
 	app.AllowMethods(iris.MethodOptions).Use(crs)
 	app.Use(func(ctx iris.Context) {
-		// ctx.Header("Access-Control-Allow-Origin", "https://kindle.annatarhe.com")
-		// ctx.Header("Access-Control-Allow-Credentials", "true")
-		// ctx.Header("Access-Control-Allow-Headers", "Access-Control-Allow-Origin,Content-Type")
+		logrus.Println("is request", ctx.Method())
+		if ctx.Method() == http.MethodOptions {
+			ctx.StatusCode(http.StatusNoContent)
+			ctx.EndRequest()
+		}
 		ctx.Next()
 	})
 

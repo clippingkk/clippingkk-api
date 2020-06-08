@@ -6,7 +6,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/worker"
 	raven "github.com/getsentry/raven-go"
 	"github.com/kataras/iris/v12"
-	log "github.com/sirupsen/logrus"
+	"github.com/sirupsen/logrus"
 )
 
 func mockAliUtils() {
@@ -17,7 +17,7 @@ func mockAliUtils() {
 }
 
 func main() {
-	log.SetReportCaller(true)
+	logrus.SetReportCaller(true)
 	mockAliUtils()
 	raven.SetDSN(config.SentryDSN)
 	raven.SetEnvironment("debug")

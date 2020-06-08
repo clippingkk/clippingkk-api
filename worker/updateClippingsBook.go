@@ -39,6 +39,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 			logrus.Println("fetch book done", err)
 
 			if err != nil {
+				logrus.Println(raw)
 				raven.CaptureErrorAndWait(err, nil)
 				continue
 			}
