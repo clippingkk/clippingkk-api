@@ -31,7 +31,7 @@ func InitDB() *sqlx.DB {
 func InitRedis() *redis.Client {
 	client := redis.NewClient(&redis.Options{
 		Addr:     config.RedisHost,
-		Password: "",
+		Password: config.RedisPass,
 		DB:       config.RedisDB,
 	})
 

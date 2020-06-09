@@ -2,6 +2,7 @@ package worker
 
 import (
 	"flag"
+
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/jrallison/go-workers"
 )
@@ -16,7 +17,8 @@ const (
 func InitWorker() {
 	workers.Configure(map[string]string{
 		// location of redis instance
-		"server": config.RedisHost,
+		"server":   config.RedisHost,
+		"password": config.RedisPass,
 		// instance of the database
 		"database": "2",
 		// number of connections to keep open with redis

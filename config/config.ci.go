@@ -5,6 +5,7 @@ package config
 const (
 	// RedisHost is redis addr
 	RedisHost = "localhost:6379"
+	RedisPass = ""
 	// RedisDB is redis database selected default
 	RedisDB = 0
 	// APIPort is http server port
