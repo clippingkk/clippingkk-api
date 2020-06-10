@@ -157,9 +157,8 @@ func (b *BookHandler) PostFetch() mvc.Response {
 			Object: NewJSONOutput(http.StatusBadRequest, err, nil),
 		}
 	}
-	for _, title := range input.Titles {
-		workers.Enqueue(worker.UPDATE_CLIPPINGS_BOOKS, "Add", title)
-	}
+
+	workers.Enqueue(worker.UPDATE_CLIPPINGS_BOOKS, "Add", input.Titles)
 
 	return mvc.Response{
 		Code:   http.StatusCreated,
