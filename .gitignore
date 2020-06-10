@@ -12,3 +12,4 @@ db/backup.sql
 vendor/
 .idea
 .data
+schema/bindata.go

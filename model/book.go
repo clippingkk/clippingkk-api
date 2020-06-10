@@ -223,7 +223,19 @@ func (b bookService) Load(doubanID string) (*doubanBook, string, error) {
 
 	defer locker.Release()
 
-	res, err := http.Get("https://api.douban.com/v2/book/" + doubanID + "?apiKey=0b2bdeda43b5688921839c8ecb20399b")
+	req, err := http.NewRequest(http.MethodGet, "https://api.douban.com/v2/book/"+doubanID+"?apiKey=0b2bdeda43b5688921839c8ecb20399b", nil)
+	if err != nil {
+		return nil, "", err
+	}
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36")
+	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9")
+	req.Header.Set("Accept-Language", "en,zh;q=0.9,zh-CN;q=0.8,zh-TW;q=0.7")
+	req.Header.Set("Sec-Fetch-User", "?1")
+	req.Header.Set("Sec-Fetch-Site", "none")
+	req.Header.Set("Sec-Fetch-Mode", "navigate")
+	req.Header.Set("Sec-Fetch-Dest", "document")
+	res, err := http.DefaultClient.Do(req)
+
 	if err != nil {
 		return nil, "", err
 	}

@@ -1,0 +1,14 @@
+# import * from './types/books.graphql'
+
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Query {
+    book(offset: Int): Book
+}
+
+type Mutation {
+    syncHomelessBook(title: String!, doubanID: String!): Boolean
+}

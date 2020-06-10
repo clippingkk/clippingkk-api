@@ -10,7 +10,6 @@ import (
 )
 
 func updateBookInfo(msg *workers.Msg) {
-
 	doubanID := msg.Args().MustString()
 
 	var book model.Book

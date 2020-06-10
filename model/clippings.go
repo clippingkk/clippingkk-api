@@ -37,6 +37,7 @@ type ClippingService interface {
 	// 根据书名，获取对应的 clippings
 	ClippingsByBook(doubanID string, uid int64, take, from int) ([]*Clipping, error)
 	AssocClippingsWithBook(doubanID string, clippingTitle string, uid int64) error
+	HomelessBooks(offset int) ([]string, error)
 }
 
 type clippingService struct {
@@ -61,6 +62,11 @@ func (s *clippingService) HasCount(uid int64) (int, error) {
 	}
 
 	return count, nil
+}
+
+func (s *clippingService) HomelessBooks(offset int) (result []string, err error) {
+	err = db.DB.Select(&result, "select distinct(title) from clippings where book_id = '0' limit 20 OFFSET $1", offset)
+	return
 }
 
 // Create a clipping

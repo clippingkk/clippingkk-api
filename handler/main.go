@@ -161,6 +161,12 @@ func GetApp() *iris.Application {
 	search.Register(middleware.AuthToken)
 	mp.Handle(new(MPHandler))
 
+	graphql := mvc.New(app.Party("/graphql"))
+	graphql.Router.Use(jwtHandler.Serve)
+	graphql.Register(middleware.AuthToken)
+	graphql.Handle(new(GraphqlHandler))
+	app.Handle(http.MethodGet, "/graphql", graphqlPlayground)
+
 	version := mvc.New(app.Party("/api/version"))
 	version.Handle(new(VersionHandler))
 
