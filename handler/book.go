@@ -144,3 +144,25 @@ func (b *BookHandler) PutClippingsBy(uid int64) mvc.Response {
 		Object: NewJSONOutput(http.StatusOK, nil, successResponse{Success: true}),
 	}
 }
+
+type postFetchBooksPayload struct {
+	Titles []string `json:"titles"`
+}
+
+func (b *BookHandler) PostFetch() mvc.Response {
+	var input postFetchBooksPayload
+	if err := b.Ctx.ReadJSON(&input); err != nil {
+		return mvc.Response{
+			Code:   http.StatusBadRequest,
+			Object: NewJSONOutput(http.StatusBadRequest, err, nil),
+		}
+	}
+	for _, title := range input.Titles {
+		workers.Enqueue(worker.UPDATE_CLIPPINGS_BOOKS, "Add", title)
+	}
+
+	return mvc.Response{
+		Code:   http.StatusCreated,
+		Object: NewJSONOutput(http.StatusCreated, nil, successResponse{Success: true}),
+	}
+}
