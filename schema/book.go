@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/jrallison/go-workers"
@@ -60,10 +61,12 @@ func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutat
 		return &result, err
 	}
 
-	// update image
-	if _, err := workers.Enqueue(worker.UPDATE_BOOK_INFO, "Add", dbBook.ID); err != nil {
-		result = false
-		return &result, err
+	if !config.IsDev {
+		// update image
+		if _, err := workers.Enqueue(worker.UPDATE_BOOK_INFO, "Add", dbBook.ID); err != nil {
+			result = false
+			return &result, err
+		}
 	}
 
 	if exp := clippingService.AssocClippingsWithBook(dbBook.ID, args.Title, int64(-1)); exp != nil {

@@ -38,6 +38,7 @@ func GetApp() *iris.Application {
 		},
 		AllowedHeaders: []string{
 			"Authorization",
+			"Content-Type",
 		},
 		OptionsPassthrough: false,
 		AllowCredentials:   true,
