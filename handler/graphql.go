@@ -1,6 +1,9 @@
 package handler
 
 import (
+	"context"
+
+	"github.com/clippingkk/clippingkk-api/middleware"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/schema"
 	"github.com/graph-gophers/graphql-go"
@@ -19,7 +22,9 @@ var relayHandler = &relay.Handler{Schema: s}
 
 // GetByClipping will return comments that belongs to this clipping
 func (g *GraphqlHandler) Post() {
-	relayHandler.ServeHTTP(g.Ctx.ResponseWriter(), g.Ctx.Request())
+	userid := middleware.AuthToken(g.Ctx)
+	ctx := context.WithValue(g.Ctx.Request().Context(), "userid", userid)
+	relayHandler.ServeHTTP(g.Ctx.ResponseWriter(), g.Ctx.Request().WithContext(ctx))
 }
 
 var graphqlPlaygroundHtml = `

@@ -18,7 +18,11 @@ type book struct {
 var clippingService = model.NewClippingService()
 var bookService = model.NewBookService()
 
-func (b book) Homeless() (*[]string, error) {
+func (b book) Homeless(ctx context.Context) (*[]string, error) {
+	if !isAdmin(ctx) {
+		return nil, errors.New("not admin")
+	}
+
 	// fetch homeless data
 	result, err := clippingService.HomelessBooks(b.offset)
 
@@ -30,8 +34,22 @@ type bookSyncMutationPayload struct {
 	DoubanID string
 }
 
+func isAdmin(ctx context.Context) bool {
+	userid := ctx.Value("userid").(int64)
+	if config.IsDev {
+		return userid == int64(2)
+	}
+	return userid == int64(1)
+}
+
 func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutationPayload) (*bool, error) {
 	result := true
+
+	if !isAdmin(ctx) {
+		result = false
+		return &result, errors.New("not admin")
+	}
+
 	book, err := bookService.Search(args.DoubanID)
 	if err == nil {
 		// update db with book id
