@@ -93,6 +93,7 @@ type BookService interface {
 	Fetch(title string) (*doubanBook, string, error)
 	Save(dbBook *doubanBook, raw string) (*Book, error)
 	Load(doubanID string) (*doubanBook, string, error)
+	Top(limit uint8) (*Book, error)
 }
 
 type bookService struct {
@@ -158,6 +159,32 @@ func (b bookService) Save(dbBook *doubanBook, raw string) (*Book, error) {
 
 }
 
+func (b bookService) requestDouban(req *http.Request, wanted interface{}) (string, error) {
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36")
+	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9")
+	req.Header.Set("Accept-Language", "en,zh;q=0.9,zh-CN;q=0.8,zh-TW;q=0.7")
+	req.Header.Set("Sec-Fetch-User", "?1")
+	req.Header.Set("Sec-Fetch-Site", "none")
+	req.Header.Set("Sec-Fetch-Mode", "navigate")
+	req.Header.Set("Sec-Fetch-Dest", "document")
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "", err
+	}
+
+	resStr, err := ioutil.ReadAll(res.Body)
+	defer res.Body.Close()
+
+	if err != nil {
+		return "", err
+	}
+	if err := json.Unmarshal(resStr, wanted); err != nil {
+		return string(resStr), err
+	}
+
+	return string(resStr), nil
+}
+
 func (b bookService) Fetch(title string) (*doubanBook, string, error) {
 	requestUrl, _ := url.Parse("https://api.douban.com/v2/book/search")
 	requestParam := url.Values{}
@@ -182,35 +209,18 @@ func (b bookService) Fetch(title string) (*doubanBook, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36")
-	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9")
-	req.Header.Set("Accept-Language", "en,zh;q=0.9,zh-CN;q=0.8,zh-TW;q=0.7")
-	req.Header.Set("Sec-Fetch-User", "?1")
-	req.Header.Set("Sec-Fetch-Site", "none")
-	req.Header.Set("Sec-Fetch-Mode", "navigate")
-	req.Header.Set("Sec-Fetch-Dest", "document")
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return nil, "", err
-	}
-
-	resStr, err := ioutil.ReadAll(res.Body)
-	defer res.Body.Close()
-
-	if err != nil {
-		return nil, "", err
-	}
 	var result doubanBookResponse
+	raw, err := b.requestDouban(req, &result)
 
-	if err := json.Unmarshal(resStr, &result); err != nil {
-		return nil, string(resStr), err
+	if err != nil {
+		return nil, raw, err
 	}
 
 	if len(result.Books) == 0 {
 		return nil, "", errors.New("book not found: " + title)
 	}
 
-	return result.Books[0], string(resStr), nil
+	return result.Books[0], raw, nil
 }
 
 func (b bookService) Load(doubanID string) (*doubanBook, string, error) {
@@ -227,31 +237,20 @@ func (b bookService) Load(doubanID string) (*doubanBook, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36")
-	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9")
-	req.Header.Set("Accept-Language", "en,zh;q=0.9,zh-CN;q=0.8,zh-TW;q=0.7")
-	req.Header.Set("Sec-Fetch-User", "?1")
-	req.Header.Set("Sec-Fetch-Site", "none")
-	req.Header.Set("Sec-Fetch-Mode", "navigate")
-	req.Header.Set("Sec-Fetch-Dest", "document")
-	res, err := http.DefaultClient.Do(req)
-
-	if err != nil {
-		return nil, "", err
-	}
-
-	resStr, err := ioutil.ReadAll(res.Body)
-	defer res.Body.Close()
-
-	if err != nil {
-		return nil, "", err
-	}
-
 	var result doubanBook
 
-	if err := json.Unmarshal(resStr, &result); err != nil {
-		return nil, "", err
+	raw, err := b.requestDouban(req, result)
+	if err != nil {
+		return nil, raw, err
 	}
 
-	return &result, string(resStr), nil
+	return &result, raw, nil
+}
+
+func (b bookService) Top(limit uint8) (*Book, error) {
+	if limit > uint8(50) {
+		return nil, errors.New("invalid limit size")
+	}
+
+	return nil, nil
 }
