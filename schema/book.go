@@ -55,7 +55,7 @@ func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutat
 		// update db with book id
 		if exp := clippingService.AssocClippingsWithBook(book.DoubanID, args.Title, int64(-1)); exp != nil {
 			result = false
-			return &result, err
+			return &result, exp
 		}
 		return &result, nil
 	}
