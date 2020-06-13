@@ -8,6 +8,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/jmoiron/sqlx"
+	"github.com/lib/pq"
 	"github.com/sirupsen/logrus"
 )
 
@@ -40,6 +41,8 @@ type UserService interface {
 	ClippingsHasUpdate(uid int64, index int) (bool, error)
 	SessionValidated(uid int64) error
 	Destroy(user *User) error
+
+	Top(limit uint8) (*[]User, error)
 }
 
 func (u *User) FetchByID() {
@@ -233,4 +236,34 @@ func (u userService) CreateUser(user *User) error {
 func (u userService) Destroy(user *User) error {
 	_, err := db.DB.NamedExec("DELETE FROM users WHERE id = $1", user.ID)
 	return err
+}
+
+type topUsersWithCount struct {
+	UserID int `db:"created_by"`
+	Count  int `db:"c"`
+}
+
+func (u userService) Top(limit uint8) (*[]User, error) {
+	if limit > uint8(50) {
+		return nil, errors.New("invalid limit size")
+	}
+
+	topUsers := make([]topUsersWithCount, 0)
+	userIDs := make([]int, 0)
+
+	if err := db.DB.Select(&topUsers, "select created_by, count(*) as c from clippings group by created_by order by c desc limit $1", limit); err != nil {
+		return nil, err
+	}
+
+	for _, b := range topUsers {
+		userIDs = append(userIDs, b.UserID)
+	}
+
+	users := make([]User, 0)
+
+	if err := db.DB.Select(&users, "select * from users where id = ANY($1)", pq.Array(userIDs)); err != nil {
+		return nil, err
+	}
+
+	return &users, nil
 }

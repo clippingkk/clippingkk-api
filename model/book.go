@@ -12,6 +12,7 @@ import (
 
 	"github.com/bsm/redislock"
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/lib/pq"
 	"github.com/sirupsen/logrus"
 )
 
@@ -93,7 +94,7 @@ type BookService interface {
 	Fetch(title string) (*doubanBook, string, error)
 	Save(dbBook *doubanBook, raw string) (*Book, error)
 	Load(doubanID string) (*doubanBook, string, error)
-	Top(limit uint8) (*Book, error)
+	Top(limit uint8) (*[]Book, error)
 }
 
 type bookService struct {
@@ -247,10 +248,33 @@ func (b bookService) Load(doubanID string) (*doubanBook, string, error) {
 	return &result, raw, nil
 }
 
-func (b bookService) Top(limit uint8) (*Book, error) {
+type top10bookWithCount struct {
+	BookID string `db:"book_id"`
+	Count  int    `db:"c"`
+}
+
+func (b bookService) Top(limit uint8) (*[]Book, error) {
 	if limit > uint8(50) {
 		return nil, errors.New("invalid limit size")
 	}
 
-	return nil, nil
+	top10bookIDs := make([]top10bookWithCount, 0)
+	bookIDs := make([]string, 0)
+
+	if err := db.DB.Select(&top10bookIDs, "select book_id, count(*) as c from clippings where book_id != '0' group by book_id order by c desc limit $1", limit); err != nil {
+		return nil, err
+	}
+
+	for _, b := range top10bookIDs {
+		bookIDs = append(bookIDs, b.BookID)
+		// bookIDs = append(bookIDs, fmt.Sprintf("douban_id = '%s'", b.BookID))
+	}
+
+	books := make([]Book, 0)
+
+	if err := db.DB.Select(&books, "select * from books where douban_id = ANY($1)", pq.Array(bookIDs)); err != nil {
+		return nil, err
+	}
+
+	return &books, nil
 }
