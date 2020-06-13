@@ -21,6 +21,7 @@ type getTopResponse struct {
 }
 
 func (p *PublicAPIHandler) GetTop() mvc.Response {
+
 	books, err := p.BookService.Top(uint8(10))
 
 	if err != nil {

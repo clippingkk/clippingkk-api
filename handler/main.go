@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
@@ -172,6 +173,7 @@ func GetApp() *iris.Application {
 	version.Handle(new(VersionHandler))
 
 	public := mvc.New(app.Party("/api/public"))
+	public.Router.Use(iris.Cache(time.Hour))
 	public.Handle(new(PublicAPIHandler))
 
 	picsumPhotos := mvc.New(app.Party("/api/picsum-photos/*"))
