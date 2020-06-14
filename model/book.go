@@ -240,7 +240,7 @@ func (b bookService) Load(doubanID string) (*doubanBook, string, error) {
 	}
 	var result doubanBook
 
-	raw, err := b.requestDouban(req, result)
+	raw, err := b.requestDouban(req, &result)
 	if err != nil {
 		return nil, raw, err
 	}
