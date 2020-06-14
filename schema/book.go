@@ -33,6 +33,8 @@ type bookSyncMutationPayload struct {
 	DoubanID string
 }
 
+type emptyPayload struct{}
+
 func isAdmin(ctx context.Context) bool {
 	userid := ctx.Value("userid").(int64)
 	if config.IsDev {
@@ -92,4 +94,26 @@ func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutat
 	}
 
 	return &result, nil
+}
+
+// SyncBooksImage
+// 更新书籍首页图片
+func (_ *QueryResolver) SyncBooksImage(ctx context.Context) (*[]string, error) {
+	if !isAdmin(ctx) {
+		return nil, errors.New("not admin")
+	}
+
+	books, err := bookService.GetNoImages()
+
+	if err != nil {
+		return nil, err
+	}
+
+	for _, b := range books {
+		if _, err := workers.Enqueue(worker.UPDATE_BOOK_INFO, "Add", b); err != nil {
+			return nil, err
+		}
+	}
+
+	return &books, nil
 }

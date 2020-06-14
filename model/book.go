@@ -94,6 +94,7 @@ type BookService interface {
 	Save(dbBook *doubanBook, raw string) (*Book, error)
 	Load(doubanID string) (*doubanBook, string, error)
 	Top(limit uint8) (*[]Book, error)
+	GetNoImages() ([]string, error)
 }
 
 type bookService struct {
@@ -256,4 +257,11 @@ func (b bookService) Top(limit uint8) (*[]Book, error) {
 	}
 
 	return &books, nil
+}
+
+// GetNoImages()
+// 返回值是 douban_id
+func (b bookService) GetNoImages() (result []string, err error) {
+	err = db.DB.Select(&result, "SELECT douban_id FROM books WHERE image NOT LIKE $2 limit 300", "clippingkk%")
+	return
 }
