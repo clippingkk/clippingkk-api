@@ -262,6 +262,6 @@ func (b bookService) Top(limit uint8) (*[]Book, error) {
 // GetNoImages()
 // 返回值是 douban_id
 func (b bookService) GetNoImages() (result []string, err error) {
-	err = db.DB.Select(&result, "SELECT douban_id FROM books WHERE image NOT LIKE $2 limit 300", "clippingkk%")
+	err = db.DB.Select(&result, "SELECT douban_id FROM books WHERE image NOT LIKE $1 limit 300", "clippingkk%")
 	return
 }
