@@ -5,7 +5,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bsm/redislock"
 	"github.com/sirupsen/logrus"
 
 	"github.com/clippingkk/clippingkk-api/db"
@@ -78,15 +77,6 @@ func (s *clippingService) Create(c *Clipping) error {
 	dataID := utils.Sha256Encode(c.Content + c.PageAt)
 
 	var exist existClipping
-
-	lock := redislock.New(db.Redis)
-
-	locker, err := lock.Obtain(s.lockKey, time.Second, nil)
-	if err != nil {
-		return err
-	}
-
-	defer locker.Release()
 
 	db.DB.Get(&exist, "SELECT id FROM clippings WHERE data_id=$1 AND created_by=$2", dataID, c.CreatedBy)
 

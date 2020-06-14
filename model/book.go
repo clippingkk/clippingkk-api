@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bsm/redislock"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/lib/pq"
 	"github.com/sirupsen/logrus"
@@ -195,17 +194,6 @@ func (b bookService) Fetch(title string) (*doubanBook, string, error) {
 	requestParam.Add("apiKey", "0b2bdeda43b5688921839c8ecb20399b")
 	requestUrl.RawQuery = requestParam.Encode()
 
-	logrus.Println("request douban api", requestUrl.String())
-
-	// 由于豆瓣 api 有 rate limit, 所以这里加锁
-	lock := redislock.New(db.Redis)
-	locker, err := lock.Obtain(b.fetchLockKey, time.Second, nil)
-	if err != nil {
-		return nil, "", err
-	}
-
-	defer locker.Release()
-
 	req, err := http.NewRequest(http.MethodGet, requestUrl.String(), nil)
 	if err != nil {
 		return nil, "", err
@@ -225,15 +213,6 @@ func (b bookService) Fetch(title string) (*doubanBook, string, error) {
 }
 
 func (b bookService) Load(doubanID string) (*doubanBook, string, error) {
-	lock := redislock.New(db.Redis)
-
-	locker, err := lock.Obtain(b.fetchLockKey, time.Second, nil)
-	if err != nil {
-		return nil, "", err
-	}
-
-	defer locker.Release()
-
 	req, err := http.NewRequest(http.MethodGet, "https://api.douban.com/v2/book/"+doubanID+"?apiKey=0b2bdeda43b5688921839c8ecb20399b", nil)
 	if err != nil {
 		return nil, "", err
