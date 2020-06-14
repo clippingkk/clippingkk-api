@@ -23,8 +23,7 @@ func (b book) Homeless(ctx context.Context) (*[]string, error) {
 		return nil, errors.New("not admin")
 	}
 
-	// fetch homeless data
-	result, err := clippingService.HomelessBooks(b.offset)
+	result, err := clippingService.HomelessBooks(50, b.offset)
 
 	return &result, err
 }
