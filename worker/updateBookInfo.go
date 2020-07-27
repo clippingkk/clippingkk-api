@@ -66,7 +66,7 @@ func updateBookInfo(msg *workers.Msg) {
 			deleteCount--
 		}
 
-		if _, err := db.DB.Exec("delete from books where douban_id = $1 and image not like $2 limit $3", doubanID, "clippingkk%", deleteCount); err != nil {
+		if _, err := db.DB.Exec("delete from books where id IN (select id from books where douban_id = $1 and image not like $2 limit $3)", doubanID, "clippingkk%", deleteCount); err != nil {
 			logrus.Errorln(err)
 			raven.CaptureErrorAndWait(err, nil)
 			return
