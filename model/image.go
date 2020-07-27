@@ -12,8 +12,8 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/getsentry/raven-go"
-	"github.com/qiniu/api.v7/auth/qbox"
-	"github.com/qiniu/api.v7/storage"
+	"github.com/qiniu/api.v7/v7/auth/qbox"
+	"github.com/qiniu/api.v7/v7/storage"
 	"github.com/sirupsen/logrus"
 )
 
@@ -37,7 +37,6 @@ func NewImageService() ImageService {
 }
 
 func (s imageService) getAccessToken() string {
-
 	key, err := db.Redis.Get(s.accessTokenKey).Result()
 
 	if err == nil {
