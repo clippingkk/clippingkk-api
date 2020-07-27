@@ -108,7 +108,7 @@ func (s *clippingService) Create(c *Clipping) error {
 }
 
 func (s *clippingService) Load(c *Clipping) error {
-	err := db.DB.Get(c, "SELECT id, title, content, book_id, page_at, data_id, created_by seq FROM clippings WHERE id=$1", c.ID)
+	err := db.DB.Get(c, "SELECT id, title, content, book_id, page_at, data_id, created_by, seq FROM clippings WHERE id=$1", c.ID)
 	c.Title = utils.TrimChineseComma(c.Title)
 	c.Content = utils.TrimChineseComma(c.Content)
 	return err
