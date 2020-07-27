@@ -115,7 +115,6 @@ func (b bookService) Search(doubanID string) (Book, error) {
 }
 
 func (b bookService) Save(dbBook *doubanBook, raw string) (*Book, error) {
-
 	dateArray := strings.Split(dbBook.Pubdate, "-")
 
 	pubdate := time.Now()
@@ -133,7 +132,7 @@ func (b bookService) Save(dbBook *doubanBook, raw string) (*Book, error) {
 
 	rating, err := strconv.ParseFloat(dbBook.Rating.Average, 32)
 	if err != nil {
-		logrus.Println(err)
+		logrus.Errorln(err)
 		rating = 0.0
 	}
 
@@ -241,7 +240,11 @@ func (b bookService) Top(limit uint8) (*[]Book, error) {
 	top10bookIDs := make([]top10bookWithCount, 0)
 	bookIDs := make([]string, 0)
 
-	if err := db.DB.Select(&top10bookIDs, "select book_id, count(*) as c from clippings where book_id != '0' group by book_id order by c desc limit $1", limit); err != nil {
+	if err := db.DB.Select(
+		&top10bookIDs,
+		"select book_id, count(*) as c from clippings where book_id != '0' group by book_id order by c desc limit $1",
+		limit,
+	); err != nil {
 		return nil, err
 	}
 
@@ -262,6 +265,6 @@ func (b bookService) Top(limit uint8) (*[]Book, error) {
 // GetNoImages()
 // 返回值是 douban_id
 func (b bookService) GetNoImages() (result []string, err error) {
-	err = db.DB.Select(&result, "SELECT douban_id FROM books WHERE image NOT LIKE $1 limit 300", "clippingkk%")
+	err = db.DB.Select(&result, "SELECT douban_id FROM books WHERE image NOT LIKE $1 and douban_id != '' and douban_id != '0' limit 300", "clippingkk%")
 	return
 }

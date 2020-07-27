@@ -13,6 +13,7 @@ require (
 	github.com/garyburd/redigo v1.6.0 // indirect
 	github.com/getsentry/raven-go v0.2.0
 	github.com/go-bindata/go-bindata v3.1.2+incompatible // indirect
+	github.com/go-pg/pg/v10 v10.0.0-beta.2
 	github.com/go-playground/universal-translator v0.17.0 // indirect
 	github.com/go-redis/redis/v7 v7.4.0
 	github.com/gobwas/ws v1.0.3 // indirect
