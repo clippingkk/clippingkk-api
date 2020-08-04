@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
@@ -92,8 +93,8 @@ func (s imageService) Upload(url string, filename string) (string, error) {
 
 	uploader := s.getUploader()
 	token := s.getAccessToken()
-
-	content, length, err := s.downloadImg(url)
+	largeImageURL := strings.Replace(url, "subject/m/public", "subject/l/public", 1)
+	content, length, err := s.downloadImg(largeImageURL)
 	if err != nil {
 		raven.CaptureErrorAndWait(err, nil)
 		return "", err
