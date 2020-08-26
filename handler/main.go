@@ -14,10 +14,7 @@ import (
 	"github.com/getsentry/raven-go"
 	"github.com/iris-contrib/middleware/cors"
 	jwtmiddleware "github.com/iris-contrib/middleware/jwt"
-	"github.com/iris-contrib/middleware/newrelic"
 	"github.com/kataras/iris/v12"
-	irisContext "github.com/kataras/iris/v12/context"
-	"github.com/kataras/iris/v12/hero"
 	"github.com/kataras/iris/v12/mvc"
 	"github.com/sirupsen/logrus"
 )
@@ -58,15 +55,14 @@ func GetApp() *iris.Application {
 		ctx.Next()
 	})
 
-	nrConfig := newrelic.Config("clippingkk-api", config.NRKey)
-	nrConfig.Enabled = config.NRKey != ""
-	// nrConfig.Logger = nr.NewDebugLogger(os.Stdout)
-	nrConfig.HighSecurity = false
-	m, err := newrelic.New(nrConfig)
-	if err != nil {
-		app.Logger().Fatal(err)
-	}
-	app.Use(m.ServeHTTP)
+	// m, err := newrelic.New(
+	// 	newrelic.ConfigAppName("clippingkk-api"),
+	// 	newrelic.ConfigLicense(config.NRKey),
+	// )
+	// if err != nil {
+	// 	app.Logger().Fatal(err)
+	// }
+	// app.Use(m)
 
 	app.OnErrorCode(iris.StatusNotFound, func(ctx iris.Context) {
 		err := errors.New("url not found")
@@ -100,10 +96,6 @@ func GetApp() *iris.Application {
 			return []byte(config.JWTSecret), nil
 		},
 		SigningMethod: jwt.SigningMethodHS256,
-		ErrorHandler: func(ctx irisContext.Context, err error) {
-			ctx.JSON(NewJSONOutput(http.StatusUnauthorized, err, nil))
-			return
-		},
 	})
 
 	clippingService := model.NewClippingService()
@@ -116,19 +108,6 @@ func GetApp() *iris.Application {
 	userService := model.NewUserService(dbInstance)
 	wechatService := model.NewWechatService(db.Redis, userService)
 	searchService := model.NewSearchService()
-
-	hero.Register(
-		userService,
-		clippingService,
-		commentService,
-		mailService,
-		versionService,
-		bookService,
-		imageService,
-		githubService,
-		wechatService,
-		searchService,
-	)
 
 	auth := mvc.New(app.Party("/api/auth"))
 	auth.Handle(new(UserHandler))
@@ -184,6 +163,21 @@ func GetApp() *iris.Application {
 	app.Handle(http.MethodGet, "/url/list", func(ctx iris.Context) {
 		ctx.JSON(app.GetRoutes())
 	})
+
+	for _, v := range []*mvc.Application{status, clipping, book, comment, misc, search, mp, graphql, version, public, picsumPhotos, auth} {
+		v.Register(
+			userService,
+			clippingService,
+			commentService,
+			mailService,
+			versionService,
+			bookService,
+			imageService,
+			githubService,
+			wechatService,
+			searchService,
+		)
+	}
 
 	return app
 }
