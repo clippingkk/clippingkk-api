@@ -40,6 +40,7 @@ func GetApp() *iris.Application {
 		AllowedHeaders: []string{
 			"Authorization",
 			"Content-Type",
+			"X-PK-Auth",
 		},
 		OptionsPassthrough: false,
 		AllowCredentials:   true,

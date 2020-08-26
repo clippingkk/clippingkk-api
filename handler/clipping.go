@@ -194,7 +194,7 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	}
 
 	logrus.Println("enqueue job")
-	workers.Enqueue(worker.UPDATE_CLIPPINGS_BOOKS, "Add", bookTitles)
+	workers.EnqueueIn(worker.UPDATE_CLIPPINGS_BOOKS, "Add", 1, bookTitles)
 
 	return NewJSONOutput(http.StatusOK, nil, results)
 }

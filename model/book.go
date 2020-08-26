@@ -25,7 +25,7 @@ type Book struct {
 	DoubanID    string    `json:"doubanId" db:"douban_id"`
 	Title       string    `json:"title" db:"title"`
 	URL         string    `json:"url" db:"url"`
-	AuthorIntro string    `json:"authorIntro" db:"author_intro"`
+	AuthorIntro string    `json:"authorIntro" db:"author_intro" pg:"author_intro"`
 	Summary     string    `json:"summary" db:"summary"`
 	Raw         string    `json:"-" db:"raw"`
 }
