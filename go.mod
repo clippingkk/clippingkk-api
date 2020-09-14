@@ -10,7 +10,7 @@ require (
 	github.com/dgrijalva/jwt-go v3.2.0+incompatible
 	github.com/garyburd/redigo v1.6.2 // indirect
 	github.com/getsentry/raven-go v0.2.0
-	github.com/go-pg/pg/v10 v10.0.0-beta.10
+	github.com/go-pg/pg/v10 v10.0.5
 	github.com/go-playground/universal-translator v0.17.0 // indirect
 	github.com/go-redis/redis/v7 v7.4.0
 	github.com/graph-gophers/graphql-go v0.0.0-20200819123640-3b5ddcd884ae
