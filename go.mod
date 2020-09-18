@@ -2,7 +2,7 @@ module github.com/clippingkk/clippingkk-api
 
 require (
 	github.com/Joker/hpp v1.0.0 // indirect
-	github.com/aliyun/alibaba-cloud-sdk-go v1.61.439
+	github.com/aliyun/alibaba-cloud-sdk-go v1.61.503
 	github.com/bitly/go-simplejson v0.5.0 // indirect
 	github.com/bmizerany/assert v0.0.0-20160611221934-b7ed37b82869 // indirect
 	github.com/certifi/gocertifi v0.0.0-20200211180108-c7c1fbc02894 // indirect
