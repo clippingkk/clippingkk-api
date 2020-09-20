@@ -34,11 +34,26 @@ type user struct {
 }
 
 func AuthMiddleware(c *gin.Context) {
-	// tokenString := c.GetHeader("Authorization")
+	tokenString := c.GetHeader("Authorization")
 
-	// tokenArr := strings.Split(tokenString, " ")
+	authorizationValues := strings.Split(tokenString, " ")
 
-	// c.Set("admin", &u)
+	userID := 0
+
+	if len(authorizationValues) == 2 {
+		token := authorizationValues[1]
+		content, err := utils.TokenParser(token)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
+				ErrorCode:    http.StatusUnauthorized,
+				ErrorMessage: err.Error(),
+			})
+			return
+		}
+		userID = content.ID
+	}
+
+	c.Set("userId", userID)
 	c.Next()
 }
 
@@ -48,7 +63,7 @@ func SetupGinRoutes() *gin.Engine {
 	h.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"https://clippings.annatarhe.com"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
-		AllowHeaders:     []string{"Origin", "Authorization"},
+		AllowHeaders:     []string{"Origin", "Authorization", "Content-Type"},
 		ExposeHeaders:    []string{"Content-Length"},
 		AllowCredentials: true,
 		AllowOriginFunc: func(origin string) bool {
@@ -84,6 +99,7 @@ func SetupGinRoutes() *gin.Engine {
 		ctx := context.WithValue(c.Request.Context(), "userId", userID)
 		relayHandler.ServeHTTP(c.Writer, c.Request.WithContext(ctx))
 	})
+	h.GET("/api/v1/mp/qrcode", AuthMiddleware, GetQRCode)
 
 	return h
 }

@@ -29,6 +29,21 @@ type paginationLegacy struct {
 type createClippingsResponse struct {
 	clippings []model.Clipping
 }
+type clippingArgs struct {
+	ID int32
+}
+
+func (_ *QueryResolver) Clipping(ctx context.Context, args clippingArgs) (clippingResponse, error) {
+	resp := clippingResponse{}
+	c := model.Clipping{ID: int(args.ID)}
+	if err := c.Load(); err != nil {
+		return resp, err
+	}
+
+	resp.clipping = c
+
+	return resp, nil
+}
 
 func (_ *QueryResolver) CreateClippings(ctx context.Context, args createClippingsArgs) ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)

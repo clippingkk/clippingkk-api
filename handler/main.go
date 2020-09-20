@@ -165,7 +165,7 @@ func GetApp() *iris.Application {
 	bookService := model.NewBookService()
 	githubService := model.NewGithubService()
 	userService := model.NewUserService(dbInstance)
-	wechatService := model.NewWechatService(db.Redis, userService)
+	wechatService := model.NewWechatService(db.Redis)
 	searchService := model.NewSearchService()
 
 	for _, v := range []*mvc.Application{clipping, book, comment, misc, search, mp, graphql, version, public, picsumPhotos, auth} {

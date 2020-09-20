@@ -3,7 +3,6 @@ package schema
 
 import (
 	"bytes"
-	"context"
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
@@ -17,17 +16,6 @@ var clippingsService = model.NewClippingService()
 
 type queryResolverPayload struct {
 	Offset *int32
-}
-
-func (_ *QueryResolver) Book(ctx context.Context, args queryResolverPayload) *book {
-	offset := 0
-
-	if args.Offset != nil {
-		offset = int(*args.Offset)
-	}
-	return &book{
-		offset: offset,
-	}
 }
 
 func String() string {

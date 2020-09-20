@@ -62,13 +62,14 @@ func (_ *QueryResolver) Signup(ctx context.Context, payload signupPayload) (auth
 	}
 
 	user := &model.User{
-		Name:   args.Name,
-		Email:  args.Email,
-		Pwd:    args.Password,
-		Avatar: args.AvatarUrl,
+		Name:    args.Name,
+		Email:   args.Email,
+		Pwd:     args.Password,
+		Avatar:  args.AvatarUrl,
+		Checked: false,
 	}
 
-	if err := userService.Create(user); err != nil {
+	if err := user.Create(); err != nil {
 		return res, err
 	}
 
@@ -110,6 +111,29 @@ func (_ *QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, 
 	return resp, nil
 }
 
+type meArgs struct {
+	ID int32
+}
+
+func (*QueryResolver) Me(ctx context.Context, args meArgs) (userResponse, error) {
+	userID := ctx.Value("userId").(int)
+	resp := userResponse{}
+
+	if userID != int(args.ID) {
+		return resp, errors.New("not allowed")
+	}
+
+	u := model.User{ID: int(args.ID)}
+	err := u.FetchByID()
+
+	if err != nil {
+		return resp, err
+	}
+
+	resp.user = u
+	return resp, nil
+}
+
 func (a authResponse) Token() string {
 	token, _ := utils.TokenGenerator(a.user.ID)
 	return token
@@ -147,4 +171,30 @@ func (u userResponse) UpdatedAt() string {
 }
 func (u userResponse) WechatOpenID() string {
 	return ""
+}
+func (u userResponse) Recents() ([]clippingResponse, error) {
+	resp := make([]clippingResponse, 0)
+
+	cs, err := model.FetchClippings(u.user.ID, 10, 0)
+	if err != nil {
+		return resp, err
+	}
+
+	for _, c := range cs {
+		resp = append(resp, clippingResponse{
+			clipping: c,
+		})
+	}
+
+	return resp, nil
+}
+
+func (u userResponse) ClippingsCount() (int32, error) {
+	count, err := model.FetchClippingsCount(u.user.ID)
+
+	if err != nil {
+		return int32(0), err
+	}
+
+	return int32(count), nil
 }

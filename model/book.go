@@ -298,26 +298,26 @@ func (b bookService) GetNoImages() (result []string, err error) {
 }
 
 func FetchBookIDBy(userID int, limit int, offset int) ([]string, error) {
-	result := make([]Clipping, 0)
+	bookIDs := make([]string, 0)
 	err := conn.Model(&Clipping{}).Distinct("book_id").
 		Where("created_by = ?", userID).
-		Order("id DESC").
 		Limit(limit).
 		Offset(offset).
-		Select("id, book_id").
-		Scan(&result).
+		Pluck("book_id", &bookIDs).
 		Error
 
-	resp := make([]string, len(result))
-	for index, r := range result {
-		resp[index] = r.BookID
-	}
+	return bookIDs, err
 
-	if err != nil {
-		return resp, err
-	}
+	// resp := make([]string, len(result))
+	// for index, r := range result {
+	// 	resp[index] = r.BookID
+	// }
 
-	return resp, nil
+	// if err != nil {
+	// 	return resp, err
+	// }
+
+	// return resp, nil
 }
 
 func FetchClippingsByBook(userID int, doubanBookID string, limit, offset int) ([]Clipping, error) {
@@ -331,4 +331,8 @@ func FetchClippingsByBook(userID int, doubanBookID string, limit, offset int) ([
 		Find(&result).
 		Error
 	return result, err
+}
+
+func (b Book) Load() error {
+	return conn.Where("douban_id = ?", b.DoubanID).Find(&b).Error
 }

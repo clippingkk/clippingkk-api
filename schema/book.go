@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strconv"
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
@@ -54,6 +55,27 @@ type bookResponse struct {
 	offset   int
 }
 
+type bookArgs struct {
+	ID         int32
+	Pagination *paginationLegacy
+}
+
+func (QueryResolver) Book(ctx context.Context, args bookArgs) (bookResponse, error) {
+	res := bookResponse{}
+	userID := ctx.Value("userId").(int)
+	if args.Pagination == nil {
+		return res, errors.New("params must be setted")
+	}
+
+	id := strconv.Itoa(int(args.ID))
+
+	res.doubanID = id
+	res.userID = userID
+	res.limit = int(args.Pagination.Limit)
+	res.offset = int(args.Pagination.Offset)
+	return res, nil
+
+}
 func (_ *QueryResolver) Books(ctx context.Context, args booksArgs) ([]bookResponse, error) {
 	result := make([]bookResponse, 0)
 

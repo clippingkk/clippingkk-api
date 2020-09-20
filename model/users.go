@@ -20,10 +20,10 @@ type User struct {
 	Pwd       string    `json:"-" db:"pwd"`
 	Avatar    string    `json:"avatar" db:"avatar"`
 	Checked   bool      `json:"checked" db:"checked"`
-	CreatedAt time.Time `json:"createdAt" db:"created_at"`
-	UpdatedAt time.Time `json:"updatedAt" db:"updated_at"`
+	CreatedAt time.Time `json:"createdAt" gorm:"column:created_at"`
+	UpdatedAt time.Time `json:"updatedAt" gorm:"column:updated_at"`
 
-	WechatOpenid string `json:"wechatOpenid" db:"-"`
+	WechatOpenid string `json:"wechatOpenid" gorm:"-"`
 }
 
 type UserID = int
@@ -45,8 +45,8 @@ type UserService interface {
 	Top(limit uint8) (*[]User, error)
 }
 
-func (u *User) FetchByID() {
-	db.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked FROM users WHERE id = $1", u.ID)
+func (u *User) FetchByID() error {
+	return conn.Where("id = ?", u.ID).Find(u).Error
 }
 
 type userService struct {
@@ -290,4 +290,21 @@ func FetchTopUsers(limit int) ([]User, error) {
 		Error
 
 	return users, err
+}
+
+func (u *User) Create() error {
+	u.Checked = false
+
+	result := conn.Model(u).Create(u)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	u.ID = u.ID
+	return nil
+}
+
+func (u *User) LoadByEmail() error {
+	return conn.Where("email = ?", u.Email).Find(u).Error
 }

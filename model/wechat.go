@@ -32,9 +32,7 @@ type WechatService interface {
 }
 
 type wechatService struct {
-	cache       *redis.Client
-	accessKey   string
-	userService UserService
+	accessKey string
 }
 
 type wechatAccessTokenResponse struct {
@@ -52,17 +50,15 @@ type WechatLoginResponse struct {
 	ErrMsg     string `json:"errmsg"`
 }
 
-func NewWechatService(cache *redis.Client, userService UserService) WechatService {
+func NewWechatService(cache *redis.Client) WechatService {
 	return &wechatService{
-		cache:       cache,
-		accessKey:   "wechat:accessToken",
-		userService: userService,
+		accessKey: "wechat:accessToken",
 	}
 }
 
 func (w *wechatService) getAccessToken() (string, error) {
 
-	accessTokenInCache, err := w.cache.Get(w.accessKey).Result()
+	accessTokenInCache, err := db.Redis.Get(w.accessKey).Result()
 
 	if err == nil {
 		return accessTokenInCache, nil
@@ -91,7 +87,7 @@ func (w *wechatService) getAccessToken() (string, error) {
 	var result wechatAccessTokenResponse
 	exp := json.Unmarshal(body, &result)
 
-	go w.cache.SetNX(w.accessKey, result.AccessToken, time.Minute*10)
+	go db.Redis.SetNX(w.accessKey, result.AccessToken, time.Minute*10)
 
 	return result.AccessToken, exp
 }
@@ -178,8 +174,10 @@ func (w *wechatService) BindExistUser(account ExternalAccount, newUserID int) er
 }
 
 func (w *wechatService) UnbindByEmail(email string) error {
-	user, err := w.userService.LoadByEmail(email)
-	if err != nil {
+	user := User{
+		Email: email,
+	}
+	if err := user.LoadByEmail(); err != nil {
 		return err
 	}
 

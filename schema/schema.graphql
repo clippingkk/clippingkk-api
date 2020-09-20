@@ -21,7 +21,10 @@ input PaginationLegacy {
 type Query {
   auth(email: String!, pwd: String!): AuthResponse!
   books(pagination: PaginationLegacy): [Book!]!
+  book(id: Int!, pagination: PaginationLegacy): Book!
   public(): PublicData!
+  me(id: Int!): User!
+  clipping(id: Int!): Clipping!
 }
 
 type Mutation {

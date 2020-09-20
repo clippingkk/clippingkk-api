@@ -16,13 +16,13 @@ type Clipping struct {
 	ID      int    `json:"id" db:"id"`
 	Title   string `json:"title" db:"title"`
 	Content string `json:"content" db:"content"`
-	BookID  string `json:"bookId" db:"book_id"`
-	PageAt  string `json:"pageAt" db:"page_at"`
-	DataID  string `json:"dataId" db:"data_id"`
+	BookID  string `json:"bookId" gorm:"column:book_id"`
+	PageAt  string `json:"pageAt" gorm:"column:page_at"`
+	DataID  string `json:"dataId" gorm:"column:data_id"`
 	// user id
-	CreatedBy int       `json:"createdBy" db:"created_by"`
-	CreatedAt time.Time `json:"createdAt" db:"created_at"`
-	UpdatedAt time.Time `json:"updatedAt" db:"updated_at"`
+	CreatedBy int       `json:"createdBy" gorm:"column:created_by"`
+	CreatedAt time.Time `json:"createdAt" gorm:"column:created_at"`
+	UpdatedAt time.Time `json:"updatedAt" gorm:"column:updated_at"`
 	Sequence  int       `json:"seq" db:"seq"`
 }
 
@@ -189,4 +189,19 @@ func (s *clippingService) AssocClippingsWithBook(doubanID string, clippingTitle 
 	// TODO: 自己改自己的，不要影响别人的笔记，这里暂时是全局改变
 	_, err := db.DB.Exec("UPDATE clippings SET book_id = $1 WHERE title = $2", doubanID, clippingTitle)
 	return err
+}
+
+func FetchClippings(userID, limit, offset int) (result []Clipping, err error) {
+	err = conn.Model(&Clipping{}).Where("created_by = ?", userID).Limit(limit).Offset(offset).Find(&result).Error
+	return
+}
+
+func FetchClippingsCount(userID int) (int, error) {
+	var c int64
+	err := conn.Model(&Clipping{}).Where("created_by = ?", userID).Count(&c).Error
+	return int(c), err
+}
+
+func (c *Clipping) Load() error {
+	return conn.Find(c).Error
 }
