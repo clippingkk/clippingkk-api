@@ -1,0 +1,6 @@
+# import * from './user.graphql'
+# import * from './books.graphql'
+type PublicData {
+    users: [User!]!
+    books: [Book!]!
+}

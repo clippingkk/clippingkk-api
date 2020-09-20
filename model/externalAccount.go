@@ -6,8 +6,8 @@ import (
 )
 
 type ExternalAccount struct {
-	ID                int64          `json:"id" db:"id"`
-	UserID            int64          `json:"user_id" db:"user_id"`
+	ID                int            `json:"id" db:"id"`
+	UserID            int            `json:"user_id" db:"user_id"`
 	WechatOpenID      string         `json:"wechat_openid" db:"wechat_openid"`
 	WechatUnionID     string         `json:"wechat_unionid" db:"wechat_unionid"`
 	GithubAccessToken string         `json:"github_access_token" db:"github_access_token"`
@@ -17,7 +17,7 @@ type ExternalAccount struct {
 
 type GithubService interface {
 	Load(accessToken string) (ExternalAccount, error)
-	BindWhithinExternalAndUsers(userid int64, accessToken string) error
+	BindWhithinExternalAndUsers(userid int, accessToken string) error
 }
 
 type githubService struct {
@@ -34,7 +34,7 @@ func (g *githubService) Load(accessToken string) (ExternalAccount, error) {
 	return externalAccount, err
 }
 
-func (g *githubService) BindWhithinExternalAndUsers(userid int64, accessToken string) error {
+func (g *githubService) BindWhithinExternalAndUsers(userid int, accessToken string) error {
 	_, err := db.DB.Exec("UPDATE external_accounts SET github_access_token = $1 WHERE user_id = $2", accessToken, userid)
 	return err
 }

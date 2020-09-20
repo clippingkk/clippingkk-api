@@ -30,7 +30,7 @@ func cancelWechatBind(msg *workers.Msg) {
 }
 
 func destroyUserIfNotValid(msg *workers.Msg) {
-	id := msg.Args().MustInt64()
+	id := msg.Args().MustInt()
 
 	u := &model.User{
 		ID: id,

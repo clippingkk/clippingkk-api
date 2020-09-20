@@ -36,11 +36,69 @@ type bookSyncMutationPayload struct {
 type emptyPayload struct{}
 
 func isAdmin(ctx context.Context) bool {
-	userid := ctx.Value("userid").(int64)
+	userid := ctx.Value("userid").(int)
 	if config.IsDev {
-		return userid == int64(2)
+		return userid == int(2)
 	}
-	return userid == int64(1)
+	return userid == int(1)
+}
+
+type booksArgs struct {
+	Pagination *paginationLegacy
+}
+
+type bookResponse struct {
+	doubanID string
+	userID   int
+	limit    int
+	offset   int
+}
+
+func (_ *QueryResolver) Books(ctx context.Context, args booksArgs) ([]bookResponse, error) {
+	result := make([]bookResponse, 0)
+
+	if args.Pagination == nil {
+		return result, errors.New("params must be setted")
+	}
+
+	userID := ctx.Value("userId").(int)
+	doubanIDs, err := model.FetchBookIDBy(userID, int(args.Pagination.Limit), int(args.Pagination.Offset))
+
+	if err != nil {
+		return result, err
+	}
+
+	for _, id := range doubanIDs {
+		result = append(result, bookResponse{
+			doubanID: id,
+			userID:   userID,
+			limit:    5,
+			offset:   0,
+		})
+	}
+
+	return result, nil
+}
+
+func (b bookResponse) DoubanID() string {
+	return b.doubanID
+}
+
+func (b bookResponse) Clippings() ([]clippingResponse, error) {
+	res := make([]clippingResponse, 0)
+	clippings, err := model.FetchClippingsByBook(b.userID, b.doubanID, b.limit, b.offset)
+
+	if err != nil {
+		return res, err
+	}
+
+	for _, c := range clippings {
+		res = append(res, clippingResponse{
+			clipping: c,
+		})
+	}
+
+	return res, nil
 }
 
 func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutationPayload) (*bool, error) {
@@ -54,7 +112,7 @@ func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutat
 	book, err := bookService.Search(args.DoubanID)
 	if err == nil {
 		// update db with book id
-		if exp := clippingService.AssocClippingsWithBook(book.DoubanID, args.Title, int64(-1)); exp != nil {
+		if exp := clippingService.AssocClippingsWithBook(book.DoubanID, args.Title, int(-1)); exp != nil {
 			result = false
 			return &result, exp
 		}
@@ -88,7 +146,7 @@ func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutat
 		}
 	}
 
-	if exp := clippingService.AssocClippingsWithBook(dbBook.ID, args.Title, int64(-1)); exp != nil {
+	if exp := clippingService.AssocClippingsWithBook(dbBook.ID, args.Title, int(-1)); exp != nil {
 		result = false
 		return &result, err
 	}

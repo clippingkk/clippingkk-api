@@ -28,7 +28,7 @@ func (h *CommentHandler) GetCommentBy(clippingId model.ClippingID) output {
 }
 
 type localCommentType struct {
-	BelongsTo int64  `json:"belongsTo"`
+	BelongsTo int    `json:"belongsTo"`
 	Content   string `json:"content"`
 }
 

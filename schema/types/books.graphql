@@ -1,3 +1,5 @@
+# import * from './clippings.graphql'
 type Book {
-    homeless: [String!]
+    doubanId: String!
+    clippings: [Clipping!]!
 }

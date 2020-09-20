@@ -48,7 +48,7 @@ func (s SearchHandler) PostAll() mvc.Response {
 
 	uid := middleware.AuthToken(s.Ctx)
 
-	if uid == int64(-1) {
+	if uid == int(-1) {
 		return mvc.Response{
 			Code:   http.StatusUnauthorized,
 			Object: NewJSONOutput(http.StatusUnauthorized, errors.New("auth required"), nil),

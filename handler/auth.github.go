@@ -70,7 +70,7 @@ func getGithubAccessToken(code string) (githubRespJson githubAccessResponseBody,
 
 type githubUserProfile struct {
 	Login             string    `json:"login"`
-	ID                int64     `json:"id"`
+	ID                int       `json:"id"`
 	AvatarURL         string    `json:"avatar_url"`
 	GravatarID        string    `json:"gravatar_id"`
 	URL               string    `json:"url"`

@@ -43,3 +43,8 @@ func InitRedis() *redis.Client {
 	Redis = client
 	return client
 }
+
+func Clean() {
+	Redis.Close()
+	DB.Close()
+}

@@ -1,15 +1,33 @@
 # import * from './types/books.graphql'
+# import * from './types/clippings.graphql'
+# import * from './types/user.graphql'
+# import * from './types/public.graphql'
 
 schema {
   query: Query
   mutation: Mutation
 }
 
+input Pagination {
+  lastId: Int
+  limit: Int!
+}
+
+input PaginationLegacy {
+  limit: Int!
+  offset: Int!
+}
+
 type Query {
-    book(offset: Int): Book
+  auth(email: String!, pwd: String!): AuthResponse!
+  books(pagination: PaginationLegacy): [Book!]!
+  public(): PublicData!
 }
 
 type Mutation {
-    syncHomelessBook(title: String!, doubanID: String!): Boolean
-    syncBooksImage: [String!]
+  signup(payload: SignupPayload!): AuthResponse!
+  createClippings(payload: [ClippingInput!]!): [Clipping!]!
+
+  syncHomelessBook(title: String!, doubanID: String!): Boolean
+  syncBooksImage: [String!]
 }

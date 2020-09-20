@@ -14,7 +14,7 @@ import (
 
 // User is a database related model
 type User struct {
-	ID        int64     `json:"id"`
+	ID        int       `json:"id"`
 	Name      string    `json:"name" db:"name"`
 	Email     string    `json:"email" db:"email"`
 	Pwd       string    `json:"-" db:"pwd"`
@@ -26,20 +26,20 @@ type User struct {
 	WechatOpenid string `json:"wechatOpenid" db:"-"`
 }
 
-type UserID = int64
+type UserID = int
 
 type UserService interface {
 	Get(user *User) error
 	Auth(user *User) error
 	Create(user *User) error
-	Books(uid int64, take, from, after int) ([]string, error)
+	Books(uid int, take, from, after int) ([]string, error)
 	LoadByEmail(email string) (user User, err error)
 	CreateUser(user *User) error
-	Clippings(uid int64, take, from int) ([]*Clipping, error)
-	Comments(uid int64, take, from int) ([]*Comment, error)
+	Clippings(uid int, take, from int) ([]*Clipping, error)
+	Comments(uid int, take, from int) ([]*Comment, error)
 	// ClippingsHasUpdate 客户端用户存在的长度，以这个长度和服务端做对比来判断客户端是否需要更新
-	ClippingsHasUpdate(uid int64, index int) (bool, error)
-	SessionValidated(uid int64) error
+	ClippingsHasUpdate(uid int, index int) (bool, error)
+	SessionValidated(uid int) error
 	Destroy(user *User) error
 
 	Top(limit uint8) (*[]User, error)
@@ -82,13 +82,7 @@ func (s *userService) Auth(u *User) error {
 		return NewModelError(http.StatusBadRequest, "email and password are required", false)
 	}
 
-	// if flag.Lookup("test.v") != nil {
-	// 	// test mode
-	// 	u.ID = 11
-	// 	return nil
-	// }
-
-	err := s.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked, created_at, updated_at FROM users WHERE email=$1 AND pwd=$2", u.Email, utils.Sha256Encode(u.Pwd))
+	err := conn.Where("email = ?", u.Email).Where("pwd = ?", utils.Sha256Encode(u.Pwd)).First(u).Error
 	if err != nil {
 		logrus.Println("no record", err)
 		return NewModelError(http.StatusNotFound, err.Error(), false)
@@ -118,7 +112,7 @@ func (s *userService) Create(u *User) error {
 		u.Name, u.Email, utils.Sha256Encode(u.Pwd), u.Avatar, u.CreatedAt, u.UpdatedAt, u.Checked,
 	)
 
-	var id int64
+	var id int
 
 	err := result.Scan(&id)
 	if err != nil {
@@ -134,7 +128,7 @@ func (s *userService) Create(u *User) error {
 	return nil
 }
 
-func (s *userService) ClippingsHasUpdate(uid int64, index int) (bool, error) {
+func (s *userService) ClippingsHasUpdate(uid int, index int) (bool, error) {
 
 	var count int
 	if err := s.DB.QueryRow("SELECT COUNT(*) FROM clippings WHERE created_by = $1", uid).Scan(&count); err != nil {
@@ -145,7 +139,7 @@ func (s *userService) ClippingsHasUpdate(uid int64, index int) (bool, error) {
 }
 
 // Clippings will take clippings that created by this user
-func (s *userService) Clippings(uid int64, take, from int) ([]*Clipping, error) {
+func (s *userService) Clippings(uid int, take, from int) ([]*Clipping, error) {
 
 	clippings := make([]*Clipping, 0)
 	if err := s.DB.Select(&clippings, "SELECT * FROM clippings WHERE created_by = $1 ORDER BY id DESC LIMIT $2 OFFSET $3", uid, take, from); err != nil {
@@ -163,7 +157,7 @@ func (s *userService) Clippings(uid int64, take, from int) ([]*Clipping, error) 
 }
 
 // Comments will return that published comment user created
-func (s *userService) Comments(uid int64, take, from int) ([]*Comment, error) {
+func (s *userService) Comments(uid int, take, from int) ([]*Comment, error) {
 
 	query := `
 		SELECT comments.id, comments.belongs_to, comments.content, clippings.id, clippings.content, clippings.book_id, clippings.page_at
@@ -181,7 +175,7 @@ func (s *userService) Comments(uid int64, take, from int) ([]*Comment, error) {
 	var comments []*Comment
 
 	for rows.Next() {
-		var commentID, commentBelongsTo, clippingID int64
+		var commentID, commentBelongsTo, clippingID int
 		var commentContent, clippingContent, clippingBookID, clippingPagtAt string
 		err := rows.Scan(&commentID, &commentBelongsTo, &commentContent, &clippingID, &clippingContent, &clippingBookID, &clippingPagtAt)
 		if err != nil {
@@ -206,7 +200,7 @@ func (s *userService) Comments(uid int64, take, from int) ([]*Comment, error) {
 	return comments, nil
 }
 
-func (u userService) Books(uid int64, take, from, after int) ([]string, error) {
+func (u userService) Books(uid int, take, from, after int) ([]string, error) {
 	var clippingDoubanID []string
 	// 根据 title 获取对应列表，然后需要查
 	err := db.DB.Select(
@@ -218,7 +212,7 @@ func (u userService) Books(uid int64, take, from, after int) ([]string, error) {
 	return clippingDoubanID, err
 }
 
-func (u userService) SessionValidated(uid int64) error {
+func (u userService) SessionValidated(uid int) error {
 	if _, err := db.DB.Exec("UPDATE users SET checked=true WHERE id=$1", uid); err != nil {
 		return err
 	}
@@ -266,4 +260,34 @@ func (u userService) Top(limit uint8) (*[]User, error) {
 	}
 
 	return &users, nil
+}
+
+func FetchTopUsers(limit int) ([]User, error) {
+	users := make([]User, 0)
+	var clippings []Clipping
+	err := conn.Model(&Clipping{}).
+		Select("created_by", "count(*) as c").
+		Group("created_by").
+		Order("c DESC").
+		Limit(limit).
+		Find(&clippings).
+		Error
+
+	if err != nil {
+		return users, err
+	}
+
+	userIDs := make([]int, len(clippings))
+
+	for i, c := range clippings {
+		userIDs[i] = c.CreatedBy
+	}
+
+	logrus.Println(userIDs)
+	err = conn.Model(&User{}).
+		Where("id in (?)", userIDs).
+		Find(&users).
+		Error
+
+	return users, err
 }

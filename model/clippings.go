@@ -13,29 +13,33 @@ import (
 
 // Clipping is a book clipping item
 type Clipping struct {
-	ID      int64  `json:"id" db:"id"`
+	ID      int    `json:"id" db:"id"`
 	Title   string `json:"title" db:"title"`
 	Content string `json:"content" db:"content"`
 	BookID  string `json:"bookId" db:"book_id"`
 	PageAt  string `json:"pageAt" db:"page_at"`
 	DataID  string `json:"dataId" db:"data_id"`
 	// user id
-	CreatedBy int64     `json:"createdBy" db:"created_by"`
+	CreatedBy int       `json:"createdBy" db:"created_by"`
 	CreatedAt time.Time `json:"createdAt" db:"created_at"`
 	UpdatedAt time.Time `json:"updatedAt" db:"updated_at"`
 	Sequence  int       `json:"seq" db:"seq"`
 }
 
-type ClippingID = int64
+func (Clipping) TableName() string {
+	return "clippings"
+}
+
+type ClippingID = int
 
 type ClippingService interface {
 	Create(clipping *Clipping) error
-	Comments(uid int64, take, from int) ([]*Comment, error)
-	HasCount(uid int64) (int, error)
+	Comments(uid int, take, from int) ([]*Comment, error)
+	HasCount(uid int) (int, error)
 	Load(c *Clipping) error
 	// 根据书名，获取对应的 clippings
-	ClippingsByBook(doubanID string, uid int64, take, from int) ([]*Clipping, error)
-	AssocClippingsWithBook(doubanID string, clippingTitle string, uid int64) error
+	ClippingsByBook(doubanID string, uid int, take, from int) ([]*Clipping, error)
+	AssocClippingsWithBook(doubanID string, clippingTitle string, uid int) error
 	HomelessBooks(limit, offset int) ([]string, error)
 }
 
@@ -50,10 +54,10 @@ func NewClippingService() ClippingService {
 }
 
 type existClipping struct {
-	ID int64 `json:"id"`
+	ID int `json:"id"`
 }
 
-func (s *clippingService) HasCount(uid int64) (int, error) {
+func (s *clippingService) HasCount(uid int) (int, error) {
 	var count int
 
 	if err := db.DB.Get(&count, "SELECT count(*) FROM clippings WHERE created_by=$1", uid); err != nil {
@@ -115,7 +119,7 @@ func (s *clippingService) Load(c *Clipping) error {
 }
 
 // Comments will return a set of comment that belongs to this clipping
-func (s *clippingService) Comments(clippingID int64, take, from int) ([]*Comment, error) {
+func (s *clippingService) Comments(clippingID int, take, from int) ([]*Comment, error) {
 
 	query := `
 		SELECT comments.id, comments.created_by, comments.content, users.id, users.name, users.avatar
@@ -132,7 +136,8 @@ func (s *clippingService) Comments(clippingID int64, take, from int) ([]*Comment
 	comments := make([]*Comment, 0)
 
 	for rows.Next() {
-		var commentID, userID, commentCreatedBy int64
+		var userID int
+		var commentID, commentCreatedBy int
 		var commentContent, userName, userAvatar string
 		err := rows.Scan(&commentID, &commentCreatedBy, &commentContent, &userID, &userName, &userAvatar)
 		if err != nil {
@@ -155,7 +160,7 @@ func (s *clippingService) Comments(clippingID int64, take, from int) ([]*Comment
 	return comments, nil
 }
 
-func (s *clippingService) ClippingsByBook(doubanID string, uid int64, take, from int) ([]*Clipping, error) {
+func (s *clippingService) ClippingsByBook(doubanID string, uid int, take, from int) ([]*Clipping, error) {
 	clippings := make([]*Clipping, 0)
 	err := db.DB.Select(
 		&clippings,
@@ -179,7 +184,7 @@ func (s *clippingService) ClippingsByBook(doubanID string, uid int64, take, from
 }
 
 // AssocClippingsWithBook 链接 clippings title and douban id
-func (s *clippingService) AssocClippingsWithBook(doubanID string, clippingTitle string, uid int64) error {
+func (s *clippingService) AssocClippingsWithBook(doubanID string, clippingTitle string, uid int) error {
 	logrus.Println("lalala", doubanID, clippingTitle, uid)
 	// TODO: 自己改自己的，不要影响别人的笔记，这里暂时是全局改变
 	_, err := db.DB.Exec("UPDATE clippings SET book_id = $1 WHERE title = $2", doubanID, clippingTitle)

@@ -6,6 +6,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/kataras/iris/v12"
 	"github.com/kataras/iris/v12/mvc"
+	"github.com/sirupsen/logrus"
 )
 
 type PublicAPIHandler struct {
@@ -20,6 +21,7 @@ type getTopResponse struct {
 }
 
 func (p *PublicAPIHandler) GetTop() mvc.Response {
+	logrus.Println(p.BookService)
 	books, err := p.BookService.Top(uint8(10))
 
 	if err != nil {

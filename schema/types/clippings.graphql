@@ -1,0 +1,16 @@
+input ClippingInput {
+  title: String!
+  content: String!
+  bookID: String!
+  pageAt: String!
+  createdAt: String!
+}
+
+type Clipping {
+  id: Int!
+  title: String!
+  content: String!
+  bookID: String!
+  pageAt: String!
+  createdAt: String!
+}

@@ -66,7 +66,7 @@ func (suite *UserClippingTestSuite) TestCreateClippings() {
 		clippings = append(clippings, l)
 
 		expectedClipping = append(expectedClipping, model.Clipping{
-			// ID:        int64(i),
+			// ID:        int(i),
 			Title:     l.Title,
 			Content:   l.Content,
 			BookID:    l.BookID,

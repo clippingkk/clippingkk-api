@@ -4,9 +4,16 @@ package schema
 import (
 	"bytes"
 	"context"
+
+	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/model"
 )
 
 type QueryResolver struct{}
+
+var userService = model.NewUserService(db.DB)
+var mailService = model.NewMailService()
+var clippingsService = model.NewClippingService()
 
 type queryResolverPayload struct {
 	Offset *int32
@@ -26,7 +33,7 @@ func (_ *QueryResolver) Book(ctx context.Context, args queryResolverPayload) *bo
 func String() string {
 	buf := bytes.Buffer{}
 	for _, name := range AssetNames() {
-		b := MustAsset(name)
+		b, _ := Asset(name)
 		buf.Write(b)
 
 		// Add a newline if the file does not end in a newline.

@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/kataras/iris/v12"
 )
 

@@ -13,3 +13,4 @@ vendor/
 .idea
 .data
 schema/bindata.go
+.vscode

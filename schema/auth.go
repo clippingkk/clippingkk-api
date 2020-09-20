@@ -1,0 +1,150 @@
+package schema
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/utils"
+	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/go-redis/redis"
+	"github.com/gofrs/uuid"
+	"github.com/jrallison/go-workers"
+	"github.com/sirupsen/logrus"
+)
+
+type authArgs struct {
+	Email string
+	Pwd   string
+}
+
+type userResponse struct {
+	user model.User
+}
+
+type authResponse struct {
+	user model.User
+}
+
+type signupPayload struct {
+	Payload struct {
+		Email       string
+		Password    string
+		Name        string
+		AvatarUrl   string
+		FingerPrint string
+	}
+}
+
+func getUserRequestLimitRedisKey(fp string) string {
+	return fmt.Sprintf("auth:signup:count:%s", fp)
+}
+
+func getUserIDBy(code string) string {
+	return fmt.Sprintf("auth:signup:mail:%s", code)
+}
+
+func (_ *QueryResolver) Signup(ctx context.Context, payload signupPayload) (authResponse, error) {
+	args := payload.Payload
+	var fpRequestCount int
+	if err := db.Redis.Get(getUserRequestLimitRedisKey(args.FingerPrint)).Scan(&fpRequestCount); err == redis.Nil {
+		fpRequestCount = 0
+	}
+
+	res := authResponse{}
+
+	if fpRequestCount > 3 && !config.IsDev {
+		return res, errors.New("too many request")
+	}
+
+	user := &model.User{
+		Name:   args.Name,
+		Email:  args.Email,
+		Pwd:    args.Password,
+		Avatar: args.AvatarUrl,
+	}
+
+	if err := userService.Create(user); err != nil {
+		return res, err
+	}
+
+	u, _ := uuid.NewV4()
+	code := u.String()
+
+	go func() {
+		db.Redis.Set(getUserIDBy(code), user.ID, time.Hour*3*24)
+		if err := mailService.Send(args.Email, code); err != nil {
+			logrus.Println("send mail error with: ", err.Error())
+		}
+		logrus.Println("sent mail success")
+	}()
+
+	db.Redis.Incr(getUserRequestLimitRedisKey(args.FingerPrint))
+	go db.Redis.Expire(getUserRequestLimitRedisKey(args.FingerPrint), time.Hour*24)
+
+	logrus.Println(user.ID)
+	// 24h 后如果未认证则删除账户
+	jid, err := workers.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "Add", time.Now().Add(time.Hour*24), user.ID)
+	logrus.Println("gogogo", jid, err)
+	res.user = *user
+	return res, nil
+}
+
+func (_ *QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, error) {
+	u := &model.User{
+		Email: args.Email,
+		Pwd:   args.Pwd,
+	}
+
+	resp := authResponse{}
+
+	if err := userService.Auth(u); err != nil {
+		return resp, err
+	}
+
+	resp.user = *u
+	return resp, nil
+}
+
+func (a authResponse) Token() string {
+	token, _ := utils.TokenGenerator(a.user.ID)
+	return token
+}
+func (a authResponse) User() userResponse {
+	return userResponse{
+		user: a.user,
+	}
+}
+
+func (u userResponse) ID() int32 {
+	return int32(u.user.ID)
+}
+
+func (u userResponse) Name() string {
+	return u.user.Name
+}
+func (u userResponse) Email() string {
+	return u.user.Email
+}
+func (u userResponse) Password() string {
+	return ""
+}
+func (u userResponse) Avatar() string {
+	return u.user.Avatar
+}
+func (u userResponse) Checked() bool {
+	return u.user.Checked
+}
+func (u userResponse) CreatedAt() string {
+	return u.user.CreatedAt.Format(time.RFC3339)
+}
+func (u userResponse) UpdatedAt() string {
+	return u.user.UpdatedAt.Format(time.RFC3339)
+}
+func (u userResponse) WechatOpenID() string {
+	return ""
+}

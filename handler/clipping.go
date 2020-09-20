@@ -56,7 +56,7 @@ func (h *ClippingHandler) GetBookBy(doubanID string) mvc.Response {
 }
 
 func (h *ClippingHandler) GetBy(id model.ClippingID) mvc.Response {
-	cid, err := h.Ctx.Params().GetInt64("param1")
+	cid, err := h.Ctx.Params().GetInt("param1")
 	if err != nil {
 		return mvc.Response{
 			Code:   http.StatusBadRequest,
@@ -199,7 +199,7 @@ func (h *ClippingHandler) PostMultipCreate(jwtUid model.UserID) output {
 	return NewJSONOutput(http.StatusOK, nil, results)
 }
 
-func (h *ClippingHandler) GetBooksBy(id int64) output {
+func (h *ClippingHandler) GetBooksBy(id int) output {
 	take, _ := h.Ctx.URLParamInt("take")
 	from, _ := h.Ctx.URLParamInt("from")
 	after, _ := h.Ctx.URLParamInt("after")

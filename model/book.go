@@ -262,9 +262,73 @@ func (b bookService) Top(limit uint8) (*[]Book, error) {
 	return &books, nil
 }
 
+func FetchTopBooks(limit int) (books []Book, err error) {
+	top10bookIDs := make([]top10bookWithCount, 0)
+
+	err = conn.Model(&Clipping{}).
+		Where("book_id != ?", "0").
+		Order("c DESC").
+		Limit(limit).
+		Group("book_id").
+		Select("book_id", "count(*) as c").
+		Scan(&top10bookIDs).
+		Error
+
+	if err != nil {
+		return
+	}
+
+	bookIDs := make([]string, len(top10bookIDs))
+	for i, b := range top10bookIDs {
+		bookIDs[i] = b.BookID
+	}
+
+	err = conn.Model(&Book{}).
+		Where("douban_id in (?)", bookIDs).
+		Find(&books).
+		Error
+	return
+}
+
 // GetNoImages()
 // 返回值是 douban_id
 func (b bookService) GetNoImages() (result []string, err error) {
 	err = db.DB.Select(&result, "SELECT douban_id FROM books WHERE image NOT LIKE $1 and douban_id != '' and douban_id != '0' limit 300", "clippingkk%")
 	return
+}
+
+func FetchBookIDBy(userID int, limit int, offset int) ([]string, error) {
+	result := make([]Clipping, 0)
+	err := conn.Model(&Clipping{}).Distinct("book_id").
+		Where("created_by = ?", userID).
+		Order("id DESC").
+		Limit(limit).
+		Offset(offset).
+		Select("id, book_id").
+		Scan(&result).
+		Error
+
+	resp := make([]string, len(result))
+	for index, r := range result {
+		resp[index] = r.BookID
+	}
+
+	if err != nil {
+		return resp, err
+	}
+
+	return resp, nil
+}
+
+func FetchClippingsByBook(userID int, doubanBookID string, limit, offset int) ([]Clipping, error) {
+	result := make([]Clipping, 0)
+	err := conn.
+		Where("created_by = ?", userID).
+		Where("book_id = ?", doubanBookID).
+		Order("id DESC").
+		Limit(limit).
+		Offset(offset).
+		Find(&result).
+		Error
+	return result, err
 }

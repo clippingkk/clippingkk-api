@@ -8,9 +8,9 @@ import (
 
 // Comment is a sub content that belongs to a clip
 type Comment struct {
-	ID        int64    `json:"id"`
-	BelongsTo int64    `json:"belongsTo" db:"belongs_to"`
-	CreatedBy int64    `json:"createdBy" db:"created_by"`
+	ID        int      `json:"id"`
+	BelongsTo int      `json:"belongsTo" db:"belongs_to"`
+	CreatedBy int      `json:"createdBy" db:"created_by"`
 	Content   string   `json:"content" db:"content"`
 	Author    User     `json:"author"`
 	Clipping  Clipping `json:"clipping"`
@@ -33,7 +33,7 @@ func (s commentService) Create(c *Comment) error {
 		return errors.New("column should not be empty")
 	}
 
-	var id int64
+	var id int
 	if err := db.DB.QueryRow("INSERT INTO comments(belongs_to, created_by, content) VALUES($1, $2, $3) RETURNING id").Scan(&id); err != nil {
 		return err
 	}

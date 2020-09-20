@@ -98,22 +98,8 @@ func GetApp() *iris.Application {
 		SigningMethod: jwt.SigningMethodHS256,
 	})
 
-	clippingService := model.NewClippingService()
-	commentService := model.NewCommentService()
-	mailService := model.NewMailService()
-	versionService := model.NewVersionService(dbInstance)
-	imageService := model.NewImageService()
-	bookService := model.NewBookService()
-	githubService := model.NewGithubService()
-	userService := model.NewUserService(dbInstance)
-	wechatService := model.NewWechatService(db.Redis, userService)
-	searchService := model.NewSearchService()
-
 	auth := mvc.New(app.Party("/api/auth"))
 	auth.Handle(new(UserHandler))
-
-	status := mvc.New(app.Party("/api/monitor"))
-	status.Handle(new(StatusHandler))
 
 	clipping := mvc.New(app.Party("/api/clippings"))
 	clipping.Router.Use(jwtHandler.Serve)
@@ -147,12 +133,13 @@ func GetApp() *iris.Application {
 	graphql.Router.Use(jwtHandler.Serve)
 	graphql.Register(middleware.AuthToken)
 	graphql.Handle(new(GraphqlHandler))
-	app.Handle(http.MethodGet, "/graphql", graphqlPlayground)
 
 	version := mvc.New(app.Party("/api/version"))
 	version.Handle(new(VersionHandler))
 
-	public := mvc.New(app.Party("/api/public"))
+	pbParty := app.Party("/api/public")
+
+	public := mvc.New(pbParty)
 	public.Router.Use(iris.Cache(time.Hour))
 	public.Handle(new(PublicAPIHandler))
 
@@ -164,7 +151,24 @@ func GetApp() *iris.Application {
 		ctx.JSON(app.GetRoutes())
 	})
 
-	for _, v := range []*mvc.Application{status, clipping, book, comment, misc, search, mp, graphql, version, public, picsumPhotos, auth} {
+	// var setup = func (m *mvc.Application) {
+
+	// 	m.Configure(
+
+	// 	)
+	// }
+	clippingService := model.NewClippingService()
+	commentService := model.NewCommentService()
+	mailService := model.NewMailService()
+	versionService := model.NewVersionService(dbInstance)
+	imageService := model.NewImageService()
+	bookService := model.NewBookService()
+	githubService := model.NewGithubService()
+	userService := model.NewUserService(dbInstance)
+	wechatService := model.NewWechatService(db.Redis, userService)
+	searchService := model.NewSearchService()
+
+	for _, v := range []*mvc.Application{clipping, book, comment, misc, search, mp, graphql, version, public, picsumPhotos, auth} {
 		v.Register(
 			userService,
 			clippingService,
@@ -178,6 +182,10 @@ func GetApp() *iris.Application {
 			searchService,
 		)
 	}
+
+	mvc.Configure(pbParty, func(a *mvc.Application) {
+		a.Register(bookService)
+	})
 
 	return app
 }

@@ -6,13 +6,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strconv"
 
 	"github.com/clippingkk/clippingkk-api/config"
 	jwt "github.com/dgrijalva/jwt-go"
+	"github.com/sirupsen/logrus"
 )
 
 type JWTContent struct {
-	ID string
+	ID int
 }
 
 func Sha256Encode(pwd string) string {
@@ -22,9 +24,9 @@ func Sha256Encode(pwd string) string {
 }
 
 // TokenGenerator will generator a jwt by user id
-func TokenGenerator(id int64) (string, error) {
+func TokenGenerator(id int) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"id": id,
+		"id": strconv.Itoa(id),
 	})
 
 	return token.SignedString([]byte(config.JWTSecret))
@@ -32,13 +34,9 @@ func TokenGenerator(id int64) (string, error) {
 
 func TokenParser(tokenString string) (JWTContent, error) {
 	tokenContent := JWTContent{
-		ID: "-1",
+		ID: -1,
 	}
-
-	if config.IsDev {
-		tokenContent.ID = "6"
-		return tokenContent, nil
-	}
+	logrus.Println(tokenString)
 
 	if tokenString == "" {
 		return tokenContent, errors.New("Token not in the request header")
@@ -47,7 +45,7 @@ func TokenParser(tokenString string) (JWTContent, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("Unexpected signing method: %v", token.Header["alg"])
 		}
-		return config.JWTSecret, nil
+		return []byte(config.JWTSecret), nil
 	})
 
 	if err != nil {
@@ -56,7 +54,18 @@ func TokenParser(tokenString string) (JWTContent, error) {
 
 	claims, ok := token.Claims.(jwt.MapClaims)
 	if ok && token.Valid {
-		tokenContent.ID = claims["id"].(string)
+		idStr, parsedOk := claims["id"].(string)
+		if !parsedOk {
+			return tokenContent, errors.New("pased failed")
+		}
+
+		id, err := strconv.Atoi(idStr)
+
+		if err != nil {
+			return tokenContent, err
+		}
+
+		tokenContent.ID = id
 		return tokenContent, nil
 	}
 

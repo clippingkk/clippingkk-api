@@ -156,7 +156,7 @@ func (h *UserHandler) PostSignup() mvc.Response {
 }
 
 func (h *UserHandler) GetVerifyBy(code string) output {
-	var userID int64
+	var userID int
 	if strings.Contains(code, "&") {
 		code = strings.Split(code, "&")[0]
 	}
@@ -188,7 +188,7 @@ type profileResponse struct {
 	Clippings     []*model.Clipping `json:"clippings"`
 }
 
-func (h *UserHandler) GetBy(id int64) output {
+func (h *UserHandler) GetBy(id int) output {
 	user := &model.User{
 		ID: id,
 	}
