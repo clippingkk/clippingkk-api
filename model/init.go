@@ -1,6 +1,8 @@
 package model
 
 import (
+	"time"
+
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/sirupsen/logrus"
 	"gorm.io/driver/postgres"
@@ -15,14 +17,20 @@ type Tabler interface {
 }
 
 func init() {
-	db, err := gorm.Open(postgres.Open(config.DBConnectionURL), &gorm.Config{
+	db, err := gorm.Open(postgres.New(postgres.Config{
+		DSN:                  config.DBConnectionURL,
+		PreferSimpleProtocol: true,
+	}), &gorm.Config{
 		Logger: logger.Default.LogMode(logger.Info),
 	})
 	if err != nil {
 		logrus.Panicln(err)
 	}
 
-	conn = db
+	sqlDB, err := db.DB()
+	sqlDB.SetMaxIdleConns(10)
+	sqlDB.SetMaxOpenConns(100)
+	sqlDB.SetConnMaxLifetime(time.Hour)
 }
 
 func Clean() {

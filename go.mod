@@ -1,8 +1,9 @@
 module github.com/clippingkk/clippingkk-api
 
 require (
+	github.com/CloudyKit/jet/v4 v4.1.0 // indirect
 	github.com/Joker/hpp v1.0.0 // indirect
-	github.com/aliyun/alibaba-cloud-sdk-go v1.61.486
+	github.com/aliyun/alibaba-cloud-sdk-go v1.61.506
 	github.com/bitly/go-simplejson v0.5.0 // indirect
 	github.com/bmizerany/assert v0.0.0-20160611221934-b7ed37b82869 // indirect
 	github.com/certifi/gocertifi v0.0.0-20200211180108-c7c1fbc02894 // indirect
@@ -14,11 +15,11 @@ require (
 	github.com/gin-gonic/gin v1.6.3
 	github.com/go-redis/redis v6.15.9+incompatible
 	github.com/go-redis/redis/v7 v7.4.0
-	github.com/gofrs/uuid v3.2.0+incompatible
-	github.com/google/go-cmp v0.5.1 // indirect
+	github.com/gofrs/uuid v3.3.0+incompatible
+	github.com/google/go-cmp v0.5.2 // indirect
 	github.com/graph-gophers/graphql-go v0.0.0-20200819123640-3b5ddcd884ae
 	github.com/iris-contrib/middleware/cors v0.0.0-20200913183508-5d1bed0e6ea4
-	github.com/iris-contrib/middleware/jwt v0.0.0-20200810001613-32cf668f999f
+	github.com/iris-contrib/middleware/jwt v0.0.0-20200913183508-5d1bed0e6ea4
 	github.com/jackc/pgproto3/v2 v2.0.4 // indirect
 	github.com/jmespath/go-jmespath v0.4.0 // indirect
 	github.com/jmoiron/sqlx v1.2.0
@@ -37,6 +38,7 @@ require (
 	github.com/orfjackal/nanospec.go v0.0.0-20120727230329-de4694c1d701 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/qiniu/api.v7/v7 v7.6.0
+	github.com/ryanuber/columnize v2.1.0+incompatible // indirect
 	github.com/satori/go.uuid v1.2.0
 	github.com/sirupsen/logrus v1.6.0
 	github.com/stretchr/testify v1.6.1
@@ -44,7 +46,7 @@ require (
 	github.com/yudai/pp v2.0.1+incompatible // indirect
 	golang.org/x/xerrors v0.0.0-20200804184101-5ec99f83aff1 // indirect
 	google.golang.org/appengine v1.6.6 // indirect
-	gopkg.in/check.v1 v1.0.0-20200227125254-8fa46927fb4f // indirect
+	gopkg.in/check.v1 v1.0.0-20200902074654-038fdea0a05b // indirect
 	gopkg.in/go-playground/validator.v9 v9.31.0
 	gorm.io/driver/postgres v1.0.1
 	gorm.io/gorm v1.20.1
