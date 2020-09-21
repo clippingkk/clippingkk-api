@@ -107,6 +107,10 @@ func (_ *QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, 
 		return resp, err
 	}
 
+	if !u.Checked {
+		return resp, errors.New("please check email to finish signup")
+	}
+
 	resp.user = *u
 	return resp, nil
 }
@@ -128,6 +132,9 @@ func (*QueryResolver) Me(ctx context.Context, args meArgs) (userResponse, error)
 
 	if err != nil {
 		return resp, err
+	}
+	if !u.Checked {
+		return resp, errors.New("please check email to finish signup")
 	}
 
 	resp.user = u

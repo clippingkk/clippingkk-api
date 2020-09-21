@@ -119,7 +119,6 @@ func (s imageService) Upload(url string, filename string) (string, error) {
 }
 
 func (s imageService) UploadImage(file io.Reader, filename string, size int64) (string, error) {
-
 	pathName := fmt.Sprintf("clippingkk/%s", filename)
 
 	uploader := s.getUploader()

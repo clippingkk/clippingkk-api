@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"github.com/clippingkk/clippingkk-api/model"
 	validator "gopkg.in/go-playground/validator.v9"
 )
 
@@ -30,6 +31,7 @@ func NewJSONOutput(status int, err error, data interface{}) output {
 }
 
 var validate *validator.Validate
+var imageService = model.NewImageService()
 
 func NewValidator() {
 	validate = validator.New()

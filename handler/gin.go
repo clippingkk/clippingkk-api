@@ -100,6 +100,7 @@ func SetupGinRoutes() *gin.Engine {
 		relayHandler.ServeHTTP(c.Writer, c.Request.WithContext(ctx))
 	})
 	h.GET("/api/v1/mp/qrcode", AuthMiddleware, GetQRCode)
+	h.POST("/api/v1/misc/upload", AuthMiddleware, postUploadImage)
 
 	return h
 }
