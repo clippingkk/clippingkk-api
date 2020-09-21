@@ -1,4 +1,236 @@
 
+<a name="2.0.1"></a>
+## [2.0.1](https://github.com/clippingkk/clippingkk-api/compare/2.0.0...2.0.1) (2020-09-21)
+
+### Fix
+
+* **db:** try to fix connect issue
+
+
+<a name="2.0.0"></a>
+## [2.0.0](https://github.com/clippingkk/clippingkk-api/compare/1.4.14...2.0.0) (2020-09-20)
+
+### Feat
+
+* **deps:** upgrade deps
+* **graphql:** finished api
+* **pg:** update pg
+
+### Fix
+
+* **ci:** update ci go version
+* **main:** fix main page
+
+
+<a name="1.4.14"></a>
+## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.14) (2020-08-04)
+
+### Feat
+
+* **douban:** fetch large image in douban book
+
+
+<a name="1.4.13"></a>
+## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.13) (2020-07-28)
+
+
+<a name="1.4.12"></a>
+## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.12) (2020-07-28)
+
+### Fix
+
+* **clipping:** fix sql
+
+
+<a name="1.4.11"></a>
+## [1.4.11](https://github.com/clippingkk/clippingkk-api/compare/1.4.10...1.4.11) (2020-07-28)
+
+### Fix
+
+* **book:** fix delete query
+
+
+<a name="1.4.10"></a>
+## [1.4.10](https://github.com/clippingkk/clippingkk-api/compare/1.4.9...1.4.10) (2020-07-28)
+
+### Fix
+
+* **book:** remove duplicated book fetching
+
+
+<a name="1.4.9"></a>
+## [1.4.9](https://github.com/clippingkk/clippingkk-api/compare/1.4.8...1.4.9) (2020-07-28)
+
+### Fix
+
+* **deps:** fix qiniu deps
+
+
+<a name="1.4.8"></a>
+## [1.4.8](https://github.com/clippingkk/clippingkk-api/compare/1.4.7...1.4.8) (2020-07-28)
+
+### Fix
+
+* **deps:** update deps
+* **deps:** fix deps
+
+
+<a name="1.4.7"></a>
+## [1.4.7](https://github.com/clippingkk/clippingkk-api/compare/1.4.6...1.4.7) (2020-07-27)
+
+### Fix
+
+* **book:** fix sql error
+
+
+<a name="1.4.6"></a>
+## [1.4.6](https://github.com/clippingkk/clippingkk-api/compare/1.4.5...1.4.6) (2020-07-27)
+
+### Chore
+
+* **deps:** bump github.com/aliyun/alibaba-cloud-sdk-go
+
+### Fix
+
+* **book:** allow empty book
+* **book:** filter invalid books
+* **deps:** prune deps
+
+### Pull Requests
+
+* Merge pull request [#67](https://github.com/clippingkk/clippingkk-api/issues/67) from clippingkk/dependabot/go_modules/github.com/aliyun/alibaba-cloud-sdk-go-1.61.246
+
+
+<a name="1.4.5"></a>
+## [1.4.5](https://github.com/clippingkk/clippingkk-api/compare/1.4.4...1.4.5) (2020-06-14)
+
+### Fix
+
+* **book:** fix book sql
+
+
+<a name="1.4.4"></a>
+## [1.4.4](https://github.com/clippingkk/clippingkk-api/compare/1.4.3...1.4.4) (2020-06-14)
+
+### Feat
+
+* **book:** add api for update book image
+
+
+<a name="1.4.3"></a>
+## [1.4.3](https://github.com/clippingkk/clippingkk-api/compare/1.4.2...1.4.3) (2020-06-14)
+
+### Feat
+
+* **books:** add limit as params in request
+
+
+<a name="1.4.2"></a>
+## [1.4.2](https://github.com/clippingkk/clippingkk-api/compare/1.4.1...1.4.2) (2020-06-14)
+
+### Perf
+
+* **douban:** remove lock
+
+
+<a name="1.4.1"></a>
+## [1.4.1](https://github.com/clippingkk/clippingkk-api/compare/1.4.0...1.4.1) (2020-06-14)
+
+### Fix
+
+* **book:** fix book fetch
+
+
+<a name="1.4.0"></a>
+## [1.4.0](https://github.com/clippingkk/clippingkk-api/compare/1.3.25...1.4.0) (2020-06-13)
+
+### Feat
+
+* **public:** add cache for public api
+* **public:** add public api
+
+### Fix
+
+* **book:** fix sync book response error
+
+### Refactor
+
+* **book:** refactor douban book fetch method
+
+
+<a name="1.3.25"></a>
+## [1.3.25](https://github.com/clippingkk/clippingkk-api/compare/1.3.24...1.3.25) (2020-06-12)
+
+### Fix
+
+* **ci:** fix ci env
+
+
+<a name="1.3.24"></a>
+## [1.3.24](https://github.com/clippingkk/clippingkk-api/compare/1.3.23...1.3.24) (2020-06-12)
+
+### Feat
+
+* **graphql:** add admin permission
+
+
+<a name="1.3.23"></a>
+## [1.3.23](https://github.com/clippingkk/clippingkk-api/compare/1.3.22...1.3.23) (2020-06-12)
+
+### Feat
+
+* **homeless:** 新增 API 去获取无家可归的数目及更新
+
+### Fix
+
+* **cros:** fix cros and disable some function in dev
+
+
+<a name="1.3.22"></a>
+## [1.3.22](https://github.com/clippingkk/clippingkk-api/compare/1.3.21...1.3.22) (2020-06-10)
+
+### Fix
+
+* **book:** fix fetch books args
+
+
+<a name="1.3.21"></a>
+## [1.3.21](https://github.com/clippingkk/clippingkk-api/compare/1.3.20...1.3.21) (2020-06-10)
+
+### Feat
+
+* **books:** 新增书籍批量获取接口
+* **config:** add redis pass
+
+
+<a name="1.3.20"></a>
+## [1.3.20](https://github.com/clippingkk/clippingkk-api/compare/1.3.19...1.3.20) (2020-06-08)
+
+### Fix
+
+* **book:** fix book fetcher
+
+
+<a name="1.3.19"></a>
+## [1.3.19](https://github.com/clippingkk/clippingkk-api/compare/1.3.18...1.3.19) (2020-06-07)
+
+### Fix
+
+* **worker:** add delay for douban fetcher
+
+
+<a name="1.3.18"></a>
+## [1.3.18](https://github.com/clippingkk/clippingkk-api/compare/1.3.16...1.3.18) (2020-06-02)
+
+### Chore
+
+* **changelog:** update changelog
+
+### Feat
+
+* **auth:** add created_at and updated_at in user info
+
+
 <a name="1.3.16"></a>
 ## [1.3.16](https://github.com/clippingkk/clippingkk-api/compare/1.3.17...1.3.16) (2020-04-19)
 
