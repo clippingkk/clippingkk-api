@@ -2,6 +2,8 @@ package schema
 
 import (
 	"context"
+	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -15,6 +17,7 @@ import (
 	"github.com/gofrs/uuid"
 	"github.com/jrallison/go-workers"
 	"github.com/sirupsen/logrus"
+	"gorm.io/gorm"
 )
 
 type authArgs struct {
@@ -113,6 +116,61 @@ func (_ *QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, 
 
 	resp.user = *u
 	return resp, nil
+}
+
+type mpAuthArgs struct {
+	Code string
+}
+
+func (*QueryResolver) MpAuth(ctx context.Context, args mpAuthArgs) (authResponse, error) {
+	res := authResponse{}
+	resp, err := wechatService.Login(args.Code)
+	if err != nil {
+		return res, err
+	}
+	external, err := wechatService.Load(resp.OpenID)
+
+	if err != nil && err == sql.ErrNoRows {
+		external.WechatOpenID = resp.OpenID
+		buf, _ := json.Marshal(resp)
+		external.WechatUser = buf
+		if err := external.CreateWechat(); err != nil {
+			return res, err
+		}
+	}
+
+	user := &model.User{
+		ID: external.UserID,
+	}
+	if err := user.LoadByID(external.UserID); err != nil {
+		logrus.Println(err)
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			logrus.Errorln(err)
+			return res, err
+		}
+
+		user = &model.User{
+			Name:      "NULL",
+			Email:     "wechat.mp." + external.WechatOpenID + "@clippingkk.annatarhe.com",
+			Pwd:       "not_allow_to_login",
+			Avatar:    "null",
+			CreatedAt: time.Now(),
+			Checked:   true,
+			UpdatedAt: time.Now(),
+		}
+
+		if err := user.Create(); err != nil {
+			logrus.Errorln(err)
+			return res, err
+		}
+
+		external.UserID = user.ID
+		if err := wechatService.BindByOpenID(external); err != nil {
+			return res, err
+		}
+	}
+	res.user = *user
+	return res, nil
 }
 
 type meArgs struct {

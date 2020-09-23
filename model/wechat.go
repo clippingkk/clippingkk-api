@@ -11,7 +11,6 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
-	"github.com/go-redis/redis/v7"
 	"github.com/sirupsen/logrus"
 )
 
@@ -50,7 +49,7 @@ type WechatLoginResponse struct {
 	ErrMsg     string `json:"errmsg"`
 }
 
-func NewWechatService(cache *redis.Client) WechatService {
+func NewWechatService() WechatService {
 	return &wechatService{
 		accessKey: "wechat:accessToken",
 	}

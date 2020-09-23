@@ -19,7 +19,7 @@ func cancelWechatBind(msg *workers.Msg) {
 	}
 
 	// TODO: 解绑
-	wechatService := model.NewWechatService(db.Redis)
+	wechatService := model.NewWechatService()
 
 	if err := wechatService.UnbindByEmail(email); err != nil {
 		raven.CaptureErrorAndWait(err, nil)

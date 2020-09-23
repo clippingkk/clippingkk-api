@@ -13,6 +13,7 @@ type QueryResolver struct{}
 var userService = model.NewUserService(db.DB)
 var mailService = model.NewMailService()
 var clippingsService = model.NewClippingService()
+var wechatService = model.NewWechatService()
 
 type queryResolverPayload struct {
 	Offset *int32

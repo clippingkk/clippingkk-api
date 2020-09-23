@@ -3,7 +3,6 @@ package handler
 import (
 	"net/http"
 
-	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/gin-gonic/gin"
 	"github.com/kataras/iris/v12"
@@ -15,7 +14,7 @@ type MPHandler struct {
 	WechatService model.WechatService
 }
 
-var wechatService = model.NewWechatService(db.Redis)
+var wechatService = model.NewWechatService()
 
 func (m MPHandler) GetQrcode() mvc.Response {
 	scene := m.Ctx.URLParam("scene")

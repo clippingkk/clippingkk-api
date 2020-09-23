@@ -20,6 +20,7 @@ input PaginationLegacy {
 
 type Query {
   auth(email: String!, pwd: String!): AuthResponse!
+  mpAuth(code: String!): AuthResponse!
   books(pagination: PaginationLegacy): [Book!]!
   book(id: Int!, pagination: PaginationLegacy): Book!
   public(): PublicData!

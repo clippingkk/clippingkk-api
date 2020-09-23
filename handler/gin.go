@@ -92,6 +92,7 @@ func SetupGinRoutes() *gin.Engine {
 					ErrorCode:    http.StatusUnauthorized,
 					ErrorMessage: err.Error(),
 				})
+				return
 			}
 			userID = content.ID
 		}

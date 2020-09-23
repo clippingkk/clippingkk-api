@@ -300,9 +300,10 @@ func (u *User) Create() error {
 	if result.Error != nil {
 		return result.Error
 	}
-
-	u.ID = u.ID
 	return nil
+}
+func (u *User) LoadByID(id int) error {
+	return conn.Where("id = ?", id).Find(u).Error
 }
 
 func (u *User) LoadByEmail() error {

@@ -4,6 +4,7 @@ import (
 	"flag"
 
 	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/jrallison/go-workers"
 )
 
@@ -15,6 +16,8 @@ const (
 )
 
 func InitWorker() {
+	db.InitDB()
+	db.InitRedis()
 	workers.Configure(map[string]string{
 		// location of redis instance
 		"server":   config.RedisHost,
