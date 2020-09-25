@@ -2,17 +2,16 @@ package model
 
 import (
 	"github.com/clippingkk/clippingkk-api/db"
-	"github.com/jmoiron/sqlx/types"
 )
 
 type ExternalAccount struct {
-	ID                int            `json:"id" db:"id"`
-	UserID            int            `json:"user_id" db:"user_id"`
-	WechatOpenID      string         `json:"wechat_openid" db:"wechat_openid"`
-	WechatUnionID     string         `json:"wechat_unionid" db:"wechat_unionid"`
-	GithubAccessToken string         `json:"github_access_token" db:"github_access_token"`
-	GithubUser        types.JSONText `json:"-" db:"github_user"`
-	WechatUser        types.JSONText `json:"-" db:"wechat_user"`
+	ID                int    `json:"id" gorm:"column:id"`
+	UserID            int    `json:"user_id" gorm:"column:user_id"`
+	WechatOpenID      string `json:"wechat_openid" gorm:"column:wechat_openid"`
+	WechatUnionID     string `json:"wechat_unionid" gorm:"column:wechat_unionid"`
+	GithubAccessToken string `json:"github_access_token" gorm:"column:github_access_token"`
+	GithubUser        string `json:"-" gorm:"column:github_user"`
+	WechatUser        string `json:"-" gorm:"column:wechat_user"`
 }
 
 type GithubService interface {
@@ -47,4 +46,8 @@ func (externalAcc *ExternalAccount) Create() error {
 func (externalAcc *ExternalAccount) CreateWechat() error {
 	_, err := db.DB.NamedExec("INSERT INTO external_accounts(user_id, wechat_openid, wechat_user) VALUES(:user_id, :wechat_openid, :wechat_user)", externalAcc)
 	return err
+}
+
+func (externalAcc *ExternalAccount) LoadByUserID() error {
+	return conn.Where("user_id = ?", externalAcc.UserID).Find(externalAcc).Error
 }

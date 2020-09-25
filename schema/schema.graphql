@@ -26,6 +26,8 @@ type Query {
   public(): PublicData!
   me(id: Int!): User!
   clipping(id: Int!): Clipping!
+
+  wechatBindKey(): String!
 }
 
 type Mutation {
@@ -34,4 +36,5 @@ type Mutation {
 
   syncHomelessBook(title: String!, doubanID: String!): Boolean
   syncBooksImage: [String!]
+  wechatBindByKey(key: String!): AuthResponse!
 }

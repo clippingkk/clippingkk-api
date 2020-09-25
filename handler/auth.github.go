@@ -226,7 +226,7 @@ func (h *UserHandler) PostGithub() output {
 	ea := &model.ExternalAccount{
 		UserID:            user.ID,
 		GithubAccessToken: githubRespJson.AccessToken,
-		GithubUser:        githubUserBuf,
+		GithubUser:        string(githubUserBuf),
 	}
 
 	if err := ea.Create(); err != nil {

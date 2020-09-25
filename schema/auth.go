@@ -3,9 +3,12 @@ package schema
 import (
 	"context"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
@@ -133,7 +136,7 @@ func (*QueryResolver) MpAuth(ctx context.Context, args mpAuthArgs) (authResponse
 	if err != nil && err == sql.ErrNoRows {
 		external.WechatOpenID = resp.OpenID
 		buf, _ := json.Marshal(resp)
-		external.WechatUser = buf
+		external.WechatUser = string(buf)
 		if err := external.CreateWechat(); err != nil {
 			return res, err
 		}
@@ -234,8 +237,19 @@ func (u userResponse) CreatedAt() string {
 func (u userResponse) UpdatedAt() string {
 	return u.user.UpdatedAt.Format(time.RFC3339)
 }
-func (u userResponse) WechatOpenID() string {
-	return ""
+func (u userResponse) WechatOpenID() (string, error) {
+	ea := &model.ExternalAccount{
+		UserID: u.user.ID,
+	}
+
+	if err := ea.LoadByUserID(); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return "", nil
+		}
+		return "", err
+	}
+
+	return ea.WechatOpenID, nil
 }
 func (u userResponse) Recents() ([]clippingResponse, error) {
 	resp := make([]clippingResponse, 0)
@@ -262,4 +276,75 @@ func (u userResponse) ClippingsCount() (int32, error) {
 	}
 
 	return int32(count), nil
+}
+
+func (*QueryResolver) WechatBindKey(ctx context.Context) (string, error) {
+	userID := ctx.Value("userId").(int)
+
+	u := model.User{ID: userID}
+	if err := u.FetchByID(); err != nil {
+		return "", err
+	}
+
+	key := getKeyFromUserEmail(config.WECHAT_SECRET)
+	result, err := encrypt(
+		key,
+		[]byte(base64.StdEncoding.EncodeToString([]byte(strconv.Itoa(userID)))),
+	)
+
+	if err != nil {
+		return "", err
+	}
+
+	return base64.StdEncoding.EncodeToString(result), nil
+}
+
+type wechatBindByKeyArgs struct {
+	Key string
+}
+
+func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyArgs) (authResponse, error) {
+	userID := ctx.Value("userId").(int)
+	res := authResponse{}
+	key := getKeyFromUserEmail(config.WECHAT_SECRET)
+	d, err := decrypt(key, []byte(args.Key))
+
+	if err != nil {
+		return res, err
+	}
+
+	r, err := base64.StdEncoding.DecodeString(strings.Trim(string(d), " "))
+	if err != nil {
+		return res, err
+	}
+
+	targetID, err := strconv.Atoi(string(r))
+	if err != nil {
+		return res, err
+	}
+
+	u := &model.User{
+		ID: targetID,
+	}
+
+	if err := u.FetchByID(); err != nil {
+		return res, err
+	}
+
+	ea := &model.ExternalAccount{
+		UserID: userID,
+	}
+
+	if err := ea.LoadByUserID(); err != nil {
+		return res, err
+	}
+
+	if err := model.BindWechatToUser(ea, u); err != nil {
+		return res, err
+	}
+
+	res.user = *u
+
+	return res, nil
+
 }

@@ -309,3 +309,7 @@ func (u *User) LoadByID(id int) error {
 func (u *User) LoadByEmail() error {
 	return conn.Where("email = ?", u.Email).Find(u).Error
 }
+
+func (u *User) Delete() error {
+	return conn.Delete(u).Error
+}

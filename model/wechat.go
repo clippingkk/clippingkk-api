@@ -12,6 +12,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/sirupsen/logrus"
+	"gorm.io/gorm"
 )
 
 type WechatService interface {
@@ -232,4 +233,20 @@ func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool, wid
 	contentType := resp.Header.Get("Content-Type")
 
 	return f, contentType, err
+}
+
+func BindWechatToUser(ea *ExternalAccount, newUser *User) error {
+	return conn.Transaction(func(tx *gorm.DB) error {
+		newID := newUser.ID
+
+		oldUser := &User{
+			ID: ea.UserID,
+		}
+
+		if err := tx.Delete(oldUser).Error; err != nil {
+			return err
+		}
+
+		return tx.Model(ea).UpdateColumn("user_id", newID).Error
+	})
 }
