@@ -71,7 +71,7 @@ func (h *UserHandler) PostWechatLogin() mvc.Response {
 	if err != nil && err == sql.ErrNoRows {
 		external.WechatOpenID = resp.OpenID
 		buf, _ := json.Marshal(resp)
-		external.WechatUser = string(buf)
+		external.WechatUser = buf
 		if err := external.CreateWechat(); err != nil {
 			return mvc.Response{
 				Code:   http.StatusInternalServerError,

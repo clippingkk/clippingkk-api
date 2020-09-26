@@ -2,9 +2,7 @@ package schema
 
 import (
 	"context"
-	"database/sql"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -131,27 +129,35 @@ func (*QueryResolver) MpAuth(ctx context.Context, args mpAuthArgs) (authResponse
 	if err != nil {
 		return res, err
 	}
-	external, err := wechatService.Load(resp.OpenID)
 
-	if err != nil && err == sql.ErrNoRows {
-		external.WechatOpenID = resp.OpenID
-		buf, _ := json.Marshal(resp)
-		external.WechatUser = string(buf)
-		if err := external.CreateWechat(); err != nil {
-			return res, err
-		}
+	// buf, _ := json.Marshal(resp)
+
+	external := &model.ExternalAccount{
+		WechatOpenID: resp.OpenID,
+		WechatUser:   nil,
+	}
+	if err := external.LoadByOpenID(); err != nil {
+		return res, err
 	}
 
-	user := &model.User{
-		ID: external.UserID,
-	}
-	if err := user.LoadByID(external.UserID); err != nil {
-		logrus.Println(err)
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			logrus.Errorln(err)
-			return res, err
-		}
+	logrus.Println(external, err)
 
+	// if err != nil && errors.Is(err, gorm.ErrRecordNotFound) {
+	// 	external.WechatOpenID = resp.OpenID
+	// 	buf, _ := json.Marshal(resp)
+	// 	external.WechatUser = string(buf)
+	// 	if err := external.CreateWechat(); err != nil {
+	// 		return res, err
+	// 	}
+	// }
+
+	// if err != nil {
+	// 	return res, err
+	// }
+
+	var user *model.User
+
+	if external.UserID == 0 {
 		user = &model.User{
 			Name:      "NULL",
 			Email:     "wechat.mp." + external.WechatOpenID + "@clippingkk.annatarhe.com",
@@ -166,10 +172,20 @@ func (*QueryResolver) MpAuth(ctx context.Context, args mpAuthArgs) (authResponse
 			logrus.Errorln(err)
 			return res, err
 		}
-
-		external.UserID = user.ID
-		if err := wechatService.BindByOpenID(external); err != nil {
+		if err := external.BindUserID(user.ID); err != nil {
 			return res, err
+		}
+		external.UserID = user.ID
+	} else {
+		user = &model.User{
+			ID: external.UserID,
+		}
+		if err := user.LoadByID(external.UserID); err != nil {
+			logrus.Println(err)
+			if !errors.Is(err, gorm.ErrRecordNotFound) {
+				logrus.Errorln(err)
+				return res, err
+			}
 		}
 	}
 	res.user = *user
@@ -296,7 +312,15 @@ func (*QueryResolver) WechatBindKey(ctx context.Context) (string, error) {
 		return "", err
 	}
 
-	return base64.StdEncoding.EncodeToString(result), nil
+	encryptedData := base64.StdEncoding.EncodeToString(result)
+
+	logrus.Println(result, encryptedData)
+
+	ddd, _ := base64.StdEncoding.DecodeString(encryptedData)
+
+	logrus.Println(ddd)
+
+	return encryptedData, nil
 }
 
 type wechatBindByKeyArgs struct {
@@ -307,18 +331,30 @@ func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyA
 	userID := ctx.Value("userId").(int)
 	res := authResponse{}
 	key := getKeyFromUserEmail(config.WECHAT_SECRET)
-	d, err := decrypt(key, []byte(args.Key))
+	d, err := base64.
+		StdEncoding.
+		DecodeString(args.Key)
 
 	if err != nil {
 		return res, err
 	}
 
-	r, err := base64.StdEncoding.DecodeString(strings.Trim(string(d), " "))
+	r, err := decrypt(key, d)
+
 	if err != nil {
 		return res, err
 	}
 
-	targetID, err := strconv.Atoi(string(r))
+	encryptedBase64edData := strings.Trim(string(r), " ")
+	uidStr, err := base64.
+		StdEncoding.
+		DecodeString(encryptedBase64edData)
+
+	if err != nil {
+		return res, err
+	}
+
+	targetID, err := strconv.Atoi(string(uidStr))
 	if err != nil {
 		return res, err
 	}
@@ -346,5 +382,4 @@ func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyA
 	res.user = *u
 
 	return res, nil
-
 }

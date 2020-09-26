@@ -295,15 +295,10 @@ func FetchTopUsers(limit int) ([]User, error) {
 func (u *User) Create() error {
 	u.Checked = false
 
-	result := conn.Model(u).Create(u)
-
-	if result.Error != nil {
-		return result.Error
-	}
-	return nil
+	return conn.Model(u).Create(u).Error
 }
 func (u *User) LoadByID(id int) error {
-	return conn.Where("id = ?", id).Find(u).Error
+	return conn.Where("id = ?", id).First(u).Error
 }
 
 func (u *User) LoadByEmail() error {
