@@ -47,12 +47,6 @@ jobs:
         make release
         chmod +x up-clippingkk-api
         
-    - name: Upload artifact
-      uses: actions/upload-artifact@v1.0.0
-      with:
-        name: up-clippingkk-api
-        path: up-clippingkk-api
-        
     - name: Docker Push
       env:
         ALIYUN_USERNAME: ${{ secrets.ALIYUN_USERNAME }}
