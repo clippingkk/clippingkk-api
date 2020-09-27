@@ -100,6 +100,7 @@ func SetupGinRoutes() *gin.Engine {
 		ctx := context.WithValue(c.Request.Context(), "userId", userID)
 		relayHandler.ServeHTTP(c.Writer, c.Request.WithContext(ctx))
 	})
+	h.GET("/api/picsum-photos/*subPath", getLoremPhotosImage)
 	h.GET("/api/v1/mp/qrcode", AuthMiddleware, GetQRCode)
 	h.POST("/api/v1/misc/upload", AuthMiddleware, postUploadImage)
 
