@@ -5,12 +5,17 @@ package handler
 import (
 	"context"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/newrelic/go-agent/v3/integrations/nrgin"
+	"github.com/newrelic/go-agent/v3/newrelic"
+	"github.com/sirupsen/logrus"
 )
 
 type plainResponse struct {
@@ -59,7 +64,16 @@ func AuthMiddleware(c *gin.Context) {
 
 // SetupGinRoutes will return a gin engine with routes
 func SetupGinRoutes() *gin.Engine {
+	app, err := newrelic.NewApplication(
+		newrelic.ConfigAppName("clippingkk-api"),
+		newrelic.ConfigLicense(config.NRKey),
+		newrelic.ConfigDebugLogger(os.Stdout),
+	)
+	if err != nil {
+		logrus.Panicln(err)
+	}
 	h := gin.Default()
+	h.Use(nrgin.Middleware(app))
 	h.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"https://clippings.annatarhe.com"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE"},

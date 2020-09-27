@@ -143,10 +143,6 @@ func GetApp() *iris.Application {
 	public.Router.Use(iris.Cache(time.Hour))
 	public.Handle(new(PublicAPIHandler))
 
-	picsumPhotos := mvc.New(app.Party("/api/picsum-photos/*"))
-	//picsumPhotos.Router.Use(jwtHandler.Serve)
-	picsumPhotos.Handle(new(PicsumPhotoshHandler))
-
 	app.Handle(http.MethodGet, "/url/list", func(ctx iris.Context) {
 		ctx.JSON(app.GetRoutes())
 	})
@@ -168,7 +164,7 @@ func GetApp() *iris.Application {
 	wechatService := model.NewWechatService()
 	searchService := model.NewSearchService()
 
-	for _, v := range []*mvc.Application{clipping, book, comment, misc, search, mp, graphql, version, public, picsumPhotos, auth} {
+	for _, v := range []*mvc.Application{clipping, book, comment, misc, search, mp, graphql, version, public, auth} {
 		v.Register(
 			userService,
 			clippingService,
