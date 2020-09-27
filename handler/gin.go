@@ -68,6 +68,7 @@ func SetupGinRoutes() *gin.Engine {
 		newrelic.ConfigAppName("clippingkk-api"),
 		newrelic.ConfigLicense(config.NRKey),
 		newrelic.ConfigDebugLogger(os.Stdout),
+		newrelic.ConfigEnabled(!config.IsDev),
 	)
 	if err != nil {
 		logrus.Panicln(err)

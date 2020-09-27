@@ -74,6 +74,28 @@ func (_ *QueryResolver) CreateClippings(ctx context.Context, args createClipping
 	return res, nil
 }
 
+type updateClippingBookId struct {
+	ClippingID int32
+	DoubanID   int32
+}
+
+func (*QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippingBookId) (clippingResponse, error) {
+	res := clippingResponse{}
+	c := &model.Clipping{
+		ID: int(args.ClippingID),
+	}
+	if err := c.Load(); err != nil {
+		return res, err
+	}
+
+	if err := c.UpdateBookID(int(args.DoubanID)); err != nil {
+		return res, err
+	}
+
+	res.clipping = *c
+	return res, nil
+}
+
 func (c clippingResponse) ID() int32 {
 	return int32(c.clipping.ID)
 }

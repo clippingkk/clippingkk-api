@@ -37,4 +37,5 @@ type Mutation {
   syncHomelessBook(title: String!, doubanID: String!): Boolean
   syncBooksImage: [String!]
   wechatBindByKey(key: String!): AuthResponse!
+  updateClippingBookId(clippingId: Int!, doubanId: Int!): Clipping!
 }

@@ -2,6 +2,7 @@ package model
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -204,4 +205,13 @@ func FetchClippingsCount(userID int) (int, error) {
 
 func (c *Clipping) Load() error {
 	return conn.Find(c).Error
+}
+
+func (c *Clipping) UpdateBookID(doubanID int) error {
+	c.BookID = strconv.Itoa(doubanID)
+	return conn.
+		Model(c).
+		Where("id = ?", c.ID).
+		UpdateColumn("book_id", c.BookID).
+		Error
 }
