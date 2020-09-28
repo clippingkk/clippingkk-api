@@ -211,7 +211,7 @@ func (c *Clipping) UpdateBookID(doubanID int) error {
 	c.BookID = strconv.Itoa(doubanID)
 	return conn.
 		Model(c).
-		Where("id = ?", c.ID).
+		Where("title = ?", c.Title).
 		UpdateColumn("book_id", c.BookID).
 		Error
 }
