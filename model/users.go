@@ -308,3 +308,7 @@ func (u *User) LoadByEmail() error {
 func (u *User) Delete() error {
 	return conn.Delete(u).Error
 }
+
+func (u *User) Validated() error {
+	return conn.Model(u).Where("id = ?", u.ID).UpdateColumn("checked", true).Error
+}

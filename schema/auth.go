@@ -16,8 +16,10 @@ import (
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/go-redis/redis"
 	"github.com/gofrs/uuid"
+	"github.com/google/go-github/github"
 	"github.com/jrallison/go-workers"
 	"github.com/sirupsen/logrus"
+	"golang.org/x/oauth2"
 	"gorm.io/gorm"
 )
 
@@ -123,6 +125,7 @@ type mpAuthArgs struct {
 	Code string
 }
 
+// MpAuth
 func (*QueryResolver) MpAuth(ctx context.Context, args mpAuthArgs) (authResponse, error) {
 	res := authResponse{}
 	resp, err := wechatService.Login(args.Code)
@@ -130,65 +133,126 @@ func (*QueryResolver) MpAuth(ctx context.Context, args mpAuthArgs) (authResponse
 		return res, err
 	}
 
-	// buf, _ := json.Marshal(resp)
-
 	external := &model.ExternalAccount{
 		WechatOpenID: resp.OpenID,
 		WechatUser:   nil,
 	}
-	if err := external.LoadByOpenID(); err != nil {
+	err = external.LoadByOpenID()
+
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return res, err
 	}
 
-	logrus.Println(external, err)
+	// 有 external 账户，所以肯定会找到对应的 user
+	if err == nil {
+		u := &model.User{
+			ID: external.ID,
+		}
 
-	// if err != nil && errors.Is(err, gorm.ErrRecordNotFound) {
-	// 	external.WechatOpenID = resp.OpenID
-	// 	buf, _ := json.Marshal(resp)
-	// 	external.WechatUser = string(buf)
-	// 	if err := external.CreateWechat(); err != nil {
-	// 		return res, err
-	// 	}
-	// }
+		if exp := u.LoadByID(u.ID); exp != nil {
+			return res, exp
+		}
 
-	// if err != nil {
-	// 	return res, err
-	// }
+		res.user = *u
+		return res, nil
+	}
+
+	// 没有 external 账户，这里需要新建
+	if exp := external.Create(); exp != nil {
+		return res, exp
+	}
 
 	var user *model.User
+	user = &model.User{
+		Name:      "NULL",
+		Email:     "wechat.mp." + external.WechatOpenID + "@clippingkk.annatarhe.com",
+		Pwd:       "not_allow_to_login",
+		Avatar:    "null",
+		CreatedAt: time.Now(),
+		Checked:   true,
+		UpdatedAt: time.Now(),
+	}
 
-	if external.UserID == 0 {
-		user = &model.User{
-			Name:      "NULL",
-			Email:     "wechat.mp." + external.WechatOpenID + "@clippingkk.annatarhe.com",
-			Pwd:       "not_allow_to_login",
-			Avatar:    "null",
-			CreatedAt: time.Now(),
-			Checked:   true,
-			UpdatedAt: time.Now(),
-		}
+	if err := user.Create(); err != nil {
+		logrus.Errorln(err)
+		return res, err
+	}
+	if err := external.BindUserID(user.ID); err != nil {
+		return res, err
+	}
+	external.UserID = user.ID
+	res.user = *user
+	return res, nil
+}
+func (*QueryResolver) GithubAuth(ctx context.Context, args mpAuthArgs) (authResponse, error) {
+	res := authResponse{}
+	response, err := model.GetGithubAccessToken(args.Code)
 
-		if err := user.Create(); err != nil {
-			logrus.Errorln(err)
+	if err != nil {
+		return res, err
+	}
+
+	tc := oauth2.NewClient(ctx, oauth2.StaticTokenSource(
+		&oauth2.Token{AccessToken: response.AccessToken},
+	))
+
+	client := github.NewClient(tc)
+	user, _, err := client.Users.Get(ctx, "")
+
+	if err != nil {
+		return res, err
+	}
+
+	email := user.GetEmail()
+
+	if email == "" {
+		return res, errors.New("email not found")
+	}
+
+	u := &model.User{
+		Email: email,
+	}
+
+	if err := u.LoadByEmail(); err != nil {
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
 			return res, err
 		}
-		if err := external.BindUserID(user.ID); err != nil {
-			return res, err
-		}
-		external.UserID = user.ID
-	} else {
-		user = &model.User{
-			ID: external.UserID,
-		}
-		if err := user.LoadByID(external.UserID); err != nil {
-			logrus.Println(err)
-			if !errors.Is(err, gorm.ErrRecordNotFound) {
-				logrus.Errorln(err)
-				return res, err
-			}
+
+		u.Name = user.GetName()
+		u.Pwd = "github_loged"
+		u.Avatar = user.GetAvatarURL()
+		u.Checked = true
+
+		if exp := u.Create(); exp != nil {
+			return res, exp
 		}
 	}
-	res.user = *user
+
+	ea := &model.ExternalAccount{
+		UserID: u.ID,
+	}
+
+	err = ea.LoadByUserID()
+	if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return res, err
+	}
+
+	// 没有记录的错误，新建用户
+	if err != nil {
+		ea.GithubAccessToken = response.AccessToken
+		ea.GithubUser = nil
+		if exp := ea.Create(); exp != nil {
+			return res, exp
+		}
+	} else {
+		// 已经通过微信登陆过了，只是更新
+		ea.GithubAccessToken = response.AccessToken
+		if exp := ea.UpdateGithub(); exp != nil {
+			return res, exp
+		}
+	}
+
+	res.user = *u
 	return res, nil
 }
 
@@ -313,13 +377,6 @@ func (*QueryResolver) WechatBindKey(ctx context.Context) (string, error) {
 	}
 
 	encryptedData := base64.StdEncoding.EncodeToString(result)
-
-	logrus.Println(result, encryptedData)
-
-	ddd, _ := base64.StdEncoding.DecodeString(encryptedData)
-
-	logrus.Println(ddd)
-
 	return encryptedData, nil
 }
 

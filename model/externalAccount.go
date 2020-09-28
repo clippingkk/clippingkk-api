@@ -50,7 +50,21 @@ func (externalAcc *ExternalAccount) CreateWechat() error {
 }
 
 func (externalAcc *ExternalAccount) LoadByOpenID() error {
-	return conn.Where("wechat_openid = ?", externalAcc.WechatOpenID).FirstOrCreate(externalAcc).Error
+	return conn.Where("wechat_openid = ?", externalAcc.WechatOpenID).First(externalAcc).Error
+}
+
+func (ea *ExternalAccount) LoadByGithubAccessToken() error {
+	return conn.
+		Where("github_access_token = ?", ea.GithubAccessToken).
+		First(ea).
+		Error
+}
+
+func (ea *ExternalAccount) UpdateGithub() error {
+	return conn.
+		Where("id = ?", ea.ID).
+		UpdateColumn("github_access_token", ea.GithubAccessToken).
+		Error
 }
 
 func (externalAcc *ExternalAccount) LoadByUserID() error {

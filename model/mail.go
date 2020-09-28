@@ -46,7 +46,7 @@ func (m mailService) Send(address, code string) error {
 		return err
 	}
 
-	urlWithCode := fmt.Sprintf("https://api.clippingkk.annatarhe.com/api/auth/verify/%s", code)
+	urlWithCode := fmt.Sprintf("https://clippingkk-api.annatarhe.com/api/v2/auth/verify?code=%s", code)
 
 	buf := new(bytes.Buffer)
 	if err := templ.ExecuteTemplate(buf, "register", urlWithCode); err != nil {
