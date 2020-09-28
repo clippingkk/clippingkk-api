@@ -14,6 +14,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/getsentry/raven-go"
 	"github.com/go-redis/redis"
 	"github.com/gofrs/uuid"
 	"github.com/google/go-github/github"
@@ -213,8 +214,8 @@ func (*QueryResolver) GithubAuth(ctx context.Context, args mpAuthArgs) (authResp
 		Email: email,
 	}
 
-	if err := u.LoadByEmail(); err != nil {
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err := u.LoadByEmail(); err != nil || u.ID == 0 {
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 			return res, err
 		}
 
@@ -233,7 +234,7 @@ func (*QueryResolver) GithubAuth(ctx context.Context, args mpAuthArgs) (authResp
 	}
 
 	err = ea.LoadByUserID()
-	if !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return res, err
 	}
 
@@ -434,6 +435,13 @@ func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyA
 
 	if err := model.BindWechatToUser(ea, u); err != nil {
 		return res, err
+	}
+
+	// 审核绑定则会在一小时后取消
+	if u.Email == worker.AUDITING_EMAIL_FOR_WECHAT_MP {
+		if _, err := workers.EnqueueAt(worker.CANCEL_WECHAT_BIND, "Add", time.Now().Add(time.Hour), u.Email); err != nil {
+			raven.CaptureErrorAndWait(err, nil)
+		}
 	}
 
 	res.user = *u

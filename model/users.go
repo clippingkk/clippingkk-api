@@ -293,8 +293,6 @@ func FetchTopUsers(limit int) ([]User, error) {
 }
 
 func (u *User) Create() error {
-	u.Checked = false
-
 	return conn.Model(u).Create(u).Error
 }
 func (u *User) LoadByID(id int) error {

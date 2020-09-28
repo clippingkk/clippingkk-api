@@ -11,6 +11,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/utils"
+	sentrygin "github.com/getsentry/sentry-go/gin"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/newrelic/go-agent/v3/integrations/nrgin"
@@ -75,6 +76,7 @@ func SetupGinRoutes() *gin.Engine {
 	}
 	h := gin.Default()
 	h.Use(nrgin.Middleware(app))
+	h.Use(sentrygin.New(sentrygin.Options{}))
 	h.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"https://clippings.annatarhe.com"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE"},

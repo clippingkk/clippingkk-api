@@ -1,16 +1,12 @@
 package handler
 
 import (
-	"database/sql"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io/ioutil"
 	"net/http"
 	"time"
 
-	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/sirupsen/logrus"
 )
 
@@ -73,121 +69,4 @@ func getGithubUserProfile(accessToken string) (githubUser githubUserProfile, err
 
 	err = json.Unmarshal(respBuf, &githubUser)
 	return
-}
-
-func (h *UserHandler) PostGithub() output {
-	var reqData oauthGithubCodeReq
-
-	if err := h.Ctx.ReadJSON(&reqData); err != nil {
-		return NewJSONOutput(http.StatusBadRequest, err, nil)
-	}
-
-	githubRespJson, err := model.GetGithubAccessToken(reqData.Code)
-
-	logrus.Info("github user error", err)
-
-	if err != nil {
-		logrus.Error(err)
-		return NewJSONOutput(http.StatusInternalServerError, err, nil)
-	}
-
-	// 这里拿到了 github access token
-	externalAccount, accountErr := h.GithubService.Load(githubRespJson.AccessToken)
-
-	// 有外部账户，正常获取用户，生成 token，返回出去
-	if accountErr == nil {
-		user := &model.User{
-			ID: externalAccount.UserID,
-		}
-		if exp := h.Service.Get(user); exp != nil {
-			logrus.Error(err)
-			return NewJSONOutput(http.StatusInternalServerError, err, nil)
-		}
-
-		token, _ := utils.TokenGenerator(user.ID)
-		return NewJSONOutput(http.StatusOK, nil, profileWithToken{
-			Profile: *user,
-			Token:   token,
-		})
-	}
-
-	logrus.Info("account error", accountErr)
-	// 没有外币账户，而且是未知错误
-	if accountErr != nil && accountErr != sql.ErrNoRows {
-		logrus.Error(accountErr)
-		return NewJSONOutput(http.StatusInternalServerError, accountErr, nil)
-	}
-
-	// 没有外部账户，需要检查是不是未绑定状态
-	githubUser, err := getGithubUserProfile(githubRespJson.AccessToken)
-	if err != nil {
-		logrus.Error(err)
-		return NewJSONOutput(http.StatusInternalServerError, err, nil)
-	}
-
-	if githubUser.Email == "" {
-		return NewJSONOutput(http.StatusBadRequest, errors.New("github 未绑定邮箱，请先绑定 github 邮箱或使用邮箱注册账户"), nil)
-	}
-
-	user, err := h.Service.LoadByEmail(githubUser.Email)
-
-	// 有外部账户，有个人账户，单纯绑定即可
-	if err != nil && accountErr == sql.ErrNoRows {
-		if err := h.GithubService.BindWhithinExternalAndUsers(user.ID, githubRespJson.AccessToken); err != nil {
-			logrus.Error(err)
-			return NewJSONOutput(http.StatusInternalServerError, err, nil)
-		}
-
-		token, _ := utils.TokenGenerator(user.ID)
-
-		return NewJSONOutput(http.StatusOK, nil, profileWithToken{
-			Profile: user,
-			Token:   token,
-		})
-	}
-
-	// 没有外部账户，没有个人账户
-	if err == sql.ErrNoRows {
-		// 创建个人账户
-		u := &model.User{
-			Email:   githubUser.Email,
-			Name:    githubUser.Login,
-			Pwd:     utils.RandStringRunes(16),
-			Avatar:  githubUser.AvatarURL,
-			Checked: true,
-		}
-
-		if err := h.Service.CreateUser(u); err != nil {
-			logrus.Error(err)
-			return NewJSONOutput(http.StatusInternalServerError, err, nil)
-		}
-
-		user, err = h.Service.LoadByEmail(githubUser.Email)
-
-		if err != nil {
-			logrus.Error(err)
-			return NewJSONOutput(http.StatusInternalServerError, err, nil)
-		}
-	}
-
-	// 没有帐户，外部账户信息
-	githubUserBuf, _ := json.Marshal(githubUser)
-
-	ea := &model.ExternalAccount{
-		UserID:            user.ID,
-		GithubAccessToken: githubRespJson.AccessToken,
-		GithubUser:        githubUserBuf,
-	}
-
-	if err := ea.Create(); err != nil {
-		logrus.Error(err)
-		return NewJSONOutput(http.StatusInternalServerError, err, nil)
-	}
-
-	token, _ := utils.TokenGenerator(user.ID)
-
-	return NewJSONOutput(http.StatusOK, nil, profileWithToken{
-		Profile: user,
-		Token:   token,
-	})
 }

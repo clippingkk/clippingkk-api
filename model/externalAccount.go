@@ -62,6 +62,7 @@ func (ea *ExternalAccount) LoadByGithubAccessToken() error {
 
 func (ea *ExternalAccount) UpdateGithub() error {
 	return conn.
+		Model(ea).
 		Where("id = ?", ea.ID).
 		UpdateColumn("github_access_token", ea.GithubAccessToken).
 		Error
