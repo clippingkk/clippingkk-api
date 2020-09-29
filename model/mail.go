@@ -1,9 +1,12 @@
+//go:generate go-bindata -ignore=\.go -pkg=model -o=bindata.go ./...
+
 package model
 
 import (
 	"bytes"
 	"fmt"
 	"html/template"
+	"time"
 
 	"github.com/aliyun/alibaba-cloud-sdk-go/services/dm"
 	"github.com/clippingkk/clippingkk-api/config"
@@ -28,6 +31,12 @@ func NewMailService() MailService {
 	}
 }
 
+type mailData struct {
+	ActivitionURL string
+	To            string
+	Now           string
+}
+
 func (m mailService) Send(address, code string) error {
 	if config.IsDev {
 		return nil
@@ -41,7 +50,9 @@ func (m mailService) Send(address, code string) error {
 	req.ToAddress = address
 	req.Subject = "哇~注册成功了哎"
 
-	templ, err := template.New("register").Parse(registerSuccessTemplate)
+	h, _ := Asset("verify-code.html")
+
+	templ, err := template.New("register").Parse(string(h))
 	if err != nil {
 		return err
 	}
@@ -49,7 +60,12 @@ func (m mailService) Send(address, code string) error {
 	urlWithCode := fmt.Sprintf("https://clippingkk-api.annatarhe.com/api/v2/auth/verify?code=%s", code)
 
 	buf := new(bytes.Buffer)
-	if err := templ.ExecuteTemplate(buf, "register", urlWithCode); err != nil {
+	d := mailData{
+		ActivitionURL: urlWithCode,
+		To:            address,
+		Now:           time.Now().UTC().Format(time.RFC3339),
+	}
+	if err := templ.ExecuteTemplate(buf, "register", d); err != nil {
 		return err
 	}
 

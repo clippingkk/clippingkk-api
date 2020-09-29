@@ -13,4 +13,6 @@ vendor/
 .idea
 .data
 schema/bindata.go
+handler/bindata.go
+model/bindata.go
 .vscode

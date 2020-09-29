@@ -43,7 +43,7 @@ jobs:
         echo ::set-env name=GH_TAG::$(echo $GITHUB_REF | awk -F / '{print $3}')
         echo $CONFIG_RELEASE | base64 -d > config/config.release.go
         go get -u github.com/go-bindata/go-bindata/...
-        go generate ./schema
+        go generate ./...
         make release
         chmod +x up-clippingkk-api
         
