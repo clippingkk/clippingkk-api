@@ -169,7 +169,7 @@
         }
 
         .container {
-            background: linear-gradient(#eeffff, #bbffff);
+            background: linear-gradient(#eeffff, rgba(33,150,243,.4));
         }
 
         .grey {
@@ -199,53 +199,55 @@
 
 <body>
     <div class="container"
-        style="display:flex; flex-direction: column; width: 100%; height: 100%; min-height: 100vh; justify-content: center; align-items: center;">
-        <h2 class="margin-bottom: 2rem;">ClippingKK Registration</h2>
-            <section style="padding: 1rem;">
-                <div>
-                    <p>
-                        Hi {{.To}}
-                    </p>
-                    <p>
-                        如果只想注册可以点击以下链接激活账户 / If you just want to register, you can click the link below to activate your account
-                    </p>
-                    <a href="{{.ActivitionURL}}">{{.ActivitionURL}}</a>
-                    <hr />
-                    <p>
-                        你好，我是 ClippingKK 的作者。很开心能见到你 :)
-                    </p>
-                    <p>
-                        或许这里用敬语来称呼，用官方客套话来书写可能更规范，也许会让你觉得更专业，更正规。
-                    </p>
-                    <p>
-                        但是我觉得自己不是那样的人。我希望让你觉得我们是朋友，我们都是普普通通的一个个个体, 我不是那种 “亲爱的用户，我是你爹” 的商业公司，也达不到 "make the world a better place" 的标准。作为作者我希望它成为一个单纯的工具，能帮你整理一下书摘，就这样。
-                    </p>
-                    <p>
+        style="display:flex; flex-direction: column; width: 100%; height: 100%; min-height: 100vh; justify-content: center; align-items: flex-start;">
+        <h2 style="margin-bottom: 2rem; text-align: center; width: 100%;">ClippingKK Registration</h2>
+        <section style="padding: 1rem; display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: center;">
+            <div>
+                <p>
+                    Hi {{.To}}
+                </p>
+                <p>
+                    如果只想注册可以点击以下链接激活账户 / If you just want to register, just click the link below to activate your
+                    account
+                </p>
+                <a href="{{.ActivitionURL}}">{{.ActivitionURL}}</a>
+                <hr />
+                <p>
+                    你好，我是 ClippingKK 的作者。很开心能见到你 :)
+                </p>
+                <p>
+                    或许这里用敬语来称呼，用官方客套话来书写可能更规范，也许会让你觉得更专业，更正规。
+                </p>
+                <p>
+                    但是我觉得自己不是那样的人。我希望让你觉得我们是朋友，我们都是普普通通的一个个个体, 我不是那种 “亲爱的用户，我是你爹” 的商业公司，也达不到 "make the world a better
+                    place" 的标准。作为作者我希望它成为一个单纯的工具，能帮你整理一下书摘，就这样。
+                </p>
+                <p>
                     我常常会看看书，也会打打游戏，会喜欢 blackpink, 也听李志。我会刷 twitter 也会逛微博.会看 WWDC 发布会，也会去 p 站学习各种意义上的知识。
-                    </p>
-                    <p>
-                        然后，我勉强还算一个比较爱读书的人吧。第一个 kindle 是我第一份实习挣来的钱买的，到现在在 kindle 上看的书估摸着应该有一百本上下。
-                    </p>
-                    <p>
-                        当然，我完全做不到微博网红上那种一年读一百本的程度，甚至第一次读 《源氏物语》 花了一年多，第一次读 《古兰经》 花了大概两年， 《资本论》 到现在只肝掉了第一卷。
-                    </p>
-                    <p>
-                        但是我比较确信的是自己读书还算比较认真。 所以做了这个网站或者说服务来帮助我整理读到的一些句子。
-                    </p>
+                </p>
+                <p>
+                    然后，我勉强还算一个比较爱读书的人吧。第一个 kindle 是我第一份实习挣来的钱买的，到现在在 kindle 上看的书估摸着应该有一百本上下。
+                </p>
+                <p>
+                    当然，我完全做不到微博网红上那种一年读一百本的程度，甚至第一次读 《源氏物语》 花了一年多，第一次读 《古兰经》 花了大概两年， 《资本论》 到现在只肝掉了第一卷。
+                </p>
+                <p>
+                    但是我比较确信的是自己读书还算比较认真。 所以做了这个网站或者说服务来帮助我整理读到的一些句子。
+                </p>
 
-                    <p>
-                        我在这里介绍了一下自己，希望能简单地了解我，就像我也希望能支持你的阅读。我相信用你肯定和我一样，也是一个有血有肉，有独立之思想，自由之精神的 “人”
-                    </p>
+                <p>
+                    我在这里介绍了一下自己，希望你能简单地了解我，就像我也希望能支持你的阅读。相信你肯定和我一样，也是一个有血有肉，有独立之思想，自由之精神的 “人”
+                </p>
 
-                    <p>
-                        希望亲爱的你能够用得开心，找到自己喜欢的句子，找到更旷阔的天空，找到更深邃的生活，找到更简单的快乐。
-                    </p>
+                <p>
+                    希望亲爱的你能够用得开心，找到自己喜欢的句子，找到更旷阔的天空，找到更深邃的生活，找到更简单的快乐。
+                </p>
 
-                    <p>
-                        如果有什么意见或者建议，欢迎加我的微信： `king551x` 欢迎交流。
-                    </p>
+                <p>
+                    如果有什么意见或者建议，欢迎加我的微信： `king551x` 欢迎交流。
+                </p>
 
-                    <div style="text-align: right; margin-top: 2rem;">
+                <div style="text-align: right; margin-top: 2rem;">
 
                     <p>
                         AnnatarHe - From ClippingKK
@@ -253,10 +255,10 @@
                     <time>
                         UTC: {{ .Now }}
                     </time>
-                    </div>
-
                 </div>
-            </section>
+
+            </div>
+        </section>
     </div>
 </body>
 

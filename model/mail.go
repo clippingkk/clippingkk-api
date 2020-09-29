@@ -38,9 +38,9 @@ type mailData struct {
 }
 
 func (m mailService) Send(address, code string) error {
-	if config.IsDev {
-		return nil
-	}
+	// if config.IsDev {
+	// 	return nil
+	// }
 	req := dm.CreateSingleSendMailRequest()
 
 	req.AccountName = "clippingkk@no-reply.annatarhe.com"
@@ -52,7 +52,7 @@ func (m mailService) Send(address, code string) error {
 
 	h, _ := Asset("verify-code.html")
 
-	templ, err := template.New("register").Parse(string(h))
+	templ, err := template.New("verify").Parse(string(h))
 	if err != nil {
 		return err
 	}
@@ -65,7 +65,9 @@ func (m mailService) Send(address, code string) error {
 		To:            address,
 		Now:           time.Now().UTC().Format(time.RFC3339),
 	}
-	if err := templ.ExecuteTemplate(buf, "register", d); err != nil {
+
+	// templ.Execute(buf, d)
+	if err := templ.Execute(buf, d); err != nil {
 		return err
 	}
 
