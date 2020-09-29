@@ -193,7 +193,14 @@ func (s *clippingService) AssocClippingsWithBook(doubanID string, clippingTitle 
 }
 
 func FetchClippings(userID, limit, offset int) (result []Clipping, err error) {
-	err = conn.Model(&Clipping{}).Where("created_by = ?", userID).Limit(limit).Offset(offset).Find(&result).Error
+	err = conn.
+		Model(&Clipping{}).
+		Where("created_by = ?", userID).
+		Limit(limit).
+		Offset(offset).
+		Order("id DESC").
+		Find(&result).
+		Error
 	return
 }
 
