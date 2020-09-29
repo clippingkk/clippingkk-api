@@ -1,4 +1,110 @@
 
+<a name="2.2.8"></a>
+## [2.2.8](https://github.com/clippingkk/clippingkk-api/compare/2.2.7...2.2.8) (2020-09-29)
+
+### Fix
+
+* **mail:** update mail content
+
+
+<a name="2.2.7"></a>
+## [2.2.7](https://github.com/clippingkk/clippingkk-api/compare/2.2.6...2.2.7) (2020-09-29)
+
+### Feat
+
+* **mail:** update verify mail content
+
+### Fix
+
+* **mail:** update mail content
+
+
+<a name="2.2.6"></a>
+## [2.2.6](https://github.com/clippingkk/clippingkk-api/compare/2.2.5...2.2.6) (2020-09-28)
+
+### Feat
+
+* **github:** support github login
+
+### Fix
+
+* **auth:** fix github auth issue
+
+
+<a name="2.2.5"></a>
+## [2.2.5](https://github.com/clippingkk/clippingkk-api/compare/2.2.4...2.2.5) (2020-09-28)
+
+### Fix
+
+* **clipping:** fix clipping updator
+
+
+<a name="2.2.4"></a>
+## [2.2.4](https://github.com/clippingkk/clippingkk-api/compare/2.2.3...2.2.4) (2020-09-28)
+
+### Feat
+
+* **ci:** remove artifacts upload
+
+### Fix
+
+* **clipping:** update book id by title equals
+
+
+<a name="2.2.3"></a>
+## [2.2.3](https://github.com/clippingkk/clippingkk-api/compare/2.2.2...2.2.3) (2020-09-27)
+
+### Feat
+
+* **clipping:** add api for update clipping book id
+
+
+<a name="2.2.2"></a>
+## [2.2.2](https://github.com/clippingkk/clippingkk-api/compare/2.2.1...2.2.2) (2020-09-27)
+
+### Feat
+
+* **newrelic:** add newrelic
+
+
+<a name="2.2.1"></a>
+## [2.2.1](https://github.com/clippingkk/clippingkk-api/compare/2.2.0...2.2.1) (2020-09-27)
+
+### Feat
+
+* **picsum-photos:** migrate picsum-photos to gin routes
+
+
+<a name="2.2.0"></a>
+## [2.2.0](https://github.com/clippingkk/clippingkk-api/compare/2.1.0...2.2.0) (2020-09-26)
+
+### Feat
+
+* **auth:** add wechat login api
+* **bind:** add bind api
+* **wechat:** add wechat bind mutation
+
+
+<a name="2.1.0"></a>
+## [2.1.0](https://github.com/clippingkk/clippingkk-api/compare/2.0.2...2.1.0) (2020-09-21)
+
+### Feat
+
+* **graphql:** add misc upload api
+
+
+<a name="2.0.2"></a>
+## [2.0.2](https://github.com/clippingkk/clippingkk-api/compare/2.0.1...2.0.2) (2020-09-21)
+
+### Chore
+
+* **release:** update changelog
+
+### Fix
+
+* **model:** fix model init
+
+
 <a name="2.0.1"></a>
 ## [2.0.1](https://github.com/clippingkk/clippingkk-api/compare/2.0.0...2.0.1) (2020-09-21)
 
