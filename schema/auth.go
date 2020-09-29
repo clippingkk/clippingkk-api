@@ -147,7 +147,7 @@ func (*QueryResolver) MpAuth(ctx context.Context, args mpAuthArgs) (authResponse
 	// 有 external 账户，所以肯定会找到对应的 user
 	if err == nil {
 		u := &model.User{
-			ID: external.ID,
+			ID: external.UserID,
 		}
 
 		if exp := u.LoadByID(u.ID); exp != nil {
