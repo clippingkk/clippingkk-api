@@ -302,6 +302,21 @@ func (u *User) LoadByID(id int) error {
 func (u *User) LoadByEmail() error {
 	return conn.Where("email = ?", u.Email).Find(u).Error
 }
+func (u *User) UnbindByEmail() error {
+	if err := u.LoadByEmail(); err != nil {
+		return err
+	}
+
+	ea := &ExternalAccount{
+		UserID: u.ID,
+	}
+
+	if err := ea.LoadByUserID(); err != nil {
+		return err
+	}
+
+	return nil
+}
 
 func (u *User) Delete() error {
 	return conn.Delete(u).Error

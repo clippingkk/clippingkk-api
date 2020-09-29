@@ -1,7 +1,6 @@
 package worker
 
 import (
-	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/getsentry/raven-go"
 	"github.com/jrallison/go-workers"
@@ -18,14 +17,28 @@ func cancelWechatBind(msg *workers.Msg) {
 		return
 	}
 
-	// TODO: 解绑
-	wechatService := model.NewWechatService()
+	u := &model.User{
+		Email: email,
+	}
 
-	if err := wechatService.UnbindByEmail(email); err != nil {
+	if err := u.LoadByEmail(); err != nil {
 		raven.CaptureErrorAndWait(err, nil)
 		return
 	}
 
+	ea := &model.ExternalAccount{
+		UserID: u.ID,
+	}
+
+	if err := ea.LoadByUserID(); err != nil {
+		raven.CaptureErrorAndWait(err, nil)
+		return
+	}
+
+	if err := ea.Delete(); err != nil {
+		raven.CaptureErrorAndWait(err, nil)
+		return
+	}
 	return
 }
 
@@ -43,7 +56,12 @@ func destroyUserIfNotValid(msg *workers.Msg) {
 		return
 	}
 
-	if err := model.NewUserService(db.DB).Destroy(u); err != nil {
+	if err := u.LoadByID(u.ID); err != nil {
+		raven.CaptureErrorAndWait(err, nil)
+		return
+	}
+
+	if err := u.Delete(); err != nil {
 		raven.CaptureErrorAndWait(err, nil)
 		return
 	}

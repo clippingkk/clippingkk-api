@@ -79,3 +79,7 @@ func (a *ExternalAccount) BindUserID(userID int) error {
 		Update("user_id", userID).
 		Error
 }
+
+func (a *ExternalAccount) Delete() error {
+	return conn.Model(a).Where("id = ?", a.ID).Delete(a).Error
+}
