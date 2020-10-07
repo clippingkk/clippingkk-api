@@ -119,7 +119,7 @@ func SetupGinRoutes() *gin.Engine {
 	})
 	h.GET("/api/picsum-photos/*subPath", getLoremPhotosImage)
 	h.GET("/api/v2/auth/verify", signupDoubleCheck)
-	h.GET("/api/v1/mp/qrcode", AuthMiddleware, GetQRCode)
+	h.GET("/api/v1/mp/qrcode", GetQRCode)
 	h.POST("/api/v1/misc/upload", AuthMiddleware, postUploadImage)
 
 	return h
