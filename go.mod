@@ -18,7 +18,6 @@ require (
 	github.com/google/go-cmp v0.5.2 // indirect
 	github.com/google/go-github v17.0.0+incompatible
 	github.com/graph-gophers/graphql-go v0.0.0-20200819123640-3b5ddcd884ae
-	github.com/jackc/pgproto3/v2 v2.0.4 // indirect
 	github.com/jmespath/go-jmespath v0.4.0 // indirect
 	github.com/jmoiron/sqlx v1.2.0
 	github.com/jrallison/go-workers v0.0.0-20180112190529-dbf81d0b75bb
@@ -42,8 +41,8 @@ require (
 	golang.org/x/oauth2 v0.0.0-20200902213428-5d25da1a8d43
 	gopkg.in/check.v1 v1.0.0-20200902074654-038fdea0a05b // indirect
 	gopkg.in/go-playground/validator.v9 v9.31.0
-	gorm.io/driver/postgres v1.0.1
-	gorm.io/gorm v1.20.1
+	gorm.io/driver/postgres v1.0.3
+	gorm.io/gorm v1.20.2
 )
 
 go 1.15
