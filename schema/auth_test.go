@@ -10,12 +10,12 @@ import (
 	"github.com/stretchr/testify/suite"
 )
 
-type AuthTestSuite struct {
+type authTestSuite struct {
 	suite.Suite
 	payload signupPayload
 }
 
-func (suite *AuthTestSuite) SetupSuite() {
+func (suite *authTestSuite) SetupSuite() {
 	db.InitRedis()
 	db.Redis.FlushAll()
 	go worker.InitWorker()
@@ -38,7 +38,7 @@ func (suite *AuthTestSuite) SetupSuite() {
 	db.DB.MustExec("delete from users where email = $1", suite.payload.Payload.Email)
 }
 
-func (suite *AuthTestSuite) TestSignup() {
+func (suite *authTestSuite) TestSignup() {
 	q := &QueryResolver{}
 	payload := suite.payload
 
@@ -64,10 +64,10 @@ func (suite *AuthTestSuite) TestSignup() {
 	assert.NotNil(suite.T(), err)
 }
 
-func (s *AuthTestSuite) TearDownSuite() {
+func (s *authTestSuite) TearDownSuite() {
 	db.Clean()
 }
 
 func TestAuthTestSuite(t *testing.T) {
-	suite.Run(t, new(AuthTestSuite))
+	suite.Run(t, new(authTestSuite))
 }

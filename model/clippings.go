@@ -86,6 +86,8 @@ func (s *clippingService) Create(c *Clipping) error {
 
 	db.DB.Get(&exist, "SELECT id FROM clippings WHERE data_id=$1 AND created_by=$2", dataID, c.CreatedBy)
 
+	logrus.Println(dataID, exist)
+
 	if exist.ID != 0 {
 		logrus.Println("already exist", dataID, exist.ID)
 		return nil
