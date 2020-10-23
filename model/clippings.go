@@ -20,6 +20,7 @@ type Clipping struct {
 	BookID  string `json:"bookId" gorm:"column:book_id"`
 	PageAt  string `json:"pageAt" gorm:"column:page_at"`
 	DataID  string `json:"dataId" gorm:"column:data_id"`
+	Visible bool   `json:"visible" gorm:"column:visible"`
 	// user id
 	CreatedBy int       `json:"createdBy" gorm:"column:created_by"`
 	CreatedAt time.Time `json:"createdAt" gorm:"column:created_at"`
