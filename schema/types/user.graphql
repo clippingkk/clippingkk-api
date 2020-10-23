@@ -15,6 +15,7 @@ type User {
   createdAt: String!
   updatedAt: String!
   wechatOpenid: String!
+  appleUnique: String!
 
   recents: [Clipping!]!
   clippingsCount: Int!

@@ -195,6 +195,20 @@ func (u userResponse) WechatOpenID() (string, error) {
 
 	return ea.WechatOpenID, nil
 }
+func (u userResponse) AppleUnique() (string, error) {
+	ea := &model.ExternalAccount{
+		UserID: u.user.ID,
+	}
+
+	if err := ea.LoadByUserID(); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return "", nil
+		}
+		return "", err
+	}
+
+	return ea.AppleUnique, nil
+}
 func (u userResponse) Recents() ([]clippingResponse, error) {
 	resp := make([]clippingResponse, 0)
 
