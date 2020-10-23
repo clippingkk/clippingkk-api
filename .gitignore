@@ -16,3 +16,6 @@ schema/bindata.go
 handler/bindata.go
 model/bindata.go
 .vscode
+ent/**/*.go
+!ent/generate.go
+!ent/schema/*.go
