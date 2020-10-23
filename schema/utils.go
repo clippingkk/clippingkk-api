@@ -7,6 +7,8 @@ import (
 	"crypto/rand"
 	"fmt"
 	"io"
+
+	mathRand "math/rand"
 	"strings"
 )
 
@@ -68,4 +70,14 @@ func decrypt(key, text []byte) ([]byte, error) {
 	stream.XORKeyStream(ciphertext, ciphertext)
 	fmt.Printf("%s", ciphertext)
 	return ciphertext, nil
+}
+
+const letterBytes = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+func randString(n int) string {
+	b := make([]byte, n)
+	for i := range b {
+		b[i] = letterBytes[mathRand.Int63()%int64(len(letterBytes))]
+	}
+	return string(b)
 }

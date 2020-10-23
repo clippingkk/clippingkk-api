@@ -17,23 +17,13 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-func mockAliUtils() {
-	//aliUtils.LoadLocationFromTZData = func(name string, data []byte) (*time.Location, error) {
-	//	return time.LoadLocation("Local")
-	//}
-	//aliUtils.TZData = []byte("mock data")
-}
-
 func main() {
 	db.InitRedis()
 	db.InitDB()
 	logrus.SetReportCaller(true)
-	mockAliUtils()
 	raven.SetDSN(config.SentryDSN)
 	raven.SetEnvironment("debug")
 	go worker.InitWorker()
-	// app := handler.GetApp()
-	// app.Run(iris.Addr(config.APIPort))
 
 	h := handler.SetupGinRoutes()
 
