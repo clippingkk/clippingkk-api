@@ -2,6 +2,7 @@ module github.com/clippingkk/clippingkk-api
 
 require (
 	github.com/CloudyKit/jet/v5 v5.1.1 // indirect
+	github.com/Timothylock/go-signin-with-apple v0.0.0-20201001225820-74e17fc11560
 	github.com/aliyun/alibaba-cloud-sdk-go v1.61.594
 	github.com/andybalholm/brotli v1.0.1 // indirect
 	github.com/bitly/go-simplejson v0.5.0 // indirect
@@ -52,6 +53,8 @@ require (
 	github.com/sirupsen/logrus v1.7.0
 	github.com/stretchr/testify v1.6.1
 	github.com/tdewolff/minify/v2 v2.9.9 // indirect
+	github.com/tideland/golib v4.24.2+incompatible // indirect
+	github.com/tideland/gorest v2.15.5+incompatible // indirect
 	github.com/ugorji/go v1.1.13 // indirect
 	github.com/vmihailenco/tagparser v0.1.2 // indirect
 	github.com/xeipuuv/gojsonpointer v0.0.0-20190905194746-02993c407bfb // indirect

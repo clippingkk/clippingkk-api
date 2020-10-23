@@ -12,6 +12,7 @@ type ExternalAccount struct {
 	WechatUnionID     string         `json:"wechat_unionid" gorm:"column:wechat_unionid" db:"wechat_unionid"`
 	GithubAccessToken string         `json:"github_access_token" gorm:"column:github_access_token" db:"github_access_token"`
 	GithubUser        types.JSONText `json:"-" gorm:"type:json;column:github_user;default:'{}'" db:"github_user"`
+	AppleUnique       string         `json:"appleUnique" gorm:"column:apple_unique"`
 	WechatUser        types.JSONText `json:"-" gorm:"type:json;column:wechat_user;default:'{}'" db:"wechat_user"`
 }
 
@@ -60,6 +61,13 @@ func (ea *ExternalAccount) LoadByGithubAccessToken() error {
 		Error
 }
 
+func (ea *ExternalAccount) LoadByAppleUnique() error {
+	return conn.
+		Where("apple_unique = ?", ea.AppleUnique).
+		First(ea).
+		Error
+}
+
 func (ea *ExternalAccount) UpdateGithub() error {
 	return conn.
 		Model(ea).
@@ -76,6 +84,13 @@ func (a *ExternalAccount) BindUserID(userID int) error {
 	return conn.
 		Model(a).
 		Where("wechat_openid = ?", a.WechatOpenID).
+		Update("user_id", userID).
+		Error
+}
+func (a *ExternalAccount) BindAppleUnique(userID int) error {
+	return conn.
+		Model(a).
+		Where("apple_unique = ?", a.AppleUnique).
 		Update("user_id", userID).
 		Error
 }
