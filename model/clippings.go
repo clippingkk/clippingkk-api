@@ -3,7 +3,6 @@ package model
 import (
 	"errors"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/sirupsen/logrus"
@@ -25,7 +24,7 @@ type Clipping struct {
 	CreatedBy int       `json:"createdBy" gorm:"column:created_by"`
 	CreatedAt time.Time `json:"createdAt" gorm:"column:created_at"`
 	UpdatedAt time.Time `json:"updatedAt" gorm:"column:updated_at"`
-	Sequence  int       `json:"seq" db:"seq"`
+	Sequence  int       `json:"seq" gorm:"column:seq" db:"seq"`
 }
 
 func (Clipping) TableName() string {
@@ -81,38 +80,9 @@ func (s *clippingService) Create(c *Clipping) error {
 	}
 
 	dataID := utils.Sha256Encode(c.Content + c.PageAt)
-
-	var exist existClipping
-
-	db.DB.Get(&exist, "SELECT id FROM clippings WHERE data_id=$1 AND created_by=$2", dataID, c.CreatedBy)
-
-	logrus.Println(dataID, exist)
-
-	if exist.ID != 0 {
-		logrus.Println("already exist", dataID, exist.ID)
-		return nil
-	}
-
-	var lastClipping Clipping
-
-	tx, _ := db.DB.Beginx()
-	if err := tx.Get(&lastClipping, "SELECT seq FROM clippings ORDER BY id DESC LIMIT 1 FOR UPDATE"); err != nil {
-		logrus.Println("get last clipping data error", err)
-		lastClipping = Clipping{
-			Sequence: 0,
-		}
-	}
-	if _, err := tx.Exec(
-		"INSERT INTO clippings(title, content, book_id, page_at, created_by, data_id, seq, created_at) VALUES($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
-		strings.TrimSpace(c.Title), strings.TrimSpace(c.Content), c.BookID, c.PageAt, c.CreatedBy, dataID, lastClipping.Sequence+1, c.CreatedAt,
-	); err != nil {
-		logrus.Println("insert clipping data error", err, c)
-		tx.Rollback()
-		return err
-	}
-
-	logrus.Println("all passed")
-	return tx.Commit()
+	c.DataID = dataID
+	c.Sequence = -1
+	return conn.Create(c).Error
 }
 
 func (s *clippingService) Load(c *Clipping) error {

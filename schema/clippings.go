@@ -2,9 +2,11 @@ package schema
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/utils"
 )
 
 type createClippingsArgs struct {
@@ -55,20 +57,28 @@ func (_ *QueryResolver) CreateClippings(ctx context.Context, args createClipping
 			t = time.Now()
 		}
 		clipping := &model.Clipping{
-			Title:     item.Title,
-			Content:   item.Content,
+			Title:     utils.TrimChineseComma(item.Title),
+			Content:   utils.TrimChineseComma(item.Content),
 			BookID:    item.BookID,
 			PageAt:    item.PageAt,
 			CreatedBy: int(userID),
 			CreatedAt: t,
 		}
 
-		if err := clippingService.Create(clipping); err != nil {
-			return res, err
+		err = clippingService.Create(clipping)
+		if err == nil {
+			res = append(res, clippingResponse{
+				clipping: *clipping,
+			})
+			continue
 		}
-		res = append(res, clippingResponse{
-			clipping: *clipping,
-		})
+		if strings.Contains(err.Error(), "duplicate key value violates unique constraint") {
+			res = append(res, clippingResponse{
+				clipping: *clipping,
+			})
+			continue
+		}
+		return res, err
 	}
 
 	return res, nil
