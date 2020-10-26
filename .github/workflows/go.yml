@@ -22,7 +22,7 @@ jobs:
         # Provide the password for postgres
         env:
           POSTGRES_PASSWORD: admin
-          POSTGRES_DB: clippingkk
+          POSTGRES_DB: clippingkkci
         # Set health checks to wait until postgres has started
         options: >-
           --health-cmd pg_isready
@@ -50,7 +50,7 @@ jobs:
         go get -v -t -d ./...
         wget -nv https://github.com/golang-migrate/migrate/releases/download/v4.13.0/migrate.linux-amd64.tar.gz
         tar -zxvf migrate.linux-amd64.tar.gz && mv migrate.linux-amd64 /usr/local/bin/
-        migrate.linux-amd64 -source file:./db/migrations -database postgres://postgres:admin@postgres:5432/clippingkk?sslmode=disable up
+        migrate.linux-amd64 -source file:./db/migrations -database postgres://postgres:admin@postgres:5432/clippingkkci?sslmode=disable up
         
 
     - name: Test
