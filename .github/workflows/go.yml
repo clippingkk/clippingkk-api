@@ -56,9 +56,6 @@ jobs:
     - name: Test
       env:
         CONFIG_CI: ${{ secrets.CONFIG_CI }}
-        GOARCH: amd64
-        CGO_ENABLED: 0
-        GOOS: linux
       run: |
         echo $CONFIG_CI | base64 -d > config/config.ci.go
         go get -u github.com/go-bindata/go-bindata/...

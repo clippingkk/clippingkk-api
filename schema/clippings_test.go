@@ -62,7 +62,7 @@ func (suite *clippingsTestSuite) TestSignup() {
 		context.WithValue(context.Background(), "userId", uid),
 		suite.c,
 	)
-	assert.NotNil(suite.T(), err)
+	assert.Nil(suite.T(), err)
 }
 
 func (s *clippingsTestSuite) TearDownSuite() {
