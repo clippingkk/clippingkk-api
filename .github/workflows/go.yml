@@ -1,0 +1,63 @@
+name: Go
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+# Label of the container job
+  container-job:
+    # Containers must run in Linux based operating systems
+    runs-on: ubuntu-latest
+    # Docker Hub image that `container-job` executes in
+    container: node:10.18-jessie
+
+    services:
+      # Label used to access the service container
+      postgres:
+        # Docker Hub image
+        image: postgres:13
+        # Provide the password for postgres
+        env:
+          POSTGRES_PASSWORD: admin
+          POSTGRES_DB: clippingkkci
+        # Set health checks to wait until postgres has started
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+    - name: Set up Go 1.x
+      uses: actions/setup-go@v2
+      with:
+        go-version: ^1.13
+
+    - name: Check out code into the Go module directory
+      uses: actions/checkout@v2
+
+    - name: Get dependencies
+      run: |
+        go get -v -t -d ./...
+        wget -nv https://github.com/golang-migrate/migrate/releases/download/v4.13.0/migrate.linux-amd64.tar.gz
+        tar -zxvf migrate.linux-amd64.tar.gz && mv migrate.linux-amd64 /usr/local/bin/
+        migrate.linux-amd64 -source file:./db/migrations -database postgres://postgres:admin@postgres:5432/clippingkkci?sslmode=disable up
+        
+
+    - name: Test
+      env:
+        CONFIG_CI: ${{ secrets.CONFIG_CI }}
+      run: |
+        echo $CONFIG_CI | base64 -d > config/config.ci.go
+        go get -u github.com/go-bindata/go-bindata/...
+        go generate ./...
+        go test ./...
