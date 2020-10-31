@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	sentrygin "github.com/getsentry/sentry-go/gin"
 	"github.com/gin-contrib/cors"
@@ -18,6 +19,8 @@ import (
 	"github.com/newrelic/go-agent/v3/newrelic"
 	"github.com/sirupsen/logrus"
 )
+
+var appleService = model.NewAppleService()
 
 type plainResponse struct {
 	Msg string `json:"msg"`
@@ -118,6 +121,7 @@ func SetupGinRoutes() *gin.Engine {
 		relayHandler.ServeHTTP(c.Writer, c.Request.WithContext(ctx))
 	})
 	h.GET("/api/picsum-photos/*subPath", getLoremPhotosImage)
+	h.POST("/api/v2/auth/apple", LoginByApple)
 	h.GET("/api/v2/auth/verify", signupDoubleCheck)
 	h.GET("/api/v1/mp/qrcode", AuthMiddleware, GetQRCode)
 	h.POST("/api/v1/misc/upload", AuthMiddleware, postUploadImage)

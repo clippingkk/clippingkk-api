@@ -23,9 +23,9 @@ type appleService struct {
 func NewAppleService() AppleService {
 	client := apple.New()
 	return &appleService{
-		clientID:    "",
-		serviceID:   "",
-		redirectURI: "",
+		clientID:    "VY3AP6C55K",
+		serviceID:   "com.annatarhe.clippingkk",
+		redirectURI: "https://localhost:8080/oauth/apple",
 		client:      client,
 	}
 }
