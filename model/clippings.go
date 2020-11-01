@@ -79,7 +79,7 @@ func (s *clippingService) Create(c *Clipping) error {
 		return errors.New("column should not be empty")
 	}
 
-	dataID := utils.Sha256Encode(c.Content + c.PageAt)
+	dataID := utils.Sha256Encode(c.Content + c.PageAt + strconv.Itoa(c.CreatedBy))
 	c.DataID = dataID
 	c.Sequence = -1
 	return conn.Create(c).Error
