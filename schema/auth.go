@@ -24,11 +24,13 @@ type authArgs struct {
 }
 
 type userResponse struct {
-	user model.User
+	user          model.User
+	requestUserID int
 }
 
 type authResponse struct {
-	user model.User
+	user          model.User
+	requestUserID int
 }
 
 type signupPayload struct {
@@ -93,6 +95,7 @@ func (_ *QueryResolver) Signup(ctx context.Context, payload signupPayload) (auth
 	jid, err := workers.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "Add", time.Now().Add(time.Hour*24), user.ID)
 	logrus.Println("gogogo", jid, err)
 	res.user = *user
+	res.requestUserID = user.ID
 	return res, nil
 }
 
@@ -113,6 +116,7 @@ func (_ *QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, 
 	}
 
 	resp.user = *u
+	resp.requestUserID = u.ID
 	return resp, nil
 }
 
@@ -143,6 +147,7 @@ func (*QueryResolver) Me(ctx context.Context, args meArgs) (userResponse, error)
 	}
 
 	resp.user = u
+	resp.requestUserID = int(args.ID)
 	return resp, nil
 }
 
@@ -152,7 +157,8 @@ func (a authResponse) Token() string {
 }
 func (a authResponse) User() userResponse {
 	return userResponse{
-		user: a.user,
+		requestUserID: a.requestUserID,
+		user:          a.user,
 	}
 }
 
@@ -209,10 +215,12 @@ func (u userResponse) AppleUnique() (string, error) {
 
 	return ea.AppleUnique, nil
 }
-func (u userResponse) Recents() ([]clippingResponse, error) {
+func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
+	userID := ctx.Value("userId").(int)
 	resp := make([]clippingResponse, 0)
 
-	cs, err := model.FetchClippings(u.user.ID, 10, 0)
+	// 自己可以看到所有的摘录，别人只能看到公开的
+	cs, err := model.FetchClippings(u.user.ID, 10, 0, userID == u.requestUserID)
 	if err != nil {
 		return resp, err
 	}

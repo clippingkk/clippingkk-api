@@ -13,4 +13,6 @@ type Clipping {
   bookID: String!
   pageAt: String!
   createdAt: String!
+
+  visible: Boolean!
 }

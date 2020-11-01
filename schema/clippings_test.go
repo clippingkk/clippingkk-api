@@ -14,7 +14,8 @@ import (
 
 type clippingsTestSuite struct {
 	suite.Suite
-	c createClippingsArgs
+	c1Content string
+	c2Content string
 }
 
 func (suite *clippingsTestSuite) SetupSuite() {
@@ -23,25 +24,10 @@ func (suite *clippingsTestSuite) SetupSuite() {
 	go worker.InitWorker()
 	db.InitDB()
 
-	suite.c = createClippingsArgs{
-		Payload: []struct {
-			Title     string
-			Content   string
-			BookID    string
-			PageAt    string
-			CreatedAt string
-		}{
-			{
-				Title:     randString(7),
-				Content:   randString(8),
-				BookID:    randString(9),
-				PageAt:    randString(5),
-				CreatedAt: time.Now().Format(time.RFC3339),
-			},
-		},
-	}
+	suite.c1Content = randString(92)
+	suite.c1Content = randString(90)
 
-	db.DB.MustExec("delete from clippings where content = $1", suite.c.Payload[0].Content)
+	db.DB.MustExec("delete from clippings where content = $1 OR content = $2", suite.c1Content, suite.c2Content)
 }
 
 func (suite *clippingsTestSuite) TestSignup() {
@@ -49,18 +35,34 @@ func (suite *clippingsTestSuite) TestSignup() {
 
 	uid := rand.Intn(1 << 10)
 
+	c := clippingInput{
+		Title:     randString(7),
+		Content:   suite.c1Content,
+		BookID:    randString(9),
+		PageAt:    randString(5),
+		CreatedAt: time.Now().Format(time.RFC3339),
+	}
+
+	visible := true
+
 	r, err := q.CreateClippings(
 		context.WithValue(context.Background(), "userId", uid),
-		suite.c,
+		createClippingsArgs{
+			Payload: []clippingInput{c},
+			Visible: &visible,
+		},
 	)
 	assert.Nil(suite.T(), err)
 
-	assert.Equal(suite.T(), suite.c.Payload[0].Title, r[0].Title())
-	assert.Equal(suite.T(), suite.c.Payload[0].Content, r[0].Content())
+	assert.Equal(suite.T(), c.Title, r[0].Title())
+	assert.Equal(suite.T(), c.Content, r[0].Content())
 
 	_, err = q.CreateClippings(
 		context.WithValue(context.Background(), "userId", uid),
-		suite.c,
+		createClippingsArgs{
+			Payload: []clippingInput{c},
+			Visible: &visible,
+		},
 	)
 	assert.Nil(suite.T(), err)
 }

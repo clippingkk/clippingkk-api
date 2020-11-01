@@ -9,14 +9,17 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 )
 
+type clippingInput struct {
+	Title     string
+	Content   string
+	BookID    string
+	PageAt    string
+	CreatedAt string
+}
+
 type createClippingsArgs struct {
-	Payload []struct {
-		Title     string
-		Content   string
-		BookID    string
-		PageAt    string
-		CreatedAt string
-	}
+	Payload []clippingInput
+	Visible *bool
 }
 
 type clippingResponse struct {
@@ -51,6 +54,12 @@ func (_ *QueryResolver) CreateClippings(ctx context.Context, args createClipping
 	res := make([]clippingResponse, 0)
 	userID := ctx.Value("userId").(int)
 
+	visible := true
+
+	if args.Visible != nil {
+		visible = *args.Visible
+	}
+
 	for _, item := range args.Payload {
 		t, err := time.Parse(time.RFC3339, item.CreatedAt)
 		if err != nil {
@@ -62,6 +71,7 @@ func (_ *QueryResolver) CreateClippings(ctx context.Context, args createClipping
 			BookID:    item.BookID,
 			PageAt:    item.PageAt,
 			CreatedBy: int(userID),
+			Visible:   visible,
 			CreatedAt: t,
 		}
 
@@ -123,4 +133,7 @@ func (c clippingResponse) PageAt() string {
 }
 func (c clippingResponse) CreatedAt() string {
 	return c.clipping.CreatedAt.Format(time.RFC3339)
+}
+func (c clippingResponse) Visible() bool {
+	return c.clipping.Visible
 }
