@@ -40,7 +40,7 @@ type Query {
 
 type Mutation {
   signup(payload: SignupPayload!): AuthResponse!
-  createClippings(payload: [ClippingInput!]!): [Clipping!]!
+  createClippings(payload: [ClippingInput!]!, visible: Boolean): [Clipping!]!
 
   syncHomelessBook(title: String!, doubanID: String!): Boolean
   syncBooksImage: [String!]
