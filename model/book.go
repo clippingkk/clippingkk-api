@@ -320,11 +320,18 @@ func FetchBookIDBy(userID int, limit int, offset int) ([]string, error) {
 	// return resp, nil
 }
 
-func FetchClippingsByBook(userID int, doubanBookID string, limit, offset int) ([]Clipping, error) {
+func FetchClippingsByBook(userID int, doubanBookID string, limit, offset int, visible *bool) ([]Clipping, error) {
 	result := make([]Clipping, 0)
-	err := conn.
+
+	stat := conn.
 		Where("created_by = ?", userID).
-		Where("book_id = ?", doubanBookID).
+		Where("book_id = ?", doubanBookID)
+
+	if visible != nil {
+		stat = stat.Where("visible = ?", *visible)
+	}
+
+	err := stat.
 		Order("id DESC").
 		Limit(limit).
 		Offset(offset).

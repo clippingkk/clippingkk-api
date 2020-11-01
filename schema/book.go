@@ -108,7 +108,8 @@ func (b bookResponse) DoubanID() string {
 
 func (b bookResponse) Clippings() ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)
-	clippings, err := model.FetchClippingsByBook(b.userID, b.doubanID, b.limit, b.offset)
+
+	clippings, err := model.FetchClippingsByBook(b.userID, b.doubanID, b.limit, b.offset, nil)
 
 	if err != nil {
 		return res, err

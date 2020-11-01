@@ -219,8 +219,15 @@ func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
 	userID := ctx.Value("userId").(int)
 	resp := make([]clippingResponse, 0)
 
+	var visible *bool
+
+	if userID != u.requestUserID {
+		v := true
+		visible = &v
+	}
+
 	// 自己可以看到所有的摘录，别人只能看到公开的
-	cs, err := model.FetchClippings(u.user.ID, 10, 0, userID == u.requestUserID)
+	cs, err := model.FetchClippings(u.user.ID, 10, 0, visible)
 	if err != nil {
 		return resp, err
 	}
