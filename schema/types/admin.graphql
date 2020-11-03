@@ -1,0 +1,8 @@
+
+type UncheckedBook {
+    title: String!
+}
+
+type AdminDashboard {
+    uncheckedBooks: [UncheckedBook!]!
+}

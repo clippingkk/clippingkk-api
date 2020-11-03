@@ -69,6 +69,17 @@ func (s *clippingService) HasCount(uid int) (int, error) {
 }
 
 func (s *clippingService) HomelessBooks(limit, offset int) (result []string, err error) {
+
+	err = conn.Debug().Model(&Clipping{}).
+		Where("book_id = ?", "0").
+		Limit(limit).
+		Offset(offset).
+		Distinct("title").
+		Pluck("title", &result).
+		Error
+
+	return
+
 	err = db.DB.Select(&result, "select distinct(title) from clippings where book_id = '0' limit $1 OFFSET $2", limit, offset)
 	return
 }

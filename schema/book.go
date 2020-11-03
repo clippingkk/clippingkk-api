@@ -2,7 +2,6 @@ package schema
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"strconv"
 
@@ -37,7 +36,7 @@ type bookSyncMutationPayload struct {
 type emptyPayload struct{}
 
 func isAdmin(ctx context.Context) bool {
-	userid := ctx.Value("userid").(int)
+	userid := ctx.Value("userId").(int)
 	if config.IsDev {
 		return userid == int(2)
 	}
@@ -124,57 +123,13 @@ func (b bookResponse) Clippings() ([]clippingResponse, error) {
 	return res, nil
 }
 
-func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutationPayload) (*bool, error) {
-	result := true
-
+func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutationPayload) (bool, error) {
 	if !isAdmin(ctx) {
-		result = false
-		return &result, errors.New("not admin")
+		return false, errors.New("not admin")
 	}
 
-	book, err := bookService.Search(args.DoubanID)
-	if err == nil {
-		// update db with book id
-		if exp := clippingService.AssocClippingsWithBook(book.DoubanID, args.Title, int(-1)); exp != nil {
-			result = false
-			return &result, exp
-		}
-		return &result, nil
-	}
-
-	if !errors.Is(err, sql.ErrNoRows) {
-		result = false
-		return &result, err
-	}
-
-	// fetch book from douban
-	dbBook, raw, exp := bookService.Load(args.DoubanID)
-
-	if exp != nil {
-		result = false
-		return &result, exp
-	}
-
-	// 保存图书信息
-	if _, err := bookService.Save(dbBook, raw); err != nil {
-		result = false
-		return &result, err
-	}
-
-	if !config.IsDev {
-		// update image
-		if _, err := workers.Enqueue(worker.UPDATE_BOOK_INFO, "Add", dbBook.ID); err != nil {
-			result = false
-			return &result, err
-		}
-	}
-
-	if exp := clippingService.AssocClippingsWithBook(dbBook.ID, args.Title, int(-1)); exp != nil {
-		result = false
-		return &result, err
-	}
-
-	return &result, nil
+	err := clippingService.AssocClippingsWithBook(args.DoubanID, args.Title, int(-1))
+	return true, err
 }
 
 // SyncBooksImage

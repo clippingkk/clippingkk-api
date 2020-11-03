@@ -36,13 +36,15 @@ type Query {
   clipping(id: Int!): Clipping!
 
   wechatBindKey(): String!
+
+  adminDashboard(pagination: PaginationLegacy!): AdminDashboard!
 }
 
 type Mutation {
   signup(payload: SignupPayload!): AuthResponse!
   createClippings(payload: [ClippingInput!]!, visible: Boolean): [Clipping!]!
 
-  syncHomelessBook(title: String!, doubanID: String!): Boolean
+  syncHomelessBook(title: String!, doubanID: String!): Boolean!
   syncBooksImage: [String!]
   wechatBindByKey(key: String!): AuthResponse!
   updateClippingBookId(clippingId: Int!, doubanId: Int!): Clipping!
