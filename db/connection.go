@@ -1,6 +1,8 @@
 package db
 
 import (
+	"os"
+
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/jmoiron/sqlx"
 	"github.com/sirupsen/logrus"
@@ -16,7 +18,13 @@ var DB *sqlx.DB
 var Redis *redis.Client
 
 func InitDB() *sqlx.DB {
-	db, err := sqlx.Connect("postgres", config.DBConnectionURL)
+	dburl := os.Getenv("DB_URL")
+
+	if dburl == "" {
+		dburl = config.DBConnectionURL
+	}
+
+	db, err := sqlx.Connect("postgres", dburl)
 	if err != nil {
 		panic(err)
 	}
