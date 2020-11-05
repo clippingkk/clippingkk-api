@@ -14,6 +14,7 @@ var userService = model.NewUserService(db.DB)
 var mailService = model.NewMailService()
 var clippingsService = model.NewClippingService()
 var wechatService = model.NewWechatService()
+var commentService = model.NewCommentService()
 
 type queryResolverPayload struct {
 	Offset *int32

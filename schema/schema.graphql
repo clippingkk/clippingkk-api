@@ -33,7 +33,7 @@ type Query {
   book(id: Int!, pagination: PaginationLegacy): Book!
   public(): PublicData!
   me(id: Int!): User!
-  clipping(id: Int!): Clipping!
+  clipping(id: Int!, pagination: Pagination): Clipping!
 
   wechatBindKey(): String!
 
@@ -48,4 +48,5 @@ type Mutation {
   syncBooksImage: [String!]
   wechatBindByKey(key: String!): AuthResponse!
   updateClippingBookId(clippingId: Int!, doubanId: Int!): Clipping!
+  createComment(cid: Int!, content: String!): Comment!
 }

@@ -1,0 +1,12 @@
+# import * from './user.graphql'
+
+type Comment {
+    id: Int!
+    creator: User!
+    replyTo: User
+    content: String!
+    enabled: Boolean!
+    createdAt: String!
+    updatedAt: String!
+    deletedAt: String!
+}   

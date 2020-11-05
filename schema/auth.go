@@ -235,10 +235,30 @@ func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
 	for _, c := range cs {
 		resp = append(resp, clippingResponse{
 			clipping: c,
+			limit:    20,
+			lastID:   1 << 30,
 		})
 	}
 
 	return resp, nil
+}
+
+func (u userResponse) Comments(ctx context.Context) ([]commentResponse, error) {
+	result := make([]commentResponse, 0)
+
+	resp, err := commentService.FetchByUser(u.user.ID, 20, 1<<30)
+
+	if err != nil {
+		return result, err
+	}
+
+	for _, comment := range resp {
+		result = append(result, commentResponse{
+			comment: comment,
+		})
+	}
+
+	return result, nil
 }
 
 func (u userResponse) ClippingsCount() (int32, error) {

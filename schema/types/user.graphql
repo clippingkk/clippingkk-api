@@ -1,4 +1,5 @@
 # import * from './clippings.graphql'
+# import * from './comments.graphql'
 
 type AuthResponse {
   user: User!
@@ -18,6 +19,7 @@ type User {
   appleUnique: String!
 
   recents: [Clipping!]!
+  comments: [Comment!]!
   clippingsCount: Int!
 }
 

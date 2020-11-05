@@ -159,6 +159,9 @@ func FetchClippingsCount(userID int) (int, error) {
 func (c *Clipping) Load() error {
 	return conn.Find(c).Error
 }
+func (c *Clipping) LoadByID(id int) error {
+	return conn.Where("id = ?", id).First(c).Error
+}
 
 func (c *Clipping) UpdateBookID(doubanID int) error {
 	c.BookID = strconv.Itoa(doubanID)

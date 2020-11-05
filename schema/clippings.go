@@ -24,6 +24,8 @@ type createClippingsArgs struct {
 
 type clippingResponse struct {
 	clipping model.Clipping
+	limit    int
+	lastID   int
 }
 
 type paginationLegacy struct {
@@ -31,15 +33,32 @@ type paginationLegacy struct {
 	Offset int32
 }
 
+type pagination struct {
+	Limit  int32
+	LastID *int32
+}
+
 type createClippingsResponse struct {
 	clippings []model.Clipping
 }
 type clippingArgs struct {
-	ID int32
+	ID         int32
+	Pagination *pagination
 }
 
 func (_ *QueryResolver) Clipping(ctx context.Context, args clippingArgs) (clippingResponse, error) {
-	resp := clippingResponse{}
+	resp := clippingResponse{
+		limit:  20,
+		lastID: 1 << 30,
+	}
+
+	if args.Pagination != nil {
+		resp.limit = int(args.Pagination.Limit)
+		if args.Pagination.LastID != nil {
+			resp.lastID = int(*args.Pagination.LastID)
+		}
+	}
+
 	c := model.Clipping{ID: int(args.ID)}
 	if err := c.Load(); err != nil {
 		return resp, err
@@ -136,4 +155,20 @@ func (c clippingResponse) CreatedAt() string {
 }
 func (c clippingResponse) Visible() bool {
 	return c.clipping.Visible
+}
+
+func (c clippingResponse) Comments() ([]commentResponse, error) {
+	result := make([]commentResponse, 0)
+	comments, err := commentService.FetchByClipping(c.clipping.ID, c.limit, c.lastID)
+	if err != nil {
+		return result, err
+	}
+
+	for _, comment := range comments {
+		result = append(result, commentResponse{
+			comment: comment,
+		})
+	}
+
+	return result, nil
 }

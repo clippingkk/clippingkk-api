@@ -22,6 +22,8 @@ type Comment struct {
 
 type CommentService interface {
 	Create(comment *Comment) error
+	FetchByClipping(cid, limit, lastID int) ([]Comment, error)
+	FetchByUser(uid, limit, lastID int) ([]Comment, error)
 }
 
 type commentService struct{}
@@ -47,4 +49,32 @@ func (s commentService) Create(c *Comment) error {
 	}
 
 	return nil
+}
+
+func (s commentService) FetchByClipping(cid, limit, lastID int) (result []Comment, err error) {
+	err = conn.
+		Where("belongs_to = ?", cid).
+		Where("enabled = ?", true).
+		Where("id < ?", lastID).
+		Order("id DESC").
+		Limit(limit).
+		Find(&result).
+		Error
+	return
+}
+
+func (s commentService) FetchByUser(uid, limit, lastID int) (result []Comment, err error) {
+	err = conn.
+		Where("created_by = ?", uid).
+		Where("enabled = ?", true).
+		Where("id < ?", lastID).
+		Order("id DESC").
+		Limit(limit).
+		Find(&result).
+		Error
+	return
+}
+
+func (c *Comment) Create() error {
+	return conn.Create(c).Error
 }

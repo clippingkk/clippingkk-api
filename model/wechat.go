@@ -11,6 +11,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/medivhzhan/weapp/v2"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
@@ -24,6 +25,7 @@ type WechatService interface {
 	BindByUserID(externalAccount ExternalAccount) error
 	BindByOpenID(externalAccount ExternalAccount) error
 	UnbindByEmail(email string) error
+	MsgCheck(msg string) (bool, error)
 
 	// 绑定已有账户
 	BindExistUser(account ExternalAccount, newUserID int) error
@@ -57,72 +59,52 @@ func NewWechatService() WechatService {
 }
 
 func (w *wechatService) getAccessToken() (string, error) {
-
 	accessTokenInCache, err := db.Redis.Get(w.accessKey).Result()
-
 	if err == nil {
 		return accessTokenInCache, nil
 	}
 
-	requestUrl, _ := url.Parse("https://api.weixin.qq.com/cgi-bin/token")
-	requestParam := url.Values{}
-	requestParam.Add("grant_type", "client_credential")
-	requestParam.Add("appid", config.WECHAT_APPID)
-	requestParam.Add("secret", config.WECHAT_SECRET)
-	requestUrl.RawQuery = requestParam.Encode()
-
-	res, err := http.Get(requestUrl.String())
-
+	resp, err := weapp.GetAccessToken(config.WECHAT_APPID, config.WECHAT_SECRET)
 	if err != nil {
 		return "", err
 	}
-
-	defer res.Body.Close()
-
-	body, err := ioutil.ReadAll(res.Body)
+	go db.Redis.SetNX(w.accessKey, resp.AccessToken, time.Minute*90)
+	return resp.AccessToken, nil
+}
+func (w *wechatService) MsgCheck(msg string) (bool, error) {
+	token, err := w.getAccessToken()
 	if err != nil {
-		return "", err
+		return false, err
 	}
 
-	var result wechatAccessTokenResponse
-	exp := json.Unmarshal(body, &result)
+	resp, err := weapp.MSGSecCheck(token, msg)
+	if err != nil {
+		return false, err
+	}
 
-	go db.Redis.SetNX(w.accessKey, result.AccessToken, time.Minute*10)
-
-	return result.AccessToken, exp
+	return resp.ErrCode == 0, nil
 }
 
 func (w *wechatService) Login(code string) (WechatLoginResponse, error) {
-	requestUrl, _ := url.Parse("https://api.weixin.qq.com/sns/jscode2session")
-	requestParam := url.Values{}
-	requestParam.Add("js_code", code)
-	requestParam.Add("grant_type", "authorization_code")
-	// TODO: update appid, appsecret
-	requestParam.Add("appid", config.WECHAT_APPID)
-	requestParam.Add("secret", config.WECHAT_SECRET)
-	requestUrl.RawQuery = requestParam.Encode()
+	resp, err := weapp.Login(config.WECHAT_APPID, config.WECHAT_SECRET, code)
 
-	res, err := http.Get(requestUrl.String())
-	var result WechatLoginResponse
+	result := WechatLoginResponse{}
 
 	if err != nil {
 		return result, err
 	}
 
-	defer res.Body.Close()
-
-	body, err := ioutil.ReadAll(res.Body)
-	if err != nil {
-		return result, err
-	}
-
-	exp := json.Unmarshal(body, &result)
-
-	if result.ErrCode != 0 {
+	if resp.ErrCode != 0 {
 		return result, errors.New(result.ErrMsg)
 	}
 
-	return result, exp
+	result.OpenID = resp.OpenID
+	result.UnionID = resp.UnionID
+	result.SessionKey = resp.SessionKey
+	result.ErrCode = resp.ErrCode
+	result.ErrMsg = resp.ErrMSG
+
+	return result, nil
 }
 
 func (w *wechatService) Load(openID string) (ExternalAccount, error) {

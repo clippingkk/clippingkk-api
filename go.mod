@@ -40,6 +40,7 @@ require (
 	github.com/mattn/go-colorable v0.1.8 // indirect
 	github.com/mattn/go-sqlite3 v1.14.3 // indirect
 	github.com/mediocregopher/radix/v3 v3.6.0 // indirect
+	github.com/medivhzhan/weapp/v2 v2.2.4 // indirect
 	github.com/nats-io/jwt v1.1.0 // indirect
 	github.com/nats-io/nats-server/v2 v2.1.8 // indirect
 	github.com/nats-io/nkeys v0.2.0 // indirect
