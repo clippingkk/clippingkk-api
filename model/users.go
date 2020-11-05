@@ -36,7 +36,6 @@ type UserService interface {
 	LoadByEmail(email string) (user User, err error)
 	CreateUser(user *User) error
 	Clippings(uid int, take, from int) ([]*Clipping, error)
-	Comments(uid int, take, from int) ([]*Comment, error)
 	// ClippingsHasUpdate 客户端用户存在的长度，以这个长度和服务端做对比来判断客户端是否需要更新
 	ClippingsHasUpdate(uid int, index int) (bool, error)
 	SessionValidated(uid int) error
@@ -154,50 +153,6 @@ func (s *userService) Clippings(uid int, take, from int) ([]*Clipping, error) {
 	logrus.Println("clippings", clippings)
 
 	return clippings, nil
-}
-
-// Comments will return that published comment user created
-func (s *userService) Comments(uid int, take, from int) ([]*Comment, error) {
-
-	query := `
-		SELECT comments.id, comments.belongs_to, comments.content, clippings.id, clippings.content, clippings.book_id, clippings.page_at
-		FROM comments, clippings
-		WHERE comments.created_by = $1 AND clippings.id = comments.belongs_to AND comments.enabled = TRUE
-		ORDER BY id DESC
-		LIMIT $2 OFFSET $3
-	`
-
-	rows, err := db.DB.Query(query, uid, take, from)
-	if err != nil {
-		return nil, err
-	}
-
-	var comments []*Comment
-
-	for rows.Next() {
-		var commentID, commentBelongsTo, clippingID int
-		var commentContent, clippingContent, clippingBookID, clippingPagtAt string
-		err := rows.Scan(&commentID, &commentBelongsTo, &commentContent, &clippingID, &clippingContent, &clippingBookID, &clippingPagtAt)
-		if err != nil {
-			return comments, err
-		}
-
-		clipping := Clipping{
-			ID:      clippingID,
-			Content: clippingContent,
-			BookID:  clippingBookID,
-			PageAt:  clippingPagtAt,
-		}
-
-		comments = append(comments, &Comment{
-			ID:        commentID,
-			BelongsTo: commentBelongsTo,
-			Content:   commentContent,
-			Clipping:  clipping,
-		})
-	}
-
-	return comments, nil
 }
 
 func (u userService) Books(uid int, take, from, after int) ([]string, error) {

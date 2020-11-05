@@ -35,7 +35,6 @@ type ClippingID = int
 
 type ClippingService interface {
 	Create(clipping *Clipping) error
-	Comments(uid int, take, from int) ([]*Comment, error)
 	HasCount(uid int) (int, error)
 	Load(c *Clipping) error
 	// 根据书名，获取对应的 clippings
@@ -101,48 +100,6 @@ func (s *clippingService) Load(c *Clipping) error {
 	c.Title = utils.TrimChineseComma(c.Title)
 	c.Content = utils.TrimChineseComma(c.Content)
 	return err
-}
-
-// Comments will return a set of comment that belongs to this clipping
-func (s *clippingService) Comments(clippingID int, take, from int) ([]*Comment, error) {
-
-	query := `
-		SELECT comments.id, comments.created_by, comments.content, users.id, users.name, users.avatar
-		FROM comments, users
-		WHERE comments.belongs_to = $1 AND users.id = comments.created_by AND comments.enabled = TRUE
-		LIMIT $2 OFFSET $3
-	`
-
-	rows, err := db.DB.Query(query, clippingID, take, from)
-	if err != nil {
-		return nil, err
-	}
-
-	comments := make([]*Comment, 0)
-
-	for rows.Next() {
-		var userID int
-		var commentID, commentCreatedBy int
-		var commentContent, userName, userAvatar string
-		err := rows.Scan(&commentID, &commentCreatedBy, &commentContent, &userID, &userName, &userAvatar)
-		if err != nil {
-			return comments, err
-		}
-		user := User{
-			ID:     userID,
-			Name:   userName,
-			Avatar: userAvatar,
-		}
-
-		comments = append(comments, &Comment{
-			ID:        commentID,
-			CreatedBy: commentCreatedBy,
-			Content:   commentContent,
-			Author:    user,
-		})
-	}
-
-	return comments, nil
 }
 
 func (s *clippingService) ClippingsByBook(doubanID string, uid int, take, from int) ([]*Clipping, error) {

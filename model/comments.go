@@ -2,18 +2,22 @@ package model
 
 import (
 	"errors"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
 )
 
 // Comment is a sub content that belongs to a clip
 type Comment struct {
-	ID        int      `json:"id"`
-	BelongsTo int      `json:"belongsTo" db:"belongs_to"`
-	CreatedBy int      `json:"createdBy" db:"created_by"`
-	Content   string   `json:"content" db:"content"`
-	Author    User     `json:"author"`
-	Clipping  Clipping `json:"clipping"`
+	ID        int    `json:"id"`
+	BelongsTo int    `json:"belongsTo" gorm:"column:belongs_to"`
+	CreatedBy int    `json:"createdBy" gorm:"column:created_by"`
+	Content   string `json:"content"`
+	Enabled   bool
+	ReplyTo   int        `gorm:"column:reply_to"`
+	CreatedAt time.Time  `gorm:"column:created_at"`
+	UpdatedAt time.Time  `gorm:"column:updated_at"`
+	DeletedAt *time.Time `gorm:"column:deleted_at"`
 }
 
 type CommentService interface {
