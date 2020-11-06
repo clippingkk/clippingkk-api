@@ -67,7 +67,7 @@ func (_ *QueryResolver) Signup(ctx context.Context, payload signupPayload) (auth
 	user := &model.User{
 		Name:    args.Name,
 		Email:   args.Email,
-		Pwd:     args.Password,
+		Pwd:     utils.Sha256Encode(args.Password),
 		Avatar:  args.AvatarUrl,
 		Checked: false,
 	}
