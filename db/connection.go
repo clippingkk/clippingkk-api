@@ -24,6 +24,8 @@ func InitDB() *sqlx.DB {
 		dburl = config.DBConnectionURL
 	}
 
+	logrus.Println(dburl)
+
 	db, err := sqlx.Connect("postgres", dburl)
 	if err != nil {
 		panic(err)

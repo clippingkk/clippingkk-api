@@ -24,14 +24,14 @@ func (_ *QueryResolver) CreateComment(ctx context.Context, args createCommentArg
 		return result, errors.New("content length must be longer than 100 charactors")
 	}
 
-	clipping := &model.Clipping{
-		ID: int(args.Cid),
-	}
-
 	isOk, err := wechatService.MsgCheck(args.Content)
 
 	if err != nil {
 		return result, err
+	}
+
+	clipping := &model.Clipping{
+		ID: int(args.Cid),
 	}
 
 	if err := clipping.LoadByID(clipping.ID); err != nil {
@@ -58,6 +58,9 @@ func (_ *QueryResolver) CreateComment(ctx context.Context, args createCommentArg
 
 func (c commentResponse) ID() int32 {
 	return int32(c.comment.ID)
+}
+func (c commentResponse) BelongsTo() int32 {
+	return int32(c.comment.BelongsTo)
 }
 func (c commentResponse) Creator(ctx context.Context) (userResponse, error) {
 	userID := ctx.Value("userId").(int)

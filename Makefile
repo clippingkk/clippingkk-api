@@ -8,6 +8,9 @@ dbmigrate:
 	curl -L https://github.com/golang-migrate/migrate/releases/download/$(version)/migrate.$(platform)-amd64.tar.gz | tar xvz
 	go-db-migrate -source file:./db/migrations -database postgres://postgres:admin@localhost:5432/clippingkk?sslmode=disable up
 
+do-mock:
+	mockery --name=WechatService  --dir=./model/
+
 .PHONY: db
 db:
 	

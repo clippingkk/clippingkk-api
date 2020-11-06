@@ -20,6 +20,7 @@ func (suite *authTestSuite) SetupSuite() {
 	db.Redis.FlushAll()
 	go worker.InitWorker()
 	db.InitDB()
+	InitService()
 	suite.payload = signupPayload{
 		struct {
 			Email       string

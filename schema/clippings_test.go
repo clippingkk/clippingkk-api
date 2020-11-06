@@ -23,9 +23,10 @@ func (suite *clippingsTestSuite) SetupSuite() {
 	db.Redis.FlushAll()
 	go worker.InitWorker()
 	db.InitDB()
+	InitService()
 
 	suite.c1Content = randString(92)
-	suite.c1Content = randString(90)
+	suite.c2Content = randString(90)
 
 	db.DB.MustExec("delete from clippings where content = $1 OR content = $2", suite.c1Content, suite.c2Content)
 }

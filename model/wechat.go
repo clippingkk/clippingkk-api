@@ -17,7 +17,6 @@ import (
 )
 
 type WechatService interface {
-	getAccessToken() (string, error)
 	Login(code string) (WechatLoginResponse, error)
 
 	Load(openID string) (ExternalAccount, error)

@@ -12,6 +12,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/handler"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/schema"
 	"github.com/clippingkk/clippingkk-api/worker"
 	raven "github.com/getsentry/raven-go"
 	"github.com/sirupsen/logrus"
@@ -23,6 +24,7 @@ func main() {
 	logrus.SetReportCaller(true)
 	raven.SetDSN(config.SentryDSN)
 	raven.SetEnvironment("debug")
+	schema.InitService()
 	go worker.InitWorker()
 
 	h := handler.SetupGinRoutes()

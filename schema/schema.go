@@ -10,11 +10,11 @@ import (
 
 type QueryResolver struct{}
 
-var userService = model.NewUserService(db.DB)
-var mailService = model.NewMailService()
-var clippingsService = model.NewClippingService()
-var wechatService = model.NewWechatService()
-var commentService = model.NewCommentService()
+var userService model.UserService
+var mailService model.MailService
+var clippingsService model.ClippingService
+var wechatService model.WechatService
+var commentService model.CommentService
 
 type queryResolverPayload struct {
 	Offset *int32
@@ -33,4 +33,12 @@ func String() string {
 	}
 
 	return buf.String()
+}
+
+func InitService() {
+	userService = model.NewUserService(db.DB)
+	mailService = model.NewMailService()
+	clippingsService = model.NewClippingService()
+	wechatService = model.NewWechatService()
+	commentService = model.NewCommentService()
 }
