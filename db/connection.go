@@ -1,13 +1,14 @@
 package db
 
 import (
+	"context"
 	"os"
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/jmoiron/sqlx"
 	"github.com/sirupsen/logrus"
 
-	"github.com/go-redis/redis/v7"
+	"github.com/go-redis/redis/v8"
 	_ "github.com/lib/pq"
 )
 
@@ -39,13 +40,25 @@ func InitDB() *sqlx.DB {
 }
 
 func InitRedis() *redis.Client {
-	client := redis.NewClient(&redis.Options{
-		Addr:     config.RedisHost,
-		Password: config.RedisPass,
-		DB:       config.RedisDB,
-	})
+	redisUrl := os.Getenv("REDIS_URL")
+	var opt *redis.Options
+	if redisUrl == "" {
+		opt = &redis.Options{
+			Addr:     config.RedisHost,
+			Password: config.RedisPass,
+			DB:       config.RedisDB,
+		}
+	} else {
+		redisOpts, err := redis.ParseURL(redisUrl)
+		if err != nil {
+			logrus.Panicln(err)
+		}
+		opt = redisOpts
+	}
 
-	_, err := client.Ping().Result()
+	client := redis.NewClient(opt)
+
+	_, err := client.Ping(context.Background()).Result()
 	if err != nil {
 		panic(err)
 	}

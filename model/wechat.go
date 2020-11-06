@@ -2,6 +2,7 @@ package model
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"io/ioutil"
@@ -58,7 +59,7 @@ func NewWechatService() WechatService {
 }
 
 func (w *wechatService) getAccessToken() (string, error) {
-	accessTokenInCache, err := db.Redis.Get(w.accessKey).Result()
+	accessTokenInCache, err := db.Redis.Get(context.Background(), w.accessKey).Result()
 	if err == nil {
 		return accessTokenInCache, nil
 	}
@@ -67,7 +68,7 @@ func (w *wechatService) getAccessToken() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	go db.Redis.SetNX(w.accessKey, resp.AccessToken, time.Minute*90)
+	go db.Redis.SetNX(context.Background(), w.accessKey, resp.AccessToken, time.Minute*90)
 	return resp.AccessToken, nil
 }
 func (w *wechatService) MsgCheck(msg string) (bool, error) {

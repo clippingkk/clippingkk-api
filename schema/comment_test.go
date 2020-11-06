@@ -21,7 +21,7 @@ type commentsTestSuite struct {
 
 func (suite *commentsTestSuite) SetupSuite() {
 	db.InitRedis()
-	db.Redis.FlushAll()
+	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()
 	ws := &mocks.WechatService{}

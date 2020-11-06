@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -49,7 +50,7 @@ func signupDoubleCheck(c *gin.Context) {
 	var userID int
 	redisKey := getUserIDBy(q.Code)
 
-	if err := db.Redis.Get(redisKey).Scan(&userID); err != nil {
+	if err := db.Redis.Get(context.Background(), redisKey).Scan(&userID); err != nil {
 		if errors.Is(err, redis.ErrNil) {
 			logrus.Println("nil")
 		}
@@ -61,7 +62,7 @@ func signupDoubleCheck(c *gin.Context) {
 		return
 	}
 
-	db.Redis.Del(redisKey)
+	db.Redis.Del(context.Background(), redisKey)
 
 	u := &model.User{
 		ID: userID,

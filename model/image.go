@@ -38,7 +38,7 @@ func NewImageService() ImageService {
 }
 
 func (s imageService) getAccessToken() string {
-	key, err := db.Redis.Get(s.accessTokenKey).Result()
+	key, err := db.Redis.Get(context.Background(), s.accessTokenKey).Result()
 
 	if err == nil {
 		return key
@@ -51,7 +51,7 @@ func (s imageService) getAccessToken() string {
 	mac := qbox.NewMac(config.QiniuAccessKey, config.QiniuSecretKey)
 	upToken := putPolicy.UploadToken(mac)
 
-	if err := db.Redis.SetNX(s.accessTokenKey, upToken, time.Minute*15).Err(); err != nil {
+	if err := db.Redis.SetNX(context.Background(), s.accessTokenKey, upToken, time.Minute*15).Err(); err != nil {
 		raven.CaptureErrorAndWait(err, nil)
 		return upToken
 	}

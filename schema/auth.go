@@ -54,7 +54,7 @@ func getUserIDBy(code string) string {
 func (_ *QueryResolver) Signup(ctx context.Context, payload signupPayload) (authResponse, error) {
 	args := payload.Payload
 	var fpRequestCount int
-	if err := db.Redis.Get(getUserRequestLimitRedisKey(args.FingerPrint)).Scan(&fpRequestCount); err == redis.Nil {
+	if err := db.Redis.Get(ctx, getUserRequestLimitRedisKey(args.FingerPrint)).Scan(&fpRequestCount); err == redis.Nil {
 		fpRequestCount = 0
 	}
 
@@ -80,15 +80,15 @@ func (_ *QueryResolver) Signup(ctx context.Context, payload signupPayload) (auth
 	code := u.String()
 
 	go func() {
-		db.Redis.Set(getUserIDBy(code), user.ID, time.Hour*3*24)
+		db.Redis.Set(ctx, getUserIDBy(code), user.ID, time.Hour*3*24)
 		if err := mailService.Send(args.Email, code); err != nil {
 			logrus.Println("send mail error with: ", err.Error())
 		}
 		logrus.Println("sent mail success")
 	}()
 
-	db.Redis.Incr(getUserRequestLimitRedisKey(args.FingerPrint))
-	go db.Redis.Expire(getUserRequestLimitRedisKey(args.FingerPrint), time.Hour*24)
+	db.Redis.Incr(ctx, getUserRequestLimitRedisKey(args.FingerPrint))
+	go db.Redis.Expire(ctx, getUserRequestLimitRedisKey(args.FingerPrint), time.Hour*24)
 
 	logrus.Println(user.ID)
 	// 24h 后如果未认证则删除账户
