@@ -25,11 +25,9 @@ func InitDB() *sqlx.DB {
 		dburl = config.DBConnectionURL
 	}
 
-	logrus.Println(dburl)
-
 	db, err := sqlx.Connect("postgres", dburl)
 	if err != nil {
-		panic(err)
+		logrus.Panicln(err)
 	}
 	logrus.Println(db)
 	// db.DB.SetMaxOpenConns(50)
@@ -60,7 +58,7 @@ func InitRedis() *redis.Client {
 
 	_, err := client.Ping(context.Background()).Result()
 	if err != nil {
-		panic(err)
+		logrus.Println(err)
 	}
 	logrus.Println("redis connected")
 	Redis = client

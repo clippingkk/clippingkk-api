@@ -1,6 +1,7 @@
 package model
 
 import (
+	"os"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
@@ -17,8 +18,13 @@ type Tabler interface {
 }
 
 func init() {
+	dburl := os.Getenv("DB_URL")
+
+	if dburl == "" {
+		dburl = config.DBConnectionURL
+	}
 	db, err := gorm.Open(postgres.New(postgres.Config{
-		DSN:                  config.DBConnectionURL,
+		DSN:                  dburl,
 		PreferSimpleProtocol: true,
 	}), &gorm.Config{
 		Logger: logger.Default.LogMode(logger.Info),
