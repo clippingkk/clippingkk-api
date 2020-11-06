@@ -2,10 +2,13 @@ package worker
 
 import (
 	"flag"
+	"os"
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/go-redis/redis/v8"
 	"github.com/jrallison/go-workers"
+	"github.com/sirupsen/logrus"
 )
 
 const (
@@ -18,10 +21,25 @@ const (
 func InitWorker() {
 	db.InitDB()
 	db.InitRedis()
+
+	redisURL := os.Getenv("REDIS_URL")
+
+	redisHost := config.RedisHost
+	redisPass := config.RedisPass
+
+	if redisURL != "" {
+		opt, err := redis.ParseURL(redisURL)
+		if err != nil {
+			logrus.Panicln(err)
+		}
+		redisHost = opt.Addr
+		redisPass = opt.Password
+	}
+
 	workers.Configure(map[string]string{
 		// location of redis instance
-		"server":   config.RedisHost,
-		"password": config.RedisPass,
+		"server":   redisHost,
+		"password": redisPass,
 		// instance of the database
 		"database": "2",
 		// number of connections to keep open with redis
