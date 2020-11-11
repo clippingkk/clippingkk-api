@@ -1,4 +1,6 @@
 # import * from './comments.graphql'
+# import * from './user.graphql'
+
 
 input ClippingInput {
   title: String!
@@ -14,6 +16,7 @@ type Clipping {
   content: String!
   bookID: String!
   pageAt: String!
+  creator: User!
   createdAt: String!
   comments: [Comment!]!
 

@@ -186,6 +186,21 @@ func (c clippingResponse) Visible() bool {
 	return c.clipping.Visible
 }
 
+func (c clippingResponse) Creator(ctx context.Context) (userResponse, error) {
+	user := &model.User{
+		ID: c.clipping.CreatedBy,
+	}
+	if err := user.LoadByID(user.ID); err != nil {
+		return userResponse{}, err
+	}
+	userID := ctx.Value("userId").(int)
+
+	return userResponse{
+		user:          *user,
+		requestUserID: userID,
+	}, nil
+}
+
 func (c clippingResponse) Comments() ([]commentResponse, error) {
 	result := make([]commentResponse, 0)
 	comments, err := commentService.FetchByClipping(c.clipping.ID, c.limit, c.lastID)

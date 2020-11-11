@@ -63,7 +63,11 @@ func (suite *commentsTestSuite) TestComments() {
 
 	assert.Nil(suite.T(), err)
 	assert.Equal(suite.T(), content, comment.Content())
-	assert.Equal(suite.T(), int32(suite.c1.ID), comment.BelongsTo())
+
+	bls, err := comment.BelongsTo()
+	assert.Nil(suite.T(), err)
+
+	assert.Equal(suite.T(), int32(suite.c1.ID), bls.ID())
 
 	clipping, err := q.Clipping(
 		context.WithValue(context.Background(), "userId", uid),
@@ -80,7 +84,9 @@ func (suite *commentsTestSuite) TestComments() {
 	assert.Nil(suite.T(), err)
 	assert.Equal(suite.T(), 1, len(cs))
 	assert.Equal(suite.T(), content, cs[0].Content())
-	assert.Equal(suite.T(), int32(suite.c1.ID), cs[0].BelongsTo())
+
+	b, _ := cs[0].BelongsTo()
+	assert.Equal(suite.T(), int32(suite.c1.ID), b.ID())
 }
 
 func (s *commentsTestSuite) TearDownSuite() {

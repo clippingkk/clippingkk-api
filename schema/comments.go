@@ -59,8 +59,21 @@ func (_ *QueryResolver) CreateComment(ctx context.Context, args createCommentArg
 func (c commentResponse) ID() int32 {
 	return int32(c.comment.ID)
 }
-func (c commentResponse) BelongsTo() int32 {
-	return int32(c.comment.BelongsTo)
+func (c commentResponse) BelongsTo() (res clippingResponse, err error) {
+	clipping := &model.Clipping{
+		ID: c.comment.BelongsTo,
+	}
+
+	err = clipping.LoadByID(clipping.ID)
+	if err != nil {
+		return res, err
+	}
+
+	res.clipping = *clipping
+	res.lastID = 1 << 30
+	res.limit = 1
+
+	return
 }
 func (c commentResponse) Creator(ctx context.Context) (userResponse, error) {
 	userID := ctx.Value("userId").(int)

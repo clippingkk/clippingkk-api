@@ -289,7 +289,7 @@ type clippingsCountByMonth struct {
 func FetchUserClippingsCountMonthly(userID int) (result []clippingsCountByMonth, err error) {
 	// select count(*) as count,to_char(created_at, 'YYYY-MM') as year_month from clippings where created_by = 1 and created_at between now() - interval '1 year' and now() group by year_month order by year_month;
 	err = conn.Model(&Clipping{}).
-		Select("count(*) as count", "to_char(created_at, 'YYYY-MM') as year_month").
+		Select("count(*) as count, to_char(created_at, 'YYYY-MM') as year_month").
 		Where("created_by = ?", userID).
 		Where("created_at BETWEEN now() - interval '1 year' AND now()").
 		Group("year_month").

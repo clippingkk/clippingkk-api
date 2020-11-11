@@ -1,9 +1,11 @@
 # import * from './user.graphql'
+# import * from './clippings.graphql'
+
 
 type Comment {
     id: Int!
     # clipping id
-    belongsTo: Int!
+    belongsTo: Clipping!
     creator: User!
     replyTo: User
     content: String!
