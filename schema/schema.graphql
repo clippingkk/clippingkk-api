@@ -35,6 +35,8 @@ type Query {
   me(id: Int!): User!
   clipping(id: Int!, pagination: Pagination): Clipping!
 
+  featuredClippings(pagination: Pagination!): [Clipping!]
+
   wechatBindKey(): String!
 
   adminDashboard(pagination: PaginationLegacy!): AdminDashboard!

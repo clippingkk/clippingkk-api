@@ -167,6 +167,16 @@ func (c *Clipping) LoadByID(id int) error {
 	return conn.Where("id = ?", id).First(c).Error
 }
 
+func (c *Clipping) LoadAllByPagination(limit, lastId int) (result []Clipping, err error) {
+	err = conn.
+		Where("id < ?", lastId).
+		Where("visible = ?", true).
+		Limit(limit).
+		Find(&result).
+		Error
+	return
+}
+
 func (c *Clipping) UpdateBookID(doubanID int) error {
 	c.BookID = strconv.Itoa(doubanID)
 	return conn.
