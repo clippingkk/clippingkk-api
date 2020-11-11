@@ -6,6 +6,16 @@ type AuthResponse {
   token: String!
 }
 
+type AnalysisDataItem {
+  date: String!
+  count: Int!
+}
+
+type UserAnalysis {
+  # 最近一年的数据
+  monthly: [AnalysisDataItem!]!
+}
+
 type User {
   id: Int!
   name: String!
@@ -21,6 +31,7 @@ type User {
   recents: [Clipping!]!
   comments: [Comment!]!
   clippingsCount: Int!
+  analysis: UserAnalysis!
 }
 
 input SignupPayload {

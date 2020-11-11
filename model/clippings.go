@@ -144,7 +144,7 @@ func FetchClippings(userID, limit, offset int, visible *bool) (result []Clipping
 	err = stat.
 		Limit(limit).
 		Offset(offset).
-		Order("id DESC").
+		Order("created_at DESC").
 		Find(&result).
 		Error
 	return
