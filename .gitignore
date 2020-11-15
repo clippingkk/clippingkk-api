@@ -19,3 +19,4 @@ model/bindata.go
 ent/**/*.go
 !ent/generate.go
 !ent/schema/*.go
+deploy.md

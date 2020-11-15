@@ -185,3 +185,11 @@ func (c *Clipping) UpdateBookID(doubanID int) error {
 		UpdateColumn("book_id", c.BookID).
 		Error
 }
+
+func (c *Clipping) ToggleVisible() error {
+	return conn.
+		Model(c).
+		Where("id = ?", c.ID).
+		UpdateColumn("visible", !c.Visible).
+		Error
+}

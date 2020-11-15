@@ -2,6 +2,7 @@ package schema
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"time"
 
@@ -92,6 +93,37 @@ func (_ *QueryResolver) FeaturedClippings(ctx context.Context, args featuredClip
 	for _, v := range result {
 		res = append(res, clippingResponse{
 			clipping: v,
+		})
+	}
+
+	return res, nil
+}
+
+type toggleClippingVisibleArgs struct {
+	IDs []int32
+}
+
+func (_ *QueryResolver) ToggleClippingVisible(ctx context.Context, args toggleClippingVisibleArgs) ([]clippingResponse, error) {
+	res := make([]clippingResponse, 0)
+	userID := ctx.Value("userId").(int)
+
+	for _, id := range args.IDs {
+		c := &model.Clipping{
+			ID: int(id),
+		}
+		if err := c.LoadByID(c.ID); err != nil {
+			return res, err
+		}
+		if c.CreatedBy != userID {
+			return res, errors.New("403, not the owner")
+		}
+		if err := c.ToggleVisible(); err != nil {
+			return res, err
+		}
+		res = append(res, clippingResponse{
+			clipping: *c,
+			limit:    0,
+			lastID:   1 << 30,
 		})
 	}
 
