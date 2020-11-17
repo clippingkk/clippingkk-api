@@ -10,15 +10,23 @@ import (
 	"github.com/graph-gophers/graphql-go"
 	"github.com/graph-gophers/graphql-go/relay"
 	"github.com/kataras/iris/v12"
+	"github.com/newrelic/go-agent/v3/integrations/nrgraphgophers"
+	"github.com/newrelic/go-agent/v3/newrelic"
 )
 
 type GraphqlHandler struct {
 	Ctx             iris.Context
+	nr              *newrelic.Application
 	ClippingService model.ClippingService
 	UserService     model.UserService
 }
 
-var s = graphql.MustParseSchema(schema.String(), &schema.QueryResolver{})
+var s = graphql.MustParseSchema(
+	schema.String(),
+	&schema.QueryResolver{},
+	graphql.Tracer(nrgraphgophers.NewTracer()),
+)
+
 var relayHandler = &relay.Handler{Schema: s}
 
 // GetByClipping will return comments that belongs to this clipping

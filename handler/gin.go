@@ -15,6 +15,7 @@ import (
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/newrelic/go-agent/v3/integrations/nrgin"
+	"github.com/newrelic/go-agent/v3/integrations/nrlogrus"
 	"github.com/newrelic/go-agent/v3/newrelic"
 	"github.com/sirupsen/logrus"
 )
@@ -71,6 +72,7 @@ func SetupGinRoutes() *gin.Engine {
 		newrelic.ConfigAppName("clippingkk-api"),
 		newrelic.ConfigLicense(config.NRKey),
 		newrelic.ConfigEnabled(!config.IsDev),
+		nrlogrus.ConfigStandardLogger(),
 	)
 	if err != nil {
 		logrus.Panicln(err)
