@@ -5,7 +5,6 @@ package handler
 import (
 	"context"
 	"net/http"
-	"os"
 	"strings"
 	"time"
 
@@ -71,7 +70,6 @@ func SetupGinRoutes() *gin.Engine {
 	app, err := newrelic.NewApplication(
 		newrelic.ConfigAppName("clippingkk-api"),
 		newrelic.ConfigLicense(config.NRKey),
-		newrelic.ConfigDebugLogger(os.Stdout),
 		newrelic.ConfigEnabled(!config.IsDev),
 	)
 	if err != nil {

@@ -14,6 +14,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/schema"
 	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/evalphobia/logrus_sentry"
 	raven "github.com/getsentry/raven-go"
 	"github.com/sirupsen/logrus"
 )
@@ -26,6 +27,17 @@ func main() {
 	raven.SetEnvironment("debug")
 	schema.InitService()
 	go worker.InitWorker()
+
+	hook, err := logrus_sentry.NewSentryHook(config.SentryDSN, []logrus.Level{
+		logrus.PanicLevel,
+		logrus.FatalLevel,
+		logrus.ErrorLevel,
+	})
+
+	if err != nil {
+		logrus.Panicln(err)
+	}
+	logrus.AddHook(hook)
 
 	h := handler.SetupGinRoutes()
 
