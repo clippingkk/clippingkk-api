@@ -171,6 +171,7 @@ func (c *Clipping) LoadAllByPagination(limit, lastId int) (result []Clipping, er
 	err = conn.
 		Where("id < ?", lastId).
 		Where("visible = ?", true).
+		Order("id desc").
 		Limit(limit).
 		Find(&result).
 		Error
