@@ -24,6 +24,11 @@ enum PlatformEnv {
   web
 }
 
+type ReportYearly {
+  user: User!
+  books: [Book!]!
+}
+
 type Query {
   auth(email: String!, pwd: String!): AuthResponse!
   mpAuth(code: String!): AuthResponse!
@@ -40,6 +45,8 @@ type Query {
   wechatBindKey(): String!
 
   adminDashboard(pagination: PaginationLegacy!): AdminDashboard!
+
+  reportYearly(year: Int!, uid: Int!): ReportYearly!
 }
 
 type Mutation {

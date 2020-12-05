@@ -105,6 +105,16 @@ func (b bookResponse) DoubanID() string {
 	return b.doubanID
 }
 
+func (b bookResponse) ClippingsCount() (int32, error) {
+	count, err := model.FetchClippingsCountByBook(b.userID, b.doubanID, nil)
+
+	if err != nil {
+		return 0, err
+	}
+
+	return int32(count), nil
+}
+
 func (b bookResponse) Clippings() ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)
 

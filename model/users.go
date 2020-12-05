@@ -281,6 +281,21 @@ func (u *User) Validated() error {
 	return conn.Model(u).Where("id = ?", u.ID).UpdateColumn("checked", true).Error
 }
 
+func (u *User) ReportBookList(start, end time.Time) ([]string, error) {
+	result := make([]string, 0)
+
+	err := conn.
+		Model(&Clipping{}).
+		Where("created_by = ?", u.ID).
+		Where("created_at > ?", start).
+		Where("created_at < ?", end).
+		Group("book_id").
+		Select("book_id").
+		Find(&result).
+		Error
+	return result, err
+}
+
 type clippingsCountByMonth struct {
 	YearMonth string `gorm:"column:year_month"`
 	Count     int    `gorm:"column:count"`

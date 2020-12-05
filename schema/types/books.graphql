@@ -1,5 +1,6 @@
 # import * from './clippings.graphql'
 type Book {
     doubanId: String!
+    clippingsCount: Int!
     clippings: [Clipping!]!
 }

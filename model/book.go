@@ -320,6 +320,20 @@ func FetchBookIDBy(userID int, limit int, offset int) ([]string, error) {
 	// return resp, nil
 }
 
+func FetchClippingsCountByBook(userID int, doubanBookID string, visible *bool) (int, error) {
+	stat := conn.
+		Model(&Clipping{}).
+		Where("created_by = ?", userID).
+		Where("book_id = ?", doubanBookID)
+	if visible != nil {
+		stat = stat.Where("visible = ?", *visible)
+	}
+
+	var count int64
+	err := stat.Count(&count).Error
+	return int(count), err
+}
+
 func FetchClippingsByBook(userID int, doubanBookID string, limit, offset int, visible *bool) ([]Clipping, error) {
 	result := make([]Clipping, 0)
 
