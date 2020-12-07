@@ -20,8 +20,8 @@ type createCommentArgs struct {
 func (_ *QueryResolver) CreateComment(ctx context.Context, args createCommentArgs) (commentResponse, error) {
 	result := commentResponse{}
 
-	if len(args.Content) < 100 {
-		return result, errors.New("content length must be longer than 100 charactors")
+	if len(args.Content) < 40 {
+		return result, errors.New("content length must be longer than 40 charactors")
 	}
 
 	isOk, err := wechatService.MsgCheck(args.Content)
