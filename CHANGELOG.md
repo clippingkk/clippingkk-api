@@ -1,4 +1,211 @@
 
+<a name="2.6.1"></a>
+## [2.6.1](https://github.com/clippingkk/clippingkk-api/compare/2.6.0...2.6.1) (2020-12-07)
+
+### Feat
+
+* **comment:** set lowest limit to 40 words
+
+
+<a name="2.6.0"></a>
+## [2.6.0](https://github.com/clippingkk/clippingkk-api/compare/2.5.5...2.6.0) (2020-12-05)
+
+### Feat
+
+* **report:** add yearly report data api
+
+
+<a name="2.5.5"></a>
+## [2.5.5](https://github.com/clippingkk/clippingkk-api/compare/2.5.4...2.5.5) (2020-11-20)
+
+### Fix
+
+* **square:** sort square data by id desc
+
+
+<a name="2.5.4"></a>
+## [2.5.4](https://github.com/clippingkk/clippingkk-api/compare/2.5.3...2.5.4) (2020-11-18)
+
+### Ci
+
+* **fix:** fix build stage ci issue
+
+
+<a name="2.5.3"></a>
+## [2.5.3](https://github.com/clippingkk/clippingkk-api/compare/2.5.2...2.5.3) (2020-11-18)
+
+### Ci
+
+* **fix:** fix ci env setting
+
+
+<a name="2.5.2"></a>
+## [2.5.2](https://github.com/clippingkk/clippingkk-api/compare/2.5.1...2.5.2) (2020-11-18)
+
+### Feat
+
+* **log:** update log and sentry info
+* **log:** add sentry log hook
+
+
+<a name="2.5.1"></a>
+## [2.5.1](https://github.com/clippingkk/clippingkk-api/compare/2.5.0...2.5.1) (2020-11-15)
+
+### Feat
+
+* **clipping:** add api for toggle clipping visible attribute
+
+
+<a name="2.5.0"></a>
+## [2.5.0](https://github.com/clippingkk/clippingkk-api/compare/2.4.2...2.5.0) (2020-11-12)
+
+### Feat
+
+* **analysis:** add monthly analysis data
+* **discovery:** add featured clippings api
+
+### Fix
+
+* **comment:** fix comment shcema and resolver
+
+
+<a name="2.4.2"></a>
+## [2.4.2](https://github.com/clippingkk/clippingkk-api/compare/2.4.1...2.4.2) (2020-11-06)
+
+### Fix
+
+* **auth:** fix signup password generator
+
+
+<a name="2.4.1"></a>
+## [2.4.1](https://github.com/clippingkk/clippingkk-api/compare/2.4.0...2.4.1) (2020-11-06)
+
+### Fix
+
+* **worker:** repsect redis config in env in worker module
+
+
+<a name="2.4.0"></a>
+## [2.4.0](https://github.com/clippingkk/clippingkk-api/compare/2.3.4...2.4.0) (2020-11-06)
+
+### Fix
+
+* **config:** model.initDB respect env config
+
+
+<a name="2.3.4"></a>
+## [2.3.4](https://github.com/clippingkk/clippingkk-api/compare/2.3.3...2.3.4) (2020-11-06)
+
+### Feat
+
+* **comment:** add comment service
+* **comment:** update comment service
+* **db:** get db url from env
+* **redis:** update redis connection config
+
+### Fix
+
+* **comment:** fix sql
+* **comment:** fix sql
+
+### Test
+
+* **comment:** add comments testcase
+
+
+<a name="2.3.3"></a>
+## [2.3.3](https://github.com/clippingkk/clippingkk-api/compare/2.3.2...2.3.3) (2020-11-04)
+
+### Feat
+
+* **admin:** add unchecked books in admin panel
+
+
+<a name="2.3.2"></a>
+## [2.3.2](https://github.com/clippingkk/clippingkk-api/compare/2.3.1...2.3.2) (2020-11-01)
+
+### Fix
+
+* **clippings:** fix fetch data condition with visible
+
+
+<a name="2.3.1"></a>
+## [2.3.1](https://github.com/clippingkk/clippingkk-api/compare/2.3.0...2.3.1) (2020-11-01)
+
+### Feat
+
+* **clippings:** update clippings data_id unique keys
+
+### Fix
+
+* **db:** remove db unique index due to db error throwed
+
+
+<a name="2.3.0"></a>
+## [2.3.0](https://github.com/clippingkk/clippingkk-api/compare/2.2.12...2.3.0) (2020-11-01)
+
+### Feat
+
+* **apple:** add apple auth support
+* **apple:** add apple login method but not release
+* **apple:** add apple unique column
+* **clipping:** add visible option in upload
+* **clipping:** add clippings testcase
+* **clippings:** add visible in schema
+* **clippings:** update schema
+* **dep:** upgrade deps
+
+### Fix
+
+* **ci:** fix testing db
+* **ci:** fix ci test
+* **db:** add clippings unique constraint
+
+### Refactor
+
+* **clipping:** remove useless db call at create clippings
+
+### Test
+
+* **auth:** add auth testcase
+
+
+<a name="2.2.12"></a>
+## [2.2.12](https://github.com/clippingkk/clippingkk-api/compare/2.2.11...2.2.12) (2020-10-08)
+
+### Feat
+
+* **wechat:** remove wechat qrcode api authorizator
+
+
+<a name="2.2.11"></a>
+## [2.2.11](https://github.com/clippingkk/clippingkk-api/compare/2.2.10...2.2.11) (2020-09-30)
+
+### Fix
+
+* **clippings:** set fetch clippings pagination as id desc
+
+
+<a name="2.2.10"></a>
+## [2.2.10](https://github.com/clippingkk/clippingkk-api/compare/2.2.9...2.2.10) (2020-09-29)
+
+### Fix
+
+* **workers:** update unbind background jobs
+
+
+<a name="2.2.9"></a>
+## [2.2.9](https://github.com/clippingkk/clippingkk-api/compare/2.2.8...2.2.9) (2020-09-29)
+
+### Chore
+
+* **changelog:** generate changelog
+
+### Fix
+
+* **auth:** fix mp auth user load
+
+
 <a name="2.2.8"></a>
 ## [2.2.8](https://github.com/clippingkk/clippingkk-api/compare/2.2.7...2.2.8) (2020-09-29)
 
@@ -129,19 +336,19 @@
 
 
 <a name="1.4.14"></a>
-## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.14) (2020-08-04)
+## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.14) (2020-08-04)
 
 ### Feat
 
 * **douban:** fetch large image in douban book
 
 
-<a name="1.4.13"></a>
-## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.13) (2020-07-28)
-
-
 <a name="1.4.12"></a>
-## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.12) (2020-07-28)
+## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.12) (2020-07-28)
+
+
+<a name="1.4.13"></a>
+## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.13) (2020-07-28)
 
 ### Fix
 
