@@ -281,6 +281,11 @@ func (u *User) Validated() error {
 	return conn.Model(u).Where("id = ?", u.ID).UpdateColumn("checked", true).Error
 }
 
+func (u *User) FindNameLike(name string) (users []User, err error) {
+	err = conn.Model(u).Where("name LIKE ?", "%"+name+"%").Find(&users).Error
+	return
+}
+
 func (u *User) ReportBookList(start, end time.Time) ([]string, error) {
 	result := make([]string, 0)
 

@@ -194,3 +194,13 @@ func (c *Clipping) ToggleVisible() error {
 		UpdateColumn("visible", !c.Visible).
 		Error
 }
+
+func (c *Clipping) FindContentLike(name string) (cs []Clipping, err error) {
+	err = conn.
+		Model(c).
+		Where("content LIKE ?", "%"+name+"%").
+		Or("title LIKE ?", "%"+name+"%").
+		Find(&cs).
+		Error
+	return
+}

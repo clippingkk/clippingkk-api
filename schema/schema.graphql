@@ -29,6 +29,20 @@ type ReportYearly {
   books: [Book!]!
 }
 
+enum SearchType {
+  BookName
+  User
+}
+
+enum SearchScope {
+  Me
+}
+
+type SearchResult {
+  clippings: [Clipping!]!
+  users: [User!]!
+}
+
 type Query {
   auth(email: String!, pwd: String!): AuthResponse!
   mpAuth(code: String!): AuthResponse!
@@ -41,12 +55,11 @@ type Query {
   clipping(id: Int!, pagination: Pagination): Clipping!
 
   featuredClippings(pagination: Pagination!): [Clipping!]!
-
   wechatBindKey(): String!
-
   adminDashboard(pagination: PaginationLegacy!): AdminDashboard!
 
   reportYearly(year: Int!, uid: Int!): ReportYearly!
+  search(query: String!, type: SearchType, scope: SearchScope): SearchResult!
 }
 
 type Mutation {
