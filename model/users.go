@@ -282,7 +282,12 @@ func (u *User) Validated() error {
 }
 
 func (u *User) FindNameLike(name string) (users []User, err error) {
-	err = conn.Model(u).Where("name LIKE ?", "%"+name+"%").Find(&users).Error
+	err = conn.
+		Model(u).
+		Where("name LIKE ?", "%"+name+"%").
+		Limit(10).
+		Find(&users).
+		Error
 	return
 }
 

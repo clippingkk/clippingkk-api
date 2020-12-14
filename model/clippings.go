@@ -200,6 +200,7 @@ func (c *Clipping) FindContentLike(name string) (cs []Clipping, err error) {
 		Model(c).
 		Where("content LIKE ?", "%"+name+"%").
 		Or("title LIKE ?", "%"+name+"%").
+		Limit(10).
 		Find(&cs).
 		Error
 	return
