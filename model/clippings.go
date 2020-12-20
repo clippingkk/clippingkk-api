@@ -195,11 +195,17 @@ func (c *Clipping) ToggleVisible() error {
 		Error
 }
 
-func (c *Clipping) FindContentLike(name string) (cs []Clipping, err error) {
-	err = conn.
+func (c *Clipping) FindContentLike(name string, uid int) (cs []Clipping, err error) {
+	stat := conn.
 		Model(c).
 		Where("content LIKE ?", "%"+name+"%").
-		Or("title LIKE ?", "%"+name+"%").
+		Or("title LIKE ?", "%"+name+"%")
+
+	if uid != 0 {
+		stat = stat.Where("created_by = ?", uid)
+	}
+
+	err = stat.
 		Limit(10).
 		Find(&cs).
 		Error

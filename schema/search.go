@@ -18,8 +18,11 @@ type searchResponse struct {
 }
 
 func (QueryResolver) Search(ctx context.Context, args searchArgs) (searchResponse, error) {
+	userID := ctx.Value("userId").(int)
 	resp := searchResponse{}
-	cs, err := (&model.Clipping{}).FindContentLike(args.Query)
+
+	// TODO: respect args later
+	cs, err := (&model.Clipping{}).FindContentLike(args.Query, userID)
 
 	if err != nil {
 		return resp, err
