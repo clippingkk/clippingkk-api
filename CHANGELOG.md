@@ -1,4 +1,36 @@
 
+<a name="2.6.4"></a>
+## [2.6.4](https://github.com/clippingkk/clippingkk-api/compare/2.6.3...2.6.4) (2020-12-20)
+
+### Fix
+
+* **search:** fix search chain
+
+
+<a name="2.6.3"></a>
+## [2.6.3](https://github.com/clippingkk/clippingkk-api/compare/2.6.2...2.6.3) (2020-12-20)
+
+### Fix
+
+* **search:** only logged user can search their own data
+
+
+<a name="2.6.2"></a>
+## [2.6.2](https://github.com/clippingkk/clippingkk-api/compare/2.6.1...2.6.2) (2020-12-15)
+
+### Chore
+
+* **release:** release 2.6.1
+
+### Feat
+
+* **search:** add search section
+
+### Fix
+
+* **search:** add limit for search
+
+
 <a name="2.6.1"></a>
 ## [2.6.1](https://github.com/clippingkk/clippingkk-api/compare/2.6.0...2.6.1) (2020-12-07)
 
