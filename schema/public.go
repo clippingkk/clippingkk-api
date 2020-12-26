@@ -12,15 +12,15 @@ type publicDataResponse struct {
 }
 
 type publicArgs struct {
-	limit *int32
+	Limit *int32
 }
 
 func (_ *QueryResolver) Public(ctx context.Context, args publicArgs) (publicDataResponse, error) {
 
 	limit := 8
 
-	if args.limit != nil {
-		limit = int(*args.limit)
+	if args.Limit != nil {
+		limit = int(*args.Limit)
 	}
 
 	if limit > 50 {
