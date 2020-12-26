@@ -196,6 +196,8 @@ func (c *Clipping) ToggleVisible() error {
 }
 
 func (*Clipping) FindRandom(limit int) (cs []Clipping, err error) {
+	// source:
+	// https://stackoverflow.com/questions/8674718/best-way-to-select-random-rows-postgresql
 	sq := conn.Table("generate_series(1, 1100) g").Distinct("1 + trunc(random() * 5100000)::integer as id")
 
 	err = conn.
@@ -214,8 +216,10 @@ func (c *Clipping) FindContentLike(name string, uid int) (cs []Clipping, err err
 		stat = stat.Where("created_by = ?", uid)
 	}
 
-	stat = stat.Where("content LIKE ?", "%"+name+"%").
-		Or("title LIKE ?", "%"+name+"%")
+	stat = stat.Where(
+		conn.Where("content LIKE ?", "%"+name+"%").
+			Or("title LIKE ?", "%"+name+"%"),
+	)
 
 	err = stat.
 		Limit(10).
