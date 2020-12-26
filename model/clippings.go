@@ -2,6 +2,7 @@ package model
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 	"time"
 
@@ -196,13 +197,22 @@ func (c *Clipping) ToggleVisible() error {
 }
 
 func (*Clipping) FindRandom(limit int) (cs []Clipping, err error) {
+	var maxID int
+	err = conn.Model(&Clipping{}).Select("max(id)").Scan(&maxID).Error
+	if err != nil {
+		return
+	}
 	// source:
 	// https://stackoverflow.com/questions/8674718/best-way-to-select-random-rows-postgresql
-	sq := conn.Table("generate_series(1, 1100) g").Distinct("1 + trunc(random() * 5100000)::integer as id")
+	sq := conn.
+		Table("generate_series(1, 1100) g").
+		Limit(limit).
+		Distinct(fmt.Sprintf("1 + trunc(random() * %d)::integer as id", maxID))
 
 	err = conn.
-		Table("(?) as r", sq).
-		Joins("clippings USING (id)").
+		Select("*").
+		Table("(?) r", sq).
+		Joins("JOIN clippings USING (id)").
 		Limit(limit).
 		Find(&cs).
 		Error
@@ -210,7 +220,7 @@ func (*Clipping) FindRandom(limit int) (cs []Clipping, err error) {
 }
 
 func (c *Clipping) FindContentLike(name string, uid int) (cs []Clipping, err error) {
-	stat := conn.Model(c)
+	stat := conn.Debug().Model(c)
 
 	if uid != 0 {
 		stat = stat.Where("created_by = ?", uid)
