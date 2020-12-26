@@ -195,6 +195,18 @@ func (c *Clipping) ToggleVisible() error {
 		Error
 }
 
+func (*Clipping) FindRandom(limit int) (cs []Clipping, err error) {
+	sq := conn.Table("generate_series(1, 1100) g").Distinct("1 + trunc(random() * 5100000)::integer as id")
+
+	err = conn.
+		Table("(?) as r", sq).
+		Joins("clippings USING (id)").
+		Limit(limit).
+		Find(&cs).
+		Error
+	return
+}
+
 func (c *Clipping) FindContentLike(name string, uid int) (cs []Clipping, err error) {
 	stat := conn.Model(c)
 

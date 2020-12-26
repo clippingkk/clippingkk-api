@@ -50,7 +50,7 @@ type Query {
   githubAuth(code: String!): AuthResponse!
   books(pagination: PaginationLegacy): [Book!]!
   book(id: Int!, pagination: PaginationLegacy): Book!
-  public(): PublicData!
+  public(limit: Int): PublicData!
   me(id: Int!): User!
   clipping(id: Int!, pagination: Pagination): Clipping!
 

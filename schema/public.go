@@ -1,16 +1,35 @@
 package schema
 
 import (
+	"context"
+	"errors"
+
 	"github.com/clippingkk/clippingkk-api/model"
 )
 
 type publicDataResponse struct {
-	users []model.User
-	books []model.Book
+	limit int
 }
 
-func (_ *QueryResolver) Public() (publicDataResponse, error) {
-	res := publicDataResponse{}
+type publicArgs struct {
+	limit *int32
+}
+
+func (_ *QueryResolver) Public(ctx context.Context, args publicArgs) (publicDataResponse, error) {
+
+	limit := 8
+
+	if args.limit != nil {
+		limit = int(*args.limit)
+	}
+
+	if limit > 50 {
+		return publicDataResponse{}, errors.New("query data failed")
+	}
+
+	res := publicDataResponse{
+		limit: limit,
+	}
 	return res, nil
 }
 
@@ -45,6 +64,24 @@ func (publicDataResponse) Books() ([]bookResponse, error) {
 			userID:   -1,
 			limit:    0,
 			offset:   0,
+		})
+	}
+
+	return res, nil
+}
+
+func (p publicDataResponse) Clippings() ([]clippingResponse, error) {
+	res := make([]clippingResponse, 0)
+	cs, err := (&model.Clipping{}).FindRandom(p.limit)
+	if err != nil {
+		return res, err
+	}
+
+	for _, c := range cs {
+		res = append(res, clippingResponse{
+			clipping: c,
+			limit:    3,
+			lastID:   1 << 30,
 		})
 	}
 

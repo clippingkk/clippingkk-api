@@ -1,6 +1,8 @@
 # import * from './user.graphql'
 # import * from './books.graphql'
+# import * from './clippings.graphql'
 type PublicData {
     users: [User!]!
     books: [Book!]!
+    clippings: [Clipping!]!
 }
