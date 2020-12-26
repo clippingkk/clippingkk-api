@@ -1,4 +1,22 @@
 
+<a name="2.6.5"></a>
+## [2.6.5](https://github.com/clippingkk/clippingkk-api/compare/2.6.4...2.6.5) (2020-12-26)
+
+### Chore
+
+* **changelog:** generate changelog
+
+### Feat
+
+* **public:** add random fetcher
+
+### Fix
+
+* **public:** fix random fetcher
+* **schema:** fix args
+* **search:** fix search result may has other users content
+
+
 <a name="2.6.4"></a>
 ## [2.6.4](https://github.com/clippingkk/clippingkk-api/compare/2.6.3...2.6.4) (2020-12-20)
 
@@ -368,19 +386,19 @@
 
 
 <a name="1.4.14"></a>
-## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.14) (2020-08-04)
+## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.14) (2020-08-04)
 
 ### Feat
 
 * **douban:** fetch large image in douban book
 
 
-<a name="1.4.12"></a>
-## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.12) (2020-07-28)
-
-
 <a name="1.4.13"></a>
-## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.13) (2020-07-28)
+## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.13) (2020-07-28)
+
+
+<a name="1.4.12"></a>
+## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.12) (2020-07-28)
 
 ### Fix
 
