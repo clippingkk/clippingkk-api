@@ -35,7 +35,7 @@ require (
 	github.com/kataras/iris/v12 v12.2.0-alpha
 	github.com/kataras/tunnel v0.0.2 // indirect
 	github.com/kr/pretty v0.2.1 // indirect
-	github.com/lib/pq v1.8.0
+	github.com/lib/pq v1.9.0
 	github.com/mattn/go-colorable v0.1.8 // indirect
 	github.com/mattn/go-sqlite3 v1.14.3 // indirect
 	github.com/mediocregopher/radix/v3 v3.6.0 // indirect
