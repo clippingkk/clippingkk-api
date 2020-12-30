@@ -3,11 +3,13 @@ package db
 import (
 	"context"
 	"os"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/jmoiron/sqlx"
 	"github.com/sirupsen/logrus"
 
+	"github.com/go-redis/cache/v8"
 	"github.com/go-redis/redis/v8"
 	_ "github.com/lib/pq"
 )
@@ -17,6 +19,7 @@ var DB *sqlx.DB
 
 // Redis redis client instance
 var Redis *redis.Client
+var Cache *cache.Cache
 
 func InitDB() *sqlx.DB {
 	dburl := os.Getenv("DB_URL")
@@ -61,6 +64,12 @@ func InitRedis() *redis.Client {
 		logrus.Println(err)
 	}
 	logrus.Println("redis connected")
+
+	Cache = cache.New(&cache.Options{
+		Redis:      client,
+		LocalCache: cache.NewTinyLFU(1<<10, time.Minute),
+	})
+
 	Redis = client
 	return client
 }

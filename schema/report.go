@@ -2,9 +2,13 @@ package schema
 
 import (
 	"context"
+	"fmt"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/go-redis/cache/v8"
+	"github.com/sirupsen/logrus"
 )
 
 type reportYearlyResponse struct {
@@ -42,13 +46,30 @@ func (r reportYearlyResponse) User() userResponse {
 	}
 }
 
-func (r reportYearlyResponse) Books() ([]bookResponse, error) {
+func (r reportYearlyResponse) booksCacheKey(start, end time.Time) string {
+	return fmt.Sprintf("cache:report:yearly:%d:%d", start.Year(), end.Year())
+}
+
+func (r reportYearlyResponse) Books(ctx context.Context) ([]bookResponse, error) {
 	start := time.Date(r.year, 0, 0, 0, 0, 0, 0, time.UTC)
 	end := time.Date(r.year+1, 0, 0, 0, 0, 0, 0, time.UTC)
-	bookIDs, err := r.user.ReportBookList(start, end)
+	var bookIDs []string
+	if err := db.Cache.Get(ctx, r.booksCacheKey(start, end), &bookIDs); err != nil {
+		realBookIDs, err := r.user.ReportBookList(start, end)
+		if err != nil {
+			return nil, err
+		}
 
-	if err != nil {
-		return nil, err
+		// 塞到 cache 里
+		if err := db.Cache.Set(&cache.Item{
+			Ctx:   ctx,
+			Key:   r.booksCacheKey(start, end),
+			Value: realBookIDs,
+			TTL:   time.Hour * 3,
+		}); err != nil {
+			logrus.Errorln(err)
+		}
+		bookIDs = realBookIDs
 	}
 
 	result := make([]bookResponse, len(bookIDs))

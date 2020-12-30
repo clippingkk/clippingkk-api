@@ -31,7 +31,7 @@ func (suite *clippingsTestSuite) SetupSuite() {
 	db.DB.MustExec("delete from clippings where content = $1 OR content = $2", suite.c1Content, suite.c2Content)
 }
 
-func (suite *clippingsTestSuite) TestSignup() {
+func (suite *clippingsTestSuite) TestCreateClipping() {
 	q := &QueryResolver{}
 
 	uid := rand.Intn(1 << 10)
