@@ -47,7 +47,7 @@ func (r reportYearlyResponse) User() userResponse {
 }
 
 func (r reportYearlyResponse) booksCacheKey(start, end time.Time) string {
-	return fmt.Sprintf("cache:report:yearly:%d:%d", start.Year(), end.Year())
+	return fmt.Sprintf("cache:report:yearly:%d:%d:%d", r.user.ID, start.Year(), end.Year())
 }
 
 func (r reportYearlyResponse) Books(ctx context.Context) ([]bookResponse, error) {
