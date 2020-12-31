@@ -57,6 +57,7 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 
 	assert.Equal(suite.T(), c.Title, r[0].Title())
 	assert.Equal(suite.T(), c.Content, r[0].Content())
+	assert.True(suite.T(), r[0].Visible())
 
 	_, err = q.CreateClippings(
 		context.WithValue(context.Background(), "userId", uid),
@@ -66,6 +67,15 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 		},
 	)
 	assert.Nil(suite.T(), err)
+
+	cc, err := q.ToggleClippingVisible(
+		context.WithValue(context.Background(), "userId", uid),
+		toggleClippingVisibleArgs{
+			IDs: []int32{r[0].ID()},
+		},
+	)
+	assert.Nil(suite.T(), err)
+	assert.False(suite.T(), cc[0].Visible())
 }
 
 func (s *clippingsTestSuite) TearDownSuite() {
