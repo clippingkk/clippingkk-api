@@ -5,6 +5,7 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"io"
 
@@ -57,10 +58,10 @@ func decrypt(key, text []byte) ([]byte, error) {
 
 	block, err := aes.NewCipher(key)
 	if err != nil {
-		panic(err)
+		return []byte{}, err
 	}
 	if len(text) < aes.BlockSize {
-		panic("ciphertext too short")
+		return []byte{}, errors.New("ciphertext too short")
 	}
 	iv := text[:aes.BlockSize]
 	ciphertext := text[aes.BlockSize:]

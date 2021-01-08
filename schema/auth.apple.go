@@ -32,7 +32,7 @@ func (*QueryResolver) AppleAuth(ctx context.Context, args appleAuthArgs) (authRe
 	}
 
 	ea := &model.ExternalAccount{
-		AppleUnique: resp.Unique,
+		// AppleUnique: resp.Unique,
 	}
 
 	err = ea.LoadByAppleUnique()

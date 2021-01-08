@@ -104,6 +104,7 @@ type wechatBindByKeyArgs struct {
 }
 
 func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyArgs) (authResponse, error) {
+	// 当前用小程序登录的用户的 userId，之后要被删掉的
 	userID := ctx.Value("userId").(int)
 	res := authResponse{}
 	key := getKeyFromUserEmail(config.WECHAT_SECRET)

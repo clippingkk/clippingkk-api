@@ -213,7 +213,8 @@ func (u userResponse) AppleUnique() (string, error) {
 		return "", err
 	}
 
-	return ea.AppleUnique, nil
+	return "", nil
+	// return ea.AppleUnique, nil
 }
 func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
 	userID := ctx.Value("userId").(int)

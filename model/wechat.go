@@ -225,10 +225,12 @@ func BindWechatToUser(ea *ExternalAccount, newUser *User) error {
 			ID: ea.UserID,
 		}
 
+		logrus.Println("ea", oldUser, ea.ID, ea.UserID)
+
 		if err := tx.Delete(oldUser).Error; err != nil {
 			return err
 		}
 
-		return tx.Model(ea).UpdateColumn("user_id", newID).Error
+		return tx.Model(ea).UpdateColumn("user_id", newID).Where("id = ?", ea.ID).Error
 	})
 }

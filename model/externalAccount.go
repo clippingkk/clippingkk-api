@@ -12,8 +12,8 @@ type ExternalAccount struct {
 	WechatUnionID     string         `json:"wechat_unionid" gorm:"column:wechat_unionid" db:"wechat_unionid"`
 	GithubAccessToken string         `json:"github_access_token" gorm:"column:github_access_token" db:"github_access_token"`
 	GithubUser        types.JSONText `json:"-" gorm:"type:json;column:github_user;default:'{}'" db:"github_user"`
-	AppleUnique       string         `json:"appleUnique" gorm:"column:apple_unique"`
-	WechatUser        types.JSONText `json:"-" gorm:"type:json;column:wechat_user;default:'{}'" db:"wechat_user"`
+	// AppleUnique       string         `json:"appleUnique" gorm:"column:apple_unique"`
+	WechatUser types.JSONText `json:"-" gorm:"type:json;column:wechat_user;default:'{}'" db:"wechat_user"`
 }
 
 type GithubService interface {
@@ -36,18 +36,19 @@ func (g *githubService) Load(accessToken string) (ExternalAccount, error) {
 }
 
 func (g *githubService) BindWhithinExternalAndUsers(userid int, accessToken string) error {
-	_, err := db.DB.Exec("UPDATE external_accounts SET github_access_token = $1 WHERE user_id = $2", accessToken, userid)
-	return err
+	return conn.
+		Model(&ExternalAccount{}).
+		Update("github_access_token", accessToken).
+		Where("user_id = ?", userid).
+		Error
 }
 
 func (externalAcc *ExternalAccount) Create() error {
-	_, err := db.DB.NamedExec("INSERT INTO external_accounts(user_id, github_access_token, github_user) VALUES(:user_id, :github_access_token, :github_user)", externalAcc)
-	return err
+	return conn.Create(externalAcc).Error
 }
 
 func (externalAcc *ExternalAccount) CreateWechat() error {
-	_, err := db.DB.NamedExec("INSERT INTO external_accounts(user_id, wechat_openid, wechat_user) VALUES(:user_id, :wechat_openid, :wechat_user)", externalAcc)
-	return err
+	return conn.Create(externalAcc).Error
 }
 
 func (externalAcc *ExternalAccount) LoadByOpenID() error {
@@ -63,7 +64,7 @@ func (ea *ExternalAccount) LoadByGithubAccessToken() error {
 
 func (ea *ExternalAccount) LoadByAppleUnique() error {
 	return conn.
-		Where("apple_unique = ?", ea.AppleUnique).
+		// Where("apple_unique = ?", ea.AppleUnique).
 		First(ea).
 		Error
 }
@@ -77,7 +78,7 @@ func (ea *ExternalAccount) UpdateGithub() error {
 }
 
 func (externalAcc *ExternalAccount) LoadByUserID() error {
-	return conn.Where("user_id = ?", externalAcc.UserID).Find(externalAcc).Error
+	return conn.Where("user_id = ?", externalAcc.UserID).First(externalAcc).Error
 }
 
 func (a *ExternalAccount) BindUserID(userID int) error {
@@ -90,7 +91,7 @@ func (a *ExternalAccount) BindUserID(userID int) error {
 func (a *ExternalAccount) BindAppleUnique(userID int) error {
 	return conn.
 		Model(a).
-		Where("apple_unique = ?", a.AppleUnique).
+		// Where("apple_unique = ?", a.AppleUnique).
 		Update("user_id", userID).
 		Error
 }
