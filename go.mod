@@ -69,7 +69,7 @@ require (
 	gopkg.in/go-playground/validator.v9 v9.31.0
 	gopkg.in/ini.v1 v1.62.0 // indirect
 	gorm.io/driver/postgres v1.0.4
-	gorm.io/gorm v1.20.4
+	gorm.io/gorm v1.20.11
 )
 
 go 1.15
