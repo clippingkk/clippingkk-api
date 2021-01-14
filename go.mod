@@ -1,10 +1,8 @@
 module github.com/clippingkk/clippingkk-api
 
 require (
-	github.com/CloudyKit/jet/v5 v5.1.1 // indirect
 	github.com/Timothylock/go-signin-with-apple v0.0.0-20201001225820-74e17fc11560
 	github.com/aliyun/alibaba-cloud-sdk-go v1.61.855
-	github.com/andybalholm/brotli v1.0.1 // indirect
 	github.com/bitly/go-simplejson v0.5.0 // indirect
 	github.com/bmizerany/assert v0.0.0-20160611221934-b7ed37b82869 // indirect
 	github.com/certifi/gocertifi v0.0.0-20200922220541-2c3bb06c6054 // indirect
@@ -28,11 +26,8 @@ require (
 	github.com/jmespath/go-jmespath v0.4.0 // indirect
 	github.com/jmoiron/sqlx v1.2.0
 	github.com/jrallison/go-workers v0.0.0-20180112190529-dbf81d0b75bb
-	github.com/kataras/blocks v0.0.4 // indirect
-	github.com/kataras/iris/v12 v12.2.0-alpha
-	github.com/kataras/tunnel v0.0.2 // indirect
+	github.com/json-iterator/go v1.1.10 // indirect
 	github.com/lib/pq v1.9.0
-	github.com/mattn/go-colorable v0.1.8 // indirect
 	github.com/mattn/go-sqlite3 v1.14.6 // indirect
 	github.com/medivhzhan/weapp/v2 v2.2.4
 	github.com/newrelic/go-agent/v3 v3.10.0
@@ -45,11 +40,9 @@ require (
 	github.com/qiniu/api.v7/v7 v7.8.1
 	github.com/sirupsen/logrus v1.7.0
 	github.com/stretchr/testify v1.7.0
-	github.com/tdewolff/minify/v2 v2.9.10 // indirect
 	github.com/tideland/golib v4.24.2+incompatible // indirect
 	github.com/tideland/gorest v2.15.5+incompatible // indirect
 	github.com/ugorji/go v1.2.3 // indirect
-	github.com/xeipuuv/gojsonpointer v0.0.0-20190905194746-02993c407bfb // indirect
 	golang.org/x/crypto v0.0.0-20201221181555-eec23a3978ad // indirect
 	golang.org/x/oauth2 v0.0.0-20210113205817-d3ed898aa8a3
 	golang.org/x/sys v0.0.0-20210113181707-4bcb84eeeb78 // indirect
@@ -60,6 +53,7 @@ require (
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c // indirect
 	gopkg.in/go-playground/validator.v9 v9.31.0
 	gopkg.in/ini.v1 v1.62.0 // indirect
+	gopkg.in/yaml.v3 v3.0.0-20200615113413-eeeca48fe776 // indirect
 	gorm.io/driver/postgres v1.0.6
 	gorm.io/gorm v1.20.11
 )

@@ -4,13 +4,11 @@ import (
 	"testing"
 
 	"github.com/clippingkk/clippingkk-api/db"
-	"github.com/kataras/iris/v12"
 	"github.com/stretchr/testify/suite"
 )
 
 type CancelWechatBindTestSuite struct {
 	suite.Suite
-	app *iris.Application
 }
 
 // Make sure that VariableThatShouldStartAtFive is set to five
