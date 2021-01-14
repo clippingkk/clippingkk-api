@@ -29,7 +29,7 @@ require (
 	github.com/jmoiron/sqlx v1.2.0
 	github.com/jrallison/go-workers v0.0.0-20180112190529-dbf81d0b75bb
 	github.com/kataras/blocks v0.0.4 // indirect
-	github.com/kataras/iris/v12 v12.2.0-alpha
+	github.com/kataras/iris/v12 v12.2.0-alpha2
 	github.com/kataras/tunnel v0.0.2 // indirect
 	github.com/lib/pq v1.9.0
 	github.com/mattn/go-colorable v0.1.8 // indirect
