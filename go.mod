@@ -2,7 +2,7 @@ module github.com/clippingkk/clippingkk-api
 
 require (
 	github.com/Timothylock/go-signin-with-apple v0.0.0-20201001225820-74e17fc11560
-	github.com/aliyun/alibaba-cloud-sdk-go v1.61.855
+	github.com/aliyun/alibaba-cloud-sdk-go v1.61.876
 	github.com/bitly/go-simplejson v0.5.0 // indirect
 	github.com/bmizerany/assert v0.0.0-20160611221934-b7ed37b82869 // indirect
 	github.com/certifi/gocertifi v0.0.0-20200922220541-2c3bb06c6054 // indirect
