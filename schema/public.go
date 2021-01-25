@@ -60,7 +60,7 @@ func (publicDataResponse) Books() ([]bookResponse, error) {
 
 	for _, b := range books {
 		res = append(res, bookResponse{
-			doubanID: b.DoubanID,
+			doubanID: b,
 			userID:   -1,
 			limit:    0,
 			offset:   0,

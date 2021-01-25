@@ -262,10 +262,12 @@ func (b bookService) Top(limit uint8) (*[]Book, error) {
 	return &books, nil
 }
 
-func FetchTopBooks(limit int) (books []Book, err error) {
+func FetchTopBooks(limit int) ([]string, error) {
 	top10bookIDs := make([]top10bookWithCount, 0)
 
-	err = conn.Model(&Clipping{}).
+	result := make([]string, 0)
+
+	err := conn.Model(&Clipping{}).
 		Where("book_id != ?", "0").
 		Order("c DESC").
 		Limit(limit).
@@ -275,19 +277,14 @@ func FetchTopBooks(limit int) (books []Book, err error) {
 		Error
 
 	if err != nil {
-		return
+		return result, err
 	}
 
-	bookIDs := make([]string, len(top10bookIDs))
-	for i, b := range top10bookIDs {
-		bookIDs[i] = b.BookID
+	for _, b := range top10bookIDs {
+		result = append(result, b.BookID)
 	}
 
-	err = conn.Model(&Book{}).
-		Where("douban_id in (?)", bookIDs).
-		Find(&books).
-		Error
-	return
+	return result, nil
 }
 
 // GetNoImages()
