@@ -62,6 +62,12 @@ type Query {
   search(query: String!, type: SearchType, scope: SearchScope): SearchResult!
 }
 
+enum ReactionTarget {
+  clipping
+  book
+  user
+}
+
 type Mutation {
   signup(payload: SignupPayload!): AuthResponse!
   createClippings(payload: [ClippingInput!]!, visible: Boolean): [Clipping!]!
@@ -73,4 +79,6 @@ type Mutation {
   createComment(cid: Int!, content: String!): Comment!
 
   toggleClippingVisible(ids: [Int!]!): [Clipping!]!
+
+  createReaction(target: ReactionTarget!, targetId: Int!, symbol: String!): Boolean!
 }
