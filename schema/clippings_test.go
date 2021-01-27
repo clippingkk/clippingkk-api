@@ -58,6 +58,8 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 	assert.Equal(suite.T(), c.Title, r[0].Title())
 	assert.Equal(suite.T(), c.Content, r[0].Content())
 	assert.True(suite.T(), r[0].Visible())
+	// 默认 kindle
+	assert.Equal(suite.T(), "kindle", r[0].Source())
 
 	_, err = q.CreateClippings(
 		context.WithValue(context.Background(), "userId", uid),

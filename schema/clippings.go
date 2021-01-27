@@ -16,6 +16,7 @@ type clippingInput struct {
 	BookID    string
 	PageAt    string
 	CreatedAt string
+	Source    *string
 }
 
 type createClippingsArgs struct {
@@ -127,6 +128,7 @@ func (_ *QueryResolver) CreateClippings(ctx context.Context, args createClipping
 			PageAt:    item.PageAt,
 			CreatedBy: int(userID),
 			Visible:   visible,
+			Source:    (&model.Clipping{}).SourceToInt(item.Source),
 			CreatedAt: t,
 		}
 
@@ -182,6 +184,9 @@ func (c clippingResponse) Content() string {
 }
 func (c clippingResponse) BookID() string {
 	return c.clipping.BookID
+}
+func (c clippingResponse) Source() string {
+	return c.clipping.SourceToString(c.clipping.Source)
 }
 func (c clippingResponse) PageAt() string {
 	return c.clipping.PageAt

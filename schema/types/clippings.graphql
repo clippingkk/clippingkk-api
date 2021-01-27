@@ -1,6 +1,11 @@
 # import * from './comments.graphql'
 # import * from './user.graphql'
 
+enum ClippingSource {
+  unknown
+  kindle
+  weread
+}
 
 input ClippingInput {
   title: String!
@@ -8,6 +13,7 @@ input ClippingInput {
   bookID: String!
   pageAt: String!
   createdAt: String!
+  source: ClippingSource
 }
 
 type Clipping {
@@ -18,6 +24,7 @@ type Clipping {
   pageAt: String!
   creator: User!
   createdAt: String!
+  source: ClippingSource!
   comments: [Comment!]!
 
   visible: Boolean!

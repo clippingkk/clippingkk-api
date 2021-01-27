@@ -19,7 +19,6 @@ type Comment struct {
 	UpdatedAt time.Time  `gorm:"column:updated_at"`
 	DeletedAt *time.Time `gorm:"column:deleted_at"`
 }
-
 type CommentService interface {
 	Create(comment *Comment) error
 	FetchByClipping(cid, limit, lastID int) ([]Comment, error)

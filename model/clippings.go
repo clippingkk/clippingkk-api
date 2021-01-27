@@ -6,8 +6,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/sirupsen/logrus"
-
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/utils"
 )
@@ -26,6 +24,7 @@ type Clipping struct {
 	CreatedAt time.Time `json:"createdAt" gorm:"column:created_at"`
 	UpdatedAt time.Time `json:"updatedAt" gorm:"column:updated_at"`
 	Sequence  int       `json:"seq" gorm:"column:seq" db:"seq"`
+	Source    int       `json:"source" gorm:"column:source" db:"source"`
 }
 
 func (Clipping) TableName() string {
@@ -70,7 +69,7 @@ func (s *clippingService) HasCount(uid int) (int, error) {
 
 func (s *clippingService) HomelessBooks(limit, offset int) (result []string, err error) {
 
-	err = conn.Debug().Model(&Clipping{}).
+	err = conn.Model(&Clipping{}).
 		Where("book_id = ?", "0").
 		Limit(limit).
 		Offset(offset).
@@ -78,9 +77,6 @@ func (s *clippingService) HomelessBooks(limit, offset int) (result []string, err
 		Pluck("title", &result).
 		Error
 
-	return
-
-	err = db.DB.Select(&result, "select distinct(title) from clippings where book_id = '0' limit $1 OFFSET $2", limit, offset)
 	return
 }
 
@@ -97,30 +93,23 @@ func (s *clippingService) Create(c *Clipping) error {
 }
 
 func (s *clippingService) Load(c *Clipping) error {
-	err := db.DB.Get(c, "SELECT id, title, content, book_id, page_at, data_id, created_by, seq FROM clippings WHERE id=$1", c.ID)
-	c.Title = utils.TrimChineseComma(c.Title)
-	c.Content = utils.TrimChineseComma(c.Content)
-	return err
+	return conn.First(c, c.ID).Error
 }
 
 func (s *clippingService) ClippingsByBook(doubanID string, uid int, take, from int) ([]*Clipping, error) {
 	clippings := make([]*Clipping, 0)
-	err := db.DB.Select(
-		&clippings,
-		"SELECT * FROM clippings WHERE created_by = $1 AND book_id = $2 ORDER BY id DESC LIMIT $3 OFFSET $4",
-		uid,
-		doubanID,
-		take,
-		from,
-	)
+
+	err := conn.
+		Where("created_by = ?", uid).
+		Where("book_id = ?", doubanID).
+		Order("id DESC").
+		Limit(take).
+		Offset(from).
+		Find(&clippings).
+		Error
 
 	if err != nil {
 		return clippings, err
-	}
-
-	for _, clipping := range clippings {
-		clipping.Title = utils.TrimChineseComma(clipping.Title)
-		clipping.Content = utils.TrimChineseComma(clipping.Content)
 	}
 
 	return clippings, nil
@@ -128,14 +117,12 @@ func (s *clippingService) ClippingsByBook(doubanID string, uid int, take, from i
 
 // AssocClippingsWithBook 链接 clippings title and douban id
 func (s *clippingService) AssocClippingsWithBook(doubanID string, clippingTitle string, uid int) error {
-	logrus.Println("lalala", doubanID, clippingTitle, uid)
 	// TODO: 自己改自己的，不要影响别人的笔记，这里暂时是全局改变
 	_, err := db.DB.Exec("UPDATE clippings SET book_id = $1 WHERE title = $2", doubanID, clippingTitle)
 	return err
 }
 
 func FetchClippings(userID, limit, offset int, visible *bool) (result []Clipping, err error) {
-
 	stat := conn.
 		Model(&Clipping{}).
 		Where("created_by = ?", userID)
@@ -236,4 +223,30 @@ func (c *Clipping) FindContentLike(name string, uid int) (cs []Clipping, err err
 		Find(&cs).
 		Error
 	return
+}
+
+var clippingSourceMapping map[string]int = map[string]int{
+	"kindle": 1,
+	"weread": 2,
+}
+
+func (c *Clipping) SourceToInt(source *string) int {
+	// 默认是 kindle = 1
+	if source == nil {
+		return 1
+	}
+	v := clippingSourceMapping[*source]
+	if v == 0 {
+		return 1
+	}
+	return v
+}
+
+func (c *Clipping) SourceToString(source int) string {
+	for k, v := range clippingSourceMapping {
+		if source == v {
+			return k
+		}
+	}
+	return "unknow"
 }
