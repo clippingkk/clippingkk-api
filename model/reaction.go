@@ -70,10 +70,11 @@ func (r *Reaction) FetchReactions(cid int, target int) ([]Reaction, error) {
 	return result, err
 }
 
-func (r *Reaction) Dismiss(id int) error {
+func (r *Reaction) Dismiss(id, uid int) error {
 	return conn.
 		Model(r).
 		Where("id = ?", id).
+		Where("creator = ?", uid).
 		Update("deleted_at", time.Now()).
 		Error
 }
