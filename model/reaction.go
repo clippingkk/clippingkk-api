@@ -35,24 +35,25 @@ func (r *Reaction) Create() error {
 	return conn.Transaction(func(tx *gorm.DB) error {
 		temp := new(Reaction)
 		err := tx.Where("target = ?", r.Target).
-			Where("target_id = ?", r.Target).
+			Where("target_id = ?", r.TargetID).
 			Where("symbol = ?", r.Symbol).
 			Where("creator = ?", r.Creator).
-			Where("deleted_at NOT NULL").
+			Where("deleted_at IS NOT NULL").
 			Clauses(clause.Locking{Strength: "UPDATE"}).
 			Find(temp).
 			Error
+
 			// 找到了这条记录，去掉删除时间
-		if err == nil {
-			return tx.Model(temp).Update("deleted_at", nil).Error
+		if temp.ID != 0 {
+			return tx.Model(temp).Where("id = ?", temp.ID).Update("deleted_at", nil).Error
 		}
 
 		// 没有记录则创建
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return tx.Create(r).Error
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			return err
 		}
 
-		return err
+		return tx.Create(r).Error
 	})
 }
 
@@ -61,7 +62,7 @@ func (r *Reaction) FetchReactions(cid int, target int) ([]Reaction, error) {
 	err := conn.
 		Where("target = ?", target).
 		Where("target_id = ?", cid).
-		Where("deleted_at is NULL").
+		Where("deleted_at IS NULL").
 		Order("id DESC").
 		Limit(200).
 		Find(&result).
