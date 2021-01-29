@@ -1,0 +1,16 @@
+
+enum ReactionTarget {
+  clipping
+  book
+  user
+}
+
+type Reaction {
+    id: Int!
+    symbol: String!
+    creator: User!
+    target: ReactionTarget!
+    targetId: Int!
+    createdAt: String!
+    updatedAt: String!
+}

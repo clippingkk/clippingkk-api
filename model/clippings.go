@@ -145,7 +145,7 @@ func FetchClippingsCount(userID int) (int, error) {
 }
 
 func (c *Clipping) Load() error {
-	return conn.First(c).Error
+	return conn.Model(c).Where("id = ?", c.ID).First(c).Error
 }
 
 func (c *Clipping) Create() error {

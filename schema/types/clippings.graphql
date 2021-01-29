@@ -26,6 +26,7 @@ type Clipping {
   createdAt: String!
   source: ClippingSource!
   comments: [Comment!]!
+  reactions: [Reaction!]!
 
   visible: Boolean!
 }

@@ -8,6 +8,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"gorm.io/gorm"
 )
 
 type clippingInput struct {
@@ -223,6 +224,27 @@ func (c clippingResponse) Comments() ([]commentResponse, error) {
 	for _, comment := range comments {
 		result = append(result, commentResponse{
 			comment: comment,
+		})
+	}
+
+	return result, nil
+}
+
+func (c clippingResponse) Reactions() ([]reactionResponse, error) {
+	result := make([]reactionResponse, 0)
+	reactions, err := (&model.Reaction{}).FetchReactions(c.clipping.ID, model.ReactionTargetClipping)
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return result, nil
+	}
+
+	if err != nil {
+		return result, err
+	}
+
+	for _, reaction := range reactions {
+		result = append(result, reactionResponse{
+			reaction: reaction,
 		})
 	}
 
