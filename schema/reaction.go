@@ -65,8 +65,6 @@ func (r reactionResponse) Symbol() string {
 	return r.reaction.Symbol
 }
 func (r reactionResponse) Creator(ctx context.Context) (userResponse, error) {
-	userID := ctx.Value("userId").(int)
-
 	user := &model.User{
 		ID: r.reaction.Creator,
 	}
@@ -76,7 +74,7 @@ func (r reactionResponse) Creator(ctx context.Context) (userResponse, error) {
 
 	return userResponse{
 		user:          *user,
-		requestUserID: userID,
+		requestUserID: -1,
 	}, nil
 }
 func (r reactionResponse) Target() string {
