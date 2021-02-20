@@ -2,6 +2,7 @@ package schema
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/model"
@@ -21,6 +22,9 @@ var reactionMapping = map[string]int{
 
 func (QueryResolver) CreateReaction(ctx context.Context, args createReactionArgs) (bool, error) {
 	userID := ctx.Value("userId").(int)
+	if userID == 0 {
+		return false, errors.New("login required")
+	}
 
 	// TODO: check symbol
 	target := reactionMapping[args.Target]
@@ -47,6 +51,9 @@ func (QueryResolver) RemoveReaction(ctx context.Context, args removeReactionArgs
 		ID: int(args.Rid),
 	}
 	userID := ctx.Value("userId").(int)
+	if userID == 0 {
+		return false, errors.New("login required")
+	}
 
 	if err := r.Dismiss(r.ID, userID); err != nil {
 		return false, err
@@ -65,8 +72,6 @@ func (r reactionResponse) Symbol() string {
 	return r.reaction.Symbol
 }
 func (r reactionResponse) Creator(ctx context.Context) (userResponse, error) {
-	userID := ctx.Value("userId").(int)
-
 	user := &model.User{
 		ID: r.reaction.Creator,
 	}
@@ -76,7 +81,7 @@ func (r reactionResponse) Creator(ctx context.Context) (userResponse, error) {
 
 	return userResponse{
 		user:          *user,
-		requestUserID: userID,
+		requestUserID: -1,
 	}, nil
 }
 func (r reactionResponse) Target() string {
