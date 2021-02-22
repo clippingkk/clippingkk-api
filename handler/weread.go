@@ -6,6 +6,7 @@ import (
 	"io/ioutil"
 	"net/http"
 	"net/http/httputil"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
@@ -26,7 +27,11 @@ func WereadLogin(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, res)
+	// 匹配 data 字段
+	c.JSON(http.StatusOK, listResponse{
+		Count: 1,
+		Data:  res,
+	})
 }
 
 type wereadLoginInfoResponse struct {
@@ -63,17 +68,31 @@ func WereadGetLoginInfo(c *gin.Context) {
 	}
 
 	var res wereadLoginInfoResponse
-	resp, err := doWeReadRequest("https://weread.qq.com/web/login/getinfo", q, &res)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, errorResponse{
-			ErrorCode:    http.StatusInternalServerError,
-			ErrorMessage: err.Error(),
-		})
-		return
+	for i := 0; i < 6; i++ {
+		time.Sleep(10 * time.Second)
+		resp, err := doWeReadRequest("https://weread.qq.com/web/login/getinfo", q, &res)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, errorResponse{
+				ErrorCode:    http.StatusInternalServerError,
+				ErrorMessage: err.Error(),
+			})
+			return
+		}
+
+		for _, cookie := range resp.Cookies() {
+			logrus.Println("cookie: ", cookie.Name, cookie.Value)
+		}
+		if res.Code != "" {
+			break
+		}
 	}
 
-	for _, cookie := range resp.Cookies() {
-		logrus.Println(cookie.Name, cookie.Value)
+	if res.Code == "" {
+		c.JSON(http.StatusInternalServerError, errorResponse{
+			ErrorCode:    http.StatusInternalServerError,
+			ErrorMessage: "code not alive for now",
+		})
+		return
 	}
 
 	loginResp, err := doWeReadRequest("https://weread.qq.com/web/login/weblogin", wereadLoginWebLoginRequestPayload{
@@ -91,7 +110,7 @@ func WereadGetLoginInfo(c *gin.Context) {
 	}
 
 	bu, _ := httputil.DumpResponse(loginResp, true)
-	logrus.Println("login response", bu)
+	logrus.Println("login response", string(bu))
 
 	initResponse, err := doWeReadRequest("https://weread.qq.com/web/login/session/init", wereadLoginSessionInitRequestPayload{
 		Pf:   0,
@@ -107,16 +126,21 @@ func WereadGetLoginInfo(c *gin.Context) {
 		return
 	}
 
-	buf, _ := httputil.DumpResponse(initResponse, true)
-	logrus.Println("login response", buf)
+	_, _ = httputil.DumpResponse(initResponse, true)
+	// logrus.Println("login response", string(buf))
 
-	c.JSON(http.StatusOK, res)
+	// 匹配 data 字段
+	c.JSON(http.StatusOK, listResponse{
+		Count: 1,
+		Data:  res,
+	})
 }
 
 func doWeReadRequest(path string, payload interface{}, resp interface{}) (*http.Response, error) {
 	if payload == nil {
 		payload = map[string]string{}
 	}
+
 	payloadData, _ := json.Marshal(payload)
 
 	req, err := http.NewRequest(http.MethodPost, path, bytes.NewBuffer(payloadData))
@@ -124,6 +148,10 @@ func doWeReadRequest(path string, payload interface{}, resp interface{}) (*http.
 	if err != nil {
 		return nil, err
 	}
+
+	b, _ := httputil.DumpRequest(req, true)
+	logrus.Println("request", string(b))
+
 	httpResp, err := http.DefaultClient.Do(req)
 
 	if err != nil {

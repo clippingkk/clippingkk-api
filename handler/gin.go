@@ -126,5 +126,8 @@ func SetupGinRoutes() *gin.Engine {
 	h.GET("/api/v1/mp/qrcode", AuthMiddleware, GetQRCode)
 	h.POST("/api/v1/misc/upload", AuthMiddleware, postUploadImage)
 
+	h.GET("/api/v2/weread/login", AuthMiddleware, WereadLogin)
+	h.POST("/api/v2/weread/login", AuthMiddleware, WereadGetLoginInfo)
+
 	return h
 }
