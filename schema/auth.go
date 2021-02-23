@@ -178,6 +178,11 @@ func (u userResponse) Password() string {
 func (u userResponse) Avatar() string {
 	return u.user.Avatar
 }
+
+func (u userResponse) Bio() string {
+	return u.user.Bio
+}
+
 func (u userResponse) Checked() bool {
 	return u.user.Checked
 }

@@ -20,13 +20,12 @@ type User struct {
 	Pwd       string    `json:"-" db:"pwd"`
 	Avatar    string    `json:"avatar" db:"avatar"`
 	Checked   bool      `json:"checked" db:"checked"`
+	Bio       string    `json:"bio" db:"bio"`
 	CreatedAt time.Time `json:"createdAt" gorm:"column:created_at"`
 	UpdatedAt time.Time `json:"updatedAt" gorm:"column:updated_at"`
 
 	WechatOpenid string `json:"wechatOpenid" gorm:"-"`
 }
-
-type UserID = int
 
 type UserService interface {
 	Get(user *User) error
@@ -34,7 +33,6 @@ type UserService interface {
 	Create(user *User) error
 	Books(uid int, take, from, after int) ([]string, error)
 	LoadByEmail(email string) (user User, err error)
-	CreateUser(user *User) error
 	Clippings(uid int, take, from int) ([]*Clipping, error)
 	// ClippingsHasUpdate 客户端用户存在的长度，以这个长度和服务端做对比来判断客户端是否需要更新
 	ClippingsHasUpdate(uid int, index int) (bool, error)
@@ -64,14 +62,12 @@ func (s *userService) Get(u *User) error {
 		return errors.New("user id are required")
 	}
 
-	println(u.ID)
-
-	return s.DB.Get(u, "SELECT id, name, email, pwd, avatar, checked FROM users WHERE id = $1", u.ID)
+	return conn.Where("id = ?", u.ID).First(u).Error
 }
 
 func (s *userService) LoadByEmail(email string) (User, error) {
 	var user User
-	err := s.DB.Get(&user, "SELECT * FROM users WHERE email = $1", email)
+	err := conn.Where("email = ?", email).First(&user).Error
 	return user, err
 }
 
@@ -91,7 +87,6 @@ func (s *userService) Auth(u *User) error {
 		return NewModelError(http.StatusForbidden, "user unchecked", true)
 	}
 
-	logrus.Println(err, u, u.Email, u.Pwd)
 	return nil
 }
 
@@ -100,57 +95,27 @@ func (s *userService) Create(u *User) error {
 	if u.Name == "" || u.Email == "" || u.Pwd == "" || u.Avatar == "" {
 		return errors.New("column should not be empty")
 	}
-	// if flag.Lookup("test.v") != nil {
-	// 	// test mode
-	// 	u.ID = 22
-	// 	return nil
-	// }
-
-	result := s.DB.QueryRow(
-		"INSERT INTO users(name, email, pwd, avatar, created_at, updated_at, checked) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING id",
-		u.Name, u.Email, utils.Sha256Encode(u.Pwd), u.Avatar, u.CreatedAt, u.UpdatedAt, u.Checked,
-	)
-
-	var id int
-
-	err := result.Scan(&id)
-	if err != nil {
-		return err
-	}
-
-	if id != 0 {
-		u.ID = id
-	}
-
-	logrus.Println("create user done", result, u)
-
-	return nil
+	plainPwd := u.Pwd
+	u.Pwd = utils.Sha256Encode(plainPwd)
+	return conn.Create(u).Error
 }
 
 func (s *userService) ClippingsHasUpdate(uid int, index int) (bool, error) {
-
-	var count int
-	if err := s.DB.QueryRow("SELECT COUNT(*) FROM clippings WHERE created_by = $1", uid).Scan(&count); err != nil {
+	var count int64
+	err := conn.Model(&Clipping{}).Where("created_by = ?", uid).Count(&count).Error
+	if err != nil {
 		return false, err
 	}
 
-	return count > index, nil
+	return int(count) > index, nil
 }
 
 // Clippings will take clippings that created by this user
 func (s *userService) Clippings(uid int, take, from int) ([]*Clipping, error) {
-
 	clippings := make([]*Clipping, 0)
 	if err := s.DB.Select(&clippings, "SELECT * FROM clippings WHERE created_by = $1 ORDER BY id DESC LIMIT $2 OFFSET $3", uid, take, from); err != nil {
 		return nil, err
 	}
-
-	for _, clipping := range clippings {
-		clipping.Title = utils.TrimChineseComma(clipping.Title)
-		clipping.Content = utils.TrimChineseComma(clipping.Content)
-	}
-
-	logrus.Println("clippings", clippings)
 
 	return clippings, nil
 }
@@ -172,14 +137,6 @@ func (u userService) SessionValidated(uid int) error {
 		return err
 	}
 	return nil
-}
-
-func (u userService) CreateUser(user *User) error {
-	_, err := db.DB.NamedExec(
-		"INSERT INTO users(name, email, pwd, avatar, checked) VALUES(:name, :email, :pwd, :avatar, :checked) RETURNING id",
-		user,
-	)
-	return err
 }
 
 func (u userService) Destroy(user *User) error {
@@ -238,7 +195,6 @@ func FetchTopUsers(limit int) ([]User, error) {
 		userIDs[i] = c.CreatedBy
 	}
 
-	logrus.Println(userIDs)
 	err = conn.Model(&User{}).
 		Where("id in (?)", userIDs).
 		Find(&users).
@@ -272,6 +228,16 @@ func (u *User) UnbindByEmail() error {
 
 	return nil
 }
+func (u *User) Update(avatar, bio *string) error {
+	updateValues := map[string]interface{}{}
+	if avatar != nil {
+		updateValues["avatar"] = *avatar
+	}
+	if bio != nil {
+		updateValues["bio"] = *bio
+	}
+	return conn.Model(u).Where("id = ?", u.ID).UpdateColumns(updateValues).Error
+}
 
 func (u *User) Delete() error {
 	return conn.Delete(u).Error
@@ -297,8 +263,7 @@ func (u *User) ReportBookList(start, end time.Time) ([]string, error) {
 	err := conn.
 		Model(&Clipping{}).
 		Where("created_by = ?", u.ID).
-		Where("created_at > ?", start).
-		Where("created_at < ?", end).
+		Where("created_at BETWEEN ? AND ?", start, end).
 		Group("book_id").
 		Select("book_id").
 		Find(&result).

@@ -73,6 +73,10 @@ type Mutation {
   createComment(cid: Int!, content: String!): Comment!
 
   toggleClippingVisible(ids: [Int!]!): [Clipping!]!
+  updateUserProfile(
+    avatar: String,
+    bio: String
+  ): User!
 
   createReaction(target: ReactionTarget!, targetId: Int!, symbol: String!): Boolean!
   removeReaction(rid: Int!): Boolean!

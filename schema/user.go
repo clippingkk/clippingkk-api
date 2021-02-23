@@ -1,10 +1,44 @@
 package schema
 
-import "github.com/clippingkk/clippingkk-api/model"
+import (
+	"context"
+
+	"github.com/clippingkk/clippingkk-api/model"
+)
 
 type userAnalysis struct {
 	user          model.User
 	requestuserID int
+}
+
+//   updateUserProfile(
+//     avatar: String,
+//     bio: String
+//   ): User!
+
+type updateUserProfileArgs struct {
+	Avatar *string
+	Bio    *string
+}
+
+func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfileArgs) (userResponse, error) {
+	userid := ctx.Value("userId").(int)
+
+	response := userResponse{
+		requestUserID: userid,
+	}
+
+	u := &model.User{
+		ID: userid,
+	}
+
+	err := u.Update(args.Avatar, args.Bio)
+	if err != nil {
+		return response, err
+	}
+
+	response.user = *u
+	return response, nil
 }
 
 func (u userResponse) Analysis() userAnalysis {
