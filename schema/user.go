@@ -2,8 +2,11 @@ package schema
 
 import (
 	"context"
+	"strconv"
 
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/getsentry/sentry-go"
+	"github.com/sirupsen/logrus"
 )
 
 type userAnalysis struct {
@@ -30,6 +33,23 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 
 	u := &model.User{
 		ID: userid,
+	}
+
+	if err := u.LoadByID(u.ID); err != nil {
+		return response, err
+	}
+
+	if err := imageService.DeleteImage(u.Avatar); err != nil {
+		logrus.Errorln(err)
+		sentry.WithScope(func(scope *sentry.Scope) {
+			scope.SetUser(sentry.User{
+				Email:    u.Email,
+				ID:       strconv.Itoa(u.ID),
+				Username: u.Name,
+			})
+			scope.SetExtra("avatar", u.Avatar)
+			sentry.CaptureException(err)
+		})
 	}
 
 	err := u.Update(args.Avatar, args.Bio)

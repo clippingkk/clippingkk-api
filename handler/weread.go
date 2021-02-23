@@ -149,6 +149,10 @@ func doWeReadRequest(path string, payload interface{}, resp interface{}) (*http.
 		return nil, err
 	}
 
+	req.Header.Add("referer", "https://weread.qq.com/")
+	req.Header.Add("user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.182 Safari/537.36")
+	req.Header.Add("accept-language", "en,zh;q=0.9,zh-CN;q=0.8,zh-TW;q=0.7")
+	req.Header.Add("origin", "https://weread.qq.com")
 	b, _ := httputil.DumpRequest(req, true)
 	logrus.Println("request", string(b))
 

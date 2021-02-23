@@ -15,6 +15,7 @@ var mailService model.MailService
 var clippingsService model.ClippingService
 var wechatService model.WechatService
 var commentService model.CommentService
+var imageService model.ImageService
 
 type queryResolverPayload struct {
 	Offset *int32
@@ -41,4 +42,5 @@ func InitService() {
 	clippingsService = model.NewClippingService()
 	wechatService = model.NewWechatService()
 	commentService = model.NewCommentService()
+	imageService = model.NewImageService()
 }

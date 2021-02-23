@@ -15,7 +15,6 @@ import (
 	"github.com/getsentry/raven-go"
 	"github.com/qiniu/api.v7/v7/auth/qbox"
 	"github.com/qiniu/api.v7/v7/storage"
-	"github.com/sirupsen/logrus"
 )
 
 type ImageService interface {
@@ -25,6 +24,7 @@ type ImageService interface {
 	downloadImg(url string) (io.ReadCloser, int64, error)
 	Upload(url string, filename string) (string, error)
 	UploadImage(file io.Reader, filename string, size int64) (string, error)
+	DeleteImage(key string) error
 }
 
 type imageService struct {
@@ -124,7 +124,6 @@ func (s imageService) UploadImage(file io.Reader, filename string, size int64) (
 	uploader := s.getUploader()
 	token := s.getAccessToken()
 
-	logrus.Println("uploader", uploader, token)
 	ret := storage.PutExtra{}
 	if err := uploader.Put(context.Background(), &ret, token, pathName, file, size, &storage.PutExtra{}); err != nil {
 		if err == io.EOF {
@@ -139,4 +138,8 @@ func (s imageService) UploadImage(file io.Reader, filename string, size int64) (
 		return "", nil
 	}
 	return pathName, nil
+}
+
+func (s imageService) DeleteImage(key string) error {
+	return s.getBucketManager().Delete("clippingkk", key)
 }
