@@ -32,7 +32,7 @@ require (
 	github.com/newrelic/go-agent/v3/integrations/nrlogrus v1.0.0
 	github.com/opentracing/opentracing-go v1.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/qiniu/api.v7/v7 v7.8.1
+	github.com/qiniu/api.v7/v7 v7.8.2
 	github.com/sirupsen/logrus v1.7.0
 	github.com/stretchr/testify v1.7.0
 	github.com/tideland/golib v4.24.2+incompatible // indirect
