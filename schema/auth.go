@@ -13,7 +13,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/go-redis/redis"
 	"github.com/gofrs/uuid"
-	"github.com/jrallison/go-workers"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
@@ -92,7 +91,7 @@ func (_ *QueryResolver) Signup(ctx context.Context, payload signupPayload) (auth
 
 	logrus.Println(user.ID)
 	// 24h 后如果未认证则删除账户
-	jid, err := workers.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "Add", time.Now().Add(time.Hour*24), user.ID)
+	jid, err := worker.WorkerProducer.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "Add", time.Now().Add(time.Hour*24), user.ID)
 	logrus.Println("gogogo", jid, err)
 	res.user = *user
 	res.requestUserID = user.ID

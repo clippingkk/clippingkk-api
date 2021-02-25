@@ -8,7 +8,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
-	"github.com/jrallison/go-workers"
 )
 
 type book struct {
@@ -156,7 +155,7 @@ func (_ *QueryResolver) SyncBooksImage(ctx context.Context) (*[]string, error) {
 	}
 
 	for _, b := range books {
-		if _, err := workers.Enqueue(worker.UPDATE_BOOK_INFO, "Add", b); err != nil {
+		if _, err := worker.WorkerProducer.Enqueue(worker.UPDATE_BOOK_INFO, "Add", b); err != nil {
 			return nil, err
 		}
 	}

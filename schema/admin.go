@@ -48,3 +48,13 @@ func (a adminDashboardResponse) UncheckedBooks() ([]uncheckedBook, error) {
 func (u uncheckedBook) Title() string {
 	return u.title
 }
+
+type exportDataArgs struct {
+	Destination string
+	Args        string
+}
+
+func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool, error) {
+	// TODO: set to
+	return false, nil
+}

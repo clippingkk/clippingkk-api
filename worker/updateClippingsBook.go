@@ -8,11 +8,11 @@ import (
 	"github.com/sirupsen/logrus"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	workers "github.com/digitalocean/go-workers2"
 	"github.com/getsentry/raven-go"
-	"github.com/jrallison/go-workers"
 )
 
-func updateClippingsBookProcessor(msg *workers.Msg) {
+func updateClippingsBookProcessor(msg *workers.Msg) error {
 	titles := msg.Args().MustStringArray()
 	bookService := model.NewBookService()
 
@@ -56,7 +56,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 			}
 
 			logrus.Println("book id will update", bookID)
-			if _, err := workers.Enqueue(UPDATE_BOOK_INFO, "Add", bookID); err != nil {
+			if _, err := WorkerProducer.Enqueue(UPDATE_BOOK_INFO, "Add", bookID); err != nil {
 				raven.CaptureErrorAndWait(err, nil)
 				continue
 			}
@@ -68,4 +68,6 @@ func updateClippingsBookProcessor(msg *workers.Msg) {
 			continue
 		}
 	}
+
+	return nil
 }

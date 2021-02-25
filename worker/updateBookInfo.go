@@ -7,8 +7,8 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
+	workers "github.com/digitalocean/go-workers2"
 	"github.com/getsentry/raven-go"
-	"github.com/jrallison/go-workers"
 	"github.com/sirupsen/logrus"
 )
 
@@ -32,14 +32,14 @@ func isBookFetched(doubanID string) (bool, error) {
 	return count.Count > 0, nil
 }
 
-func updateBookInfo(msg *workers.Msg) {
+func updateBookInfo(msg *workers.Msg) error {
 	doubanID := msg.Args().MustString()
 
 	var book model.Book
 
 	if err := db.DB.Get(&book, "SELECT * FROM books WHERE douban_id=$1 AND image NOT LIKE $2 limit 1", doubanID, "clippingkk%"); err != nil {
 		raven.CaptureErrorAndWait(err, nil)
-		return
+		return err
 	}
 
 	var count dbDataCount
@@ -47,7 +47,7 @@ func updateBookInfo(msg *workers.Msg) {
 	if err := db.DB.Get(&count, "SELECT count(*) as count FROM books where douban_id = $1", doubanID); err != nil {
 		logrus.Errorln(err)
 		raven.CaptureErrorAndWait(err, nil)
-		return
+		return err
 	}
 
 	if count.Count > 1 {
@@ -57,7 +57,7 @@ func updateBookInfo(msg *workers.Msg) {
 		if err != nil {
 			logrus.Errorln(err)
 			raven.CaptureErrorAndWait(err, nil)
-			return
+			return err
 		}
 
 		deleteCount := count.Count
@@ -69,7 +69,7 @@ func updateBookInfo(msg *workers.Msg) {
 		if _, err := db.DB.Exec("delete from books where id IN (select id from books where douban_id = $1 and image not like $2 limit $3)", doubanID, "clippingkk%", deleteCount); err != nil {
 			logrus.Errorln(err)
 			raven.CaptureErrorAndWait(err, nil)
-			return
+			return err
 		}
 
 		logrus.Infoln("delete duplicated count: ", deleteCount)
@@ -82,11 +82,12 @@ func updateBookInfo(msg *workers.Msg) {
 	filename, err := imageService.Upload(book.Image, bookImageSlice[len(bookImageSlice)-1])
 	if err != nil {
 		raven.CaptureErrorAndWait(err, nil)
-		return
+		return err
 	}
 
 	if _, err := db.DB.Exec("UPDATE books SET image = $1 WHERE douban_id = $2", filename, doubanID); err != nil {
 		raven.CaptureErrorAndWait(err, nil)
-		return
+		return err
 	}
+	return nil
 }

@@ -38,6 +38,11 @@ enum SearchScope {
   Me
 }
 
+enum ExportDestination {
+  flomo,
+  notion
+}
+
 type SearchResult {
   clippings: [Clipping!]!
   users: [User!]!
@@ -80,4 +85,5 @@ type Mutation {
 
   createReaction(target: ReactionTarget!, targetId: Int!, symbol: String!): Boolean!
   removeReaction(rid: Int!): Boolean!
+  exportData(destination: ExportDestination!, args: String!): Boolean!
 }
