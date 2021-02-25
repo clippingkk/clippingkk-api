@@ -2,6 +2,7 @@ package worker
 
 import (
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/model"
 	workers "github.com/digitalocean/go-workers2"
 	"github.com/sirupsen/logrus"
 )
@@ -14,14 +15,16 @@ const (
 
 	EXPORT_TO_NOTION = "EXPORT_TO_NOTION"
 	EXPORT_TO_FLOMO  = "EXPORT_TO_FLOMO"
+	EXPORT_TO_EMAIL  = "EXPORT_TO_EMAIL"
 )
 
 var WorkerManager *workers.Manager
 var WorkerProducer *workers.Producer
+var mailService model.MailService
 
 func InitWorker() {
-	// db.InitDB()
-	// db.InitRedis()
+	mailService = model.NewMailService()
+
 	m, err := workers.NewManagerWithRedisClient(workers.Options{
 		Database:  2,
 		PoolSize:  10,
@@ -37,6 +40,9 @@ func InitWorker() {
 	m.AddWorker(UPDATE_BOOK_INFO, 1, updateBookInfo)
 	m.AddWorker(CANCEL_WECHAT_BIND, 1, cancelWechatBind)
 	m.AddWorker(DESTROY_USER_IF_NOT_VALID, 1, destroyUserIfNotValid)
+	m.AddWorker(EXPORT_TO_EMAIL, 1, exportToEmail, notSupportYet)
+	m.AddWorker(EXPORT_TO_FLOMO, 1, exportToFlomo)
+	m.AddWorker(EXPORT_TO_NOTION, 1, exportToNotion, notSupportYet)
 
 	WorkerManager = m
 

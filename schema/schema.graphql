@@ -40,7 +40,8 @@ enum SearchScope {
 
 enum ExportDestination {
   flomo,
-  notion
+  notion,
+  mail
 }
 
 type SearchResult {
@@ -85,5 +86,7 @@ type Mutation {
 
   createReaction(target: ReactionTarget!, targetId: Int!, symbol: String!): Boolean!
   removeReaction(rid: Int!): Boolean!
+
+  # flomo.args: https:/xxxxxxx
   exportData(destination: ExportDestination!, args: String!): Boolean!
 }

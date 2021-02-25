@@ -15,6 +15,7 @@ import (
 
 type MailService interface {
 	Send(address, code string) error
+	SendPlainTextMessage(address, title, msg string) error
 }
 
 type mailService struct {
@@ -31,7 +32,7 @@ func NewMailService() MailService {
 	}
 }
 
-type mailData struct {
+type activitionMailData struct {
 	ActivitionURL string
 	To            string
 	Now           string
@@ -60,10 +61,57 @@ func (m mailService) Send(address, code string) error {
 	urlWithCode := fmt.Sprintf("https://clippingkk-api.annatarhe.com/api/v2/auth/verify?code=%s", code)
 
 	buf := new(bytes.Buffer)
-	d := mailData{
+	d := activitionMailData{
 		ActivitionURL: urlWithCode,
 		To:            address,
 		Now:           time.Now().UTC().Format(time.RFC3339),
+	}
+
+	// templ.Execute(buf, d)
+	if err := templ.Execute(buf, d); err != nil {
+		return err
+	}
+
+	req.HtmlBody = buf.String()
+
+	if _, err := m.AliDM.SingleSendMail(req); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+type plainTextMailMessage struct {
+	Message string
+	To      string
+	Now     string
+}
+
+func (m mailService) SendPlainTextMessage(address, title, msg string) error {
+	// if config.IsDev {
+	// 	return nil
+	// }
+	req := dm.CreateSingleSendMailRequest()
+
+	req.AccountName = "clippingkk@no-reply.annatarhe.com"
+	req.ReplyAddress = "iamhele1994@gmail.com"
+	req.ReplyToAddress = "true"
+	req.AddressType = "1"
+	req.ToAddress = address
+	req.Subject = title
+
+	h, _ := Asset("alert.html")
+
+	templ, err := template.New("alert").Parse(string(h))
+	if err != nil {
+		return err
+	}
+
+	buf := new(bytes.Buffer)
+	d := plainTextMailMessage{
+		Message: msg,
+		To:      address,
+		Now:     time.Now().UTC().Format(time.RFC3339),
 	}
 
 	// templ.Execute(buf, d)

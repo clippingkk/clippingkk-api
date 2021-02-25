@@ -2,7 +2,11 @@ package schema
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+
+	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/sirupsen/logrus"
 )
 
 type adminDashboardArgs struct {
@@ -56,5 +60,25 @@ type exportDataArgs struct {
 
 func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool, error) {
 	// TODO: set to
-	return false, nil
+	if args.Destination != "flomo" {
+		return false, errors.New("not support yet")
+	}
+
+	userID := ctx.Value("userId").(int)
+	if userID <= 0 {
+		return false, errors.New("Unauthorized")
+	}
+
+	payload := worker.ExportToFlomoPayload{
+		UID:      userID,
+		Endpoint: args.Args,
+	}
+	buf, _ := json.Marshal(payload)
+	jid, err := worker.WorkerProducer.Enqueue(worker.EXPORT_TO_FLOMO, "Add", string(buf))
+	if err != nil {
+		return false, err
+	}
+
+	logrus.Println("export to flomo: ", userID, args.Destination, jid)
+	return true, nil
 }
