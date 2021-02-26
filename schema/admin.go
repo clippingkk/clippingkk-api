@@ -4,8 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"time"
 
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/go-redis/cache/v8"
 	"github.com/sirupsen/logrus"
 )
 
@@ -58,6 +62,10 @@ type exportDataArgs struct {
 	Args        string
 }
 
+func getExportDataLimitKey(uid int) string {
+	return fmt.Sprintf("admin:export:id:%d", uid)
+}
+
 func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool, error) {
 	// TODO: set to
 	if args.Destination != "flomo" {
@@ -68,6 +76,17 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 	if userID <= 0 {
 		return false, errors.New("Unauthorized")
 	}
+
+	if exist := db.Cache.Exists(ctx, getExportDataLimitKey(userID)); exist == true {
+		return false, errors.New("only avaliable for one download within 14 days")
+	}
+
+	db.Cache.Set(&cache.Item{
+		Ctx:   ctx,
+		Key:   getExportDataLimitKey(userID),
+		Value: true,
+		TTL:   time.Hour * 24 * 14,
+	})
 
 	payload := worker.ExportToFlomoPayload{
 		UID:      userID,
