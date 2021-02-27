@@ -271,6 +271,18 @@ func (u *User) ReportBookList(start, end time.Time) ([]string, error) {
 	return result, err
 }
 
+func (u *User) RecentReadings(dur time.Duration) (result []string, err error) {
+	err = conn.Model(&Clipping{}).
+		Where("created_by = ?", u.ID).
+		Where("book_id != ?", "0").
+		Where("created_at BETWEEN ? AND NOW()", time.Now().Add(dur)).
+		// Order("created_at desc").
+		Distinct("book_id").
+		Pluck("book_id", &result).
+		Error
+	return
+}
+
 type clippingsCountByMonth struct {
 	YearMonth string `gorm:"column:year_month"`
 	Count     int    `gorm:"column:count"`

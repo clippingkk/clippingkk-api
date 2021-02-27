@@ -3,6 +3,7 @@ package schema
 import (
 	"context"
 	"strconv"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/getsentry/sentry-go"
@@ -95,4 +96,11 @@ func (a analysisDataItem) Date() string {
 }
 func (a analysisDataItem) Count() int32 {
 	return int32(a.count)
+}
+
+func (u userResponse) Recent3mReadings() ([]string, error) {
+	// 3 个月以内的书
+	bookIDs, err := u.user.RecentReadings(-time.Hour * 24 * 30 * 3)
+
+	return bookIDs, err
 }
