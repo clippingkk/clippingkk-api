@@ -104,14 +104,13 @@ func dumpAllClippings(uid int) ([]model.Clipping, error) {
 	}
 
 	for cursor := 0; cursor < count; cursor += 1000 {
-		resp, err := model.FetchClippings(uid, 1, cursor, nil)
+		resp, err := model.FetchClippings(uid, 1000, cursor, nil)
 
 		if err != nil {
 			return result, err
 		}
 
 		result = append(result, resp...)
-		break
 	}
 
 	return result, nil
