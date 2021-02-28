@@ -1,9 +1,8 @@
-//go:generate go-bindata -ignore=\.go -pkg=model -o=bindata.go ./...
-
 package model
 
 import (
 	"bytes"
+	_ "embed"
 	"fmt"
 	"html/template"
 	"time"
@@ -38,6 +37,9 @@ type activitionMailData struct {
 	Now           string
 }
 
+// go:embed verify-code.html
+var verifyCodeTemplate string
+
 func (m mailService) Send(address, code string) error {
 	// if config.IsDev {
 	// 	return nil
@@ -51,9 +53,7 @@ func (m mailService) Send(address, code string) error {
 	req.ToAddress = address
 	req.Subject = "哇~注册成功了哎"
 
-	h, _ := Asset("verify-code.html")
-
-	templ, err := template.New("verify").Parse(string(h))
+	templ, err := template.New("verify").Parse(verifyCodeTemplate)
 	if err != nil {
 		return err
 	}
@@ -87,6 +87,9 @@ type plainTextMailMessage struct {
 	Now     string
 }
 
+//go:embed alert.html
+var alertHTMLTemplate string
+
 func (m mailService) SendPlainTextMessage(address, title, msg string) error {
 	// if config.IsDev {
 	// 	return nil
@@ -100,9 +103,7 @@ func (m mailService) SendPlainTextMessage(address, title, msg string) error {
 	req.ToAddress = address
 	req.Subject = title
 
-	h, _ := Asset("alert.html")
-
-	templ, err := template.New("alert").Parse(string(h))
+	templ, err := template.New("alert").Parse(alertHTMLTemplate)
 	if err != nil {
 		return err
 	}

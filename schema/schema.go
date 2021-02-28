@@ -1,11 +1,11 @@
-//go:generate go-bindata -ignore=\.go -pkg=schema -o=bindata.go ./...
 package schema
 
 import (
-	"bytes"
+	"embed"
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/sirupsen/logrus"
 )
 
 type QueryResolver struct{}
@@ -21,19 +21,32 @@ type queryResolverPayload struct {
 	Offset *int32
 }
 
-func String() string {
-	buf := bytes.Buffer{}
-	for _, name := range AssetNames() {
-		b, _ := Asset(name)
-		buf.Write(b)
+//go:embed schema.graphql types/*.graphql
+var graphqlSchema embed.FS
 
-		// Add a newline if the file does not end in a newline.
-		if len(b) > 0 && b[len(b)-1] != '\n' {
-			buf.WriteByte('\n')
+var fileNames = []string{
+	"schema.graphql",
+	"types/admin.graphql",
+	"types/books.graphql",
+	"types/clippings.graphql",
+	"types/comments.graphql",
+	"types/public.graphql",
+	"types/reaction.graphql",
+	"types/user.graphql",
+}
+
+func String() string {
+	files := make([]byte, 0)
+
+	for _, fn := range fileNames {
+		b, err := graphqlSchema.ReadFile(fn)
+		if err != nil {
+			logrus.Panicln(err)
 		}
+		files = append(files, b...)
 	}
 
-	return buf.String()
+	return string(files)
 }
 
 func InitService() {

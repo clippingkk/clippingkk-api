@@ -52,4 +52,4 @@ require (
 	gorm.io/gorm v1.20.12
 )
 
-go 1.15
+go 1.16
