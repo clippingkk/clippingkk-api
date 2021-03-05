@@ -1,5 +1,3 @@
-//go:generate go-bindata -ignore=\.go -pkg=handler -o=bindata.go ./...
-
 package handler
 
 import (
@@ -81,7 +79,10 @@ func SetupGinRoutes() *gin.Engine {
 	h.Use(nrgin.Middleware(app))
 	h.Use(sentrygin.New(sentrygin.Options{}))
 	h.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{"https://clippings.annatarhe.com"},
+		AllowOrigins: []string{
+			"https://clippingkk.annatarhe.com",
+			"https://konzert.annatarhe.com",
+		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
 		AllowHeaders:     []string{"Origin", "Authorization", "Content-Type"},
 		ExposeHeaders:    []string{"Content-Length"},

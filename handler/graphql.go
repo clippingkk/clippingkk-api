@@ -1,6 +1,8 @@
 package handler
 
 import (
+	_ "embed"
+
 	"github.com/clippingkk/clippingkk-api/schema"
 	"github.com/gin-gonic/gin"
 	"github.com/graph-gophers/graphql-go"
@@ -16,9 +18,11 @@ var s = graphql.MustParseSchema(
 
 var relayHandler = &relay.Handler{Schema: s}
 
+//go:embed graphql.html
+var graphqliTemplate []byte
+
 // GetByClipping will return comments that belongs to this clipping
 func GraphqlPlaygroundHandler(c *gin.Context) {
 	c.Writer.Header().Set("content-type", "text/html")
-	h, _ := Asset("graphql.html")
-	c.Writer.Write(h)
+	c.Writer.Write(graphqliTemplate)
 }
