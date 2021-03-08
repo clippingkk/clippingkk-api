@@ -16,13 +16,13 @@ func getIVFromText(txt string) []byte {
 
 func getKeyFromText(txt string) []byte {
 	result := ""
-	for i := 0; i < 32; i++ {
-		if len(result) > 32 {
+	for i := 0; i < 16; i++ {
+		if len(result) > 16 {
 			break
 		}
 		result = result + "|||" + txt
 	}
-	return []byte(result)[:32]
+	return []byte(result)[:16]
 }
 
 func pKCS5Padding(ciphertext []byte, blockSize int) []byte {
@@ -53,11 +53,8 @@ func decrypt(key, ciphertext []byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	iv := ciphertext[:aes.BlockSize]
-	if _, err := io.ReadFull(rand.Reader, iv); err != nil {
-		return nil, err
-	}
+	iv := []byte(xIVStr)[:aes.BlockSize]
 	cfb := cipher.NewCFBDecrypter(block, iv)
-	cfb.XORKeyStream(ciphertext[aes.BlockSize:], ciphertext)
+	cfb.XORKeyStream(ciphertext, ciphertext)
 	return ciphertext, nil
 }

@@ -56,6 +56,7 @@ func SetupGinRoutes() *gin.Engine {
 	h.Use(sentrygin.New(sentrygin.Options{}))
 	h.Use(cors.New(cors.Config{
 		AllowOrigins: []string{
+			"http://localhost:1234",
 			"https://clippingkk.annatarhe.com",
 			"https://konzert.annatarhe.com",
 		},

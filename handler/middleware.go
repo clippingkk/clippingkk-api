@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"bytes"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
@@ -9,15 +10,18 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/gin-gonic/gin"
+	"github.com/sirupsen/logrus"
 )
 
 const xBasicAESKey = "27fa3e2b4bb2a"
+
+var xIVStr = "091DD8C6AE176803467822616FC7F35E"
 
 type xBasicAuthResponse struct {
 	ID int `json:"id"`
 	// 1615209157268
 	// 时间戳
-	CreatedAt int `json:"createdAt"`
+	CreatedAt int64 `json:"createdAt"`
 }
 
 // xAuthBasic 在其他服务使用该后端时，需要验证鉴权，通过生成的临时 aes 通过服务
@@ -41,10 +45,17 @@ func xAuthBasic(c *gin.Context) {
 
 	key := getKeyFromText(xBasicAESKey)
 	basicAuthResponse, err := decrypt(key, authToken)
+	if err != nil {
+		c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
+			ErrorCode:    http.StatusUnauthorized,
+			ErrorMessage: err.Error(),
+		})
+		return
+	}
 
 	var authResponse xBasicAuthResponse
-
-	if json.Unmarshal(basicAuthResponse, &authResponse); err != nil {
+	if err := json.Unmarshal(bytes.Trim(basicAuthResponse, "\x0e"), &authResponse); err != nil {
+		logrus.Errorln(err)
 		c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
 			ErrorCode:    http.StatusUnauthorized,
 			ErrorMessage: err.Error(),
