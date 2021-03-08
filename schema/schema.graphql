@@ -59,6 +59,7 @@ type Query {
   public(limit: Int): PublicData!
   me(id: Int!): User!
   clipping(id: Int!, pagination: Pagination): Clipping!
+  clippings(ids: [Int!]!): [Clipping!]!
 
   featuredClippings(pagination: Pagination!): [Clipping!]!
   wechatBindKey(): String!

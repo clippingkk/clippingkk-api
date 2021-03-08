@@ -40,30 +40,6 @@ type user struct {
 	Name  string
 }
 
-func AuthMiddleware(c *gin.Context) {
-	tokenString := c.GetHeader("Authorization")
-
-	authorizationValues := strings.Split(tokenString, " ")
-
-	userID := 0
-
-	if len(authorizationValues) == 2 {
-		token := authorizationValues[1]
-		content, err := utils.TokenParser(token)
-		if err != nil {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
-				ErrorCode:    http.StatusUnauthorized,
-				ErrorMessage: err.Error(),
-			})
-			return
-		}
-		userID = content.ID
-	}
-
-	c.Set("userId", userID)
-	c.Next()
-}
-
 // SetupGinRoutes will return a gin engine with routes
 func SetupGinRoutes() *gin.Engine {
 	app, err := newrelic.NewApplication(
@@ -84,7 +60,7 @@ func SetupGinRoutes() *gin.Engine {
 			"https://konzert.annatarhe.com",
 		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
-		AllowHeaders:     []string{"Origin", "Authorization", "Content-Type"},
+		AllowHeaders:     []string{"Origin", "Authorization", "Content-Type", "X-Basic"},
 		ExposeHeaders:    []string{"Content-Length"},
 		AllowCredentials: true,
 		AllowOriginFunc: func(origin string) bool {
@@ -98,7 +74,7 @@ func SetupGinRoutes() *gin.Engine {
 	})
 
 	h.GET("/api/v2/graphql", GraphqlPlaygroundHandler)
-	h.POST("/api/v2/graphql", func(c *gin.Context) {
+	h.POST("/api/v2/graphql", xAuthBasic, func(c *gin.Context) {
 		token := ""
 		userID := 0
 		authorization := c.Request.Header.Get("Authorization")
@@ -124,11 +100,11 @@ func SetupGinRoutes() *gin.Engine {
 	h.GET("/api/picsum-photos/*subPath", getLoremPhotosImage)
 	h.POST("/api/v2/auth/apple", LoginByApple)
 	h.GET("/api/v2/auth/verify", signupDoubleCheck)
-	h.GET("/api/v1/mp/qrcode", AuthMiddleware, GetQRCode)
-	h.POST("/api/v1/misc/upload", AuthMiddleware, postUploadImage)
+	h.GET("/api/v1/mp/qrcode", xAuthBasic, normalAuthMiddleware, GetQRCode)
+	h.POST("/api/v1/misc/upload", normalAuthMiddleware, postUploadImage)
 
-	h.GET("/api/v2/weread/login", AuthMiddleware, WereadLogin)
-	h.POST("/api/v2/weread/login", AuthMiddleware, WereadGetLoginInfo)
+	h.GET("/api/v2/weread/login", normalAuthMiddleware, WereadLogin)
+	h.POST("/api/v2/weread/login", normalAuthMiddleware, WereadGetLoginInfo)
 
 	return h
 }

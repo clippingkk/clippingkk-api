@@ -207,7 +207,7 @@ func (*Clipping) FindRandom(limit int) (cs []Clipping, err error) {
 }
 
 func (c *Clipping) FindContentLike(name string, uid int) (cs []Clipping, err error) {
-	stat := conn.Debug().Model(c)
+	stat := conn.Model(c)
 
 	if uid != 0 {
 		stat = stat.Where("created_by = ?", uid)
@@ -219,6 +219,15 @@ func (c *Clipping) FindContentLike(name string, uid int) (cs []Clipping, err err
 	)
 
 	err = stat.
+		Limit(10).
+		Find(&cs).
+		Error
+	return
+}
+
+func (Clipping) Loads(id []int) (cs []Clipping, err error) {
+	err = conn.Model(&Clipping{}).
+		Where("id in (?)", id).
 		Limit(10).
 		Find(&cs).
 		Error

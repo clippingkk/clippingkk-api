@@ -72,6 +72,33 @@ func (_ *QueryResolver) Clipping(ctx context.Context, args clippingArgs) (clippi
 	return resp, nil
 }
 
+type clippingsArgs struct {
+	IDs []int32
+}
+
+func (QueryResolver) Clippings(ctx context.Context, args clippingsArgs) ([]clippingResponse, error) {
+	var resp []clippingResponse
+	ids := make([]int, len(args.IDs))
+	for i, id := range args.IDs {
+		ids[i] = int(id)
+	}
+
+	cs, err := (&model.Clipping{}).Loads(ids)
+	if err != nil {
+		return resp, err
+	}
+
+	for _, c := range cs {
+		resp = append(resp, clippingResponse{
+			clipping: c,
+			limit:    20,
+			lastID:   1 << 30,
+		})
+	}
+
+	return resp, nil
+}
+
 type featuredClippingsArgs struct {
 	Pagination pagination
 }
