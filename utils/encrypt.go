@@ -10,7 +10,6 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	jwt "github.com/dgrijalva/jwt-go"
-	"github.com/sirupsen/logrus"
 )
 
 type JWTContent struct {
@@ -36,7 +35,6 @@ func TokenParser(tokenString string) (JWTContent, error) {
 	tokenContent := JWTContent{
 		ID: -1,
 	}
-	logrus.Println(tokenString)
 
 	if tokenString == "" {
 		return tokenContent, errors.New("Token not in the request header")

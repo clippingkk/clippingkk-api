@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/url"
 	"time"
@@ -205,15 +205,17 @@ func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool, wid
 	if err != nil {
 		return nil, "", err
 	}
-	defer resp.Body.Close()
-	f, err := ioutil.ReadAll(resp.Body)
 
+	if resp.StatusCode > http.StatusNoContent {
+		return nil, "", errors.New(resp.Status)
+	}
+
+	f, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, "", err
 	}
-
+	defer resp.Body.Close()
 	contentType := resp.Header.Get("Content-Type")
-
 	return f, contentType, err
 }
 
