@@ -83,7 +83,7 @@ func xAuthBasic(c *gin.Context) {
 		return
 	}
 
-	c.Request.Header.Add("Authorization", token)
+	c.Request.Header.Add("Authorization", "Bearer "+token)
 }
 
 // normalAuthMiddleware 正常的鉴权服务. jwt
