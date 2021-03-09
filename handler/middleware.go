@@ -54,7 +54,6 @@ func xAuthBasic(c *gin.Context) {
 	}
 
 	var authResponse xBasicAuthResponse
-	logrus.Println(basicAuthResponse, string(basicAuthResponse))
 	if err := json.Unmarshal(bytes.TrimSpace(bytes.Trim(basicAuthResponse, "\x0e")), &authResponse); err != nil {
 		logrus.Errorln(err)
 		c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
