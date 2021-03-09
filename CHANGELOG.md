@@ -1,4 +1,147 @@
 
+<a name="2.9.3"></a>
+## [2.9.3](https://github.com/clippingkk/clippingkk-api/compare/2.9.2...2.9.3) (2021-03-09)
+
+### Chore
+
+* **log:** remove log
+
+### Feat
+
+* **xauth:** add xauth method and add clippings query resolver
+
+### Fix
+
+* **auth:** fix simple auth
+* **auth:** fix auth aes256 issue
+
+
+<a name="2.9.2"></a>
+## [2.9.2](https://github.com/clippingkk/clippingkk-api/compare/2.9.1...2.9.2) (2021-03-05)
+
+### Feat
+
+* **http:** remove bindata and update cros
+
+
+<a name="2.9.1"></a>
+## [2.9.1](https://github.com/clippingkk/clippingkk-api/compare/2.9.0...2.9.1) (2021-02-28)
+
+### Feat
+
+* **go:** upgrade go version to 1.16 and adopt to embed feature
+* **user:** add recent 3month reading books
+
+
+<a name="2.9.0"></a>
+## [2.9.0](https://github.com/clippingkk/clippingkk-api/compare/2.8.1...2.9.0) (2021-02-27)
+
+### Feat
+
+* **admin:** add rate limit for export data
+* **deps:** upgrade to goworkers2
+* **export:** add export to flomo
+
+### Fix
+
+* **export:** support all data dump to flomo
+
+
+<a name="2.8.1"></a>
+## [2.8.1](https://github.com/clippingkk/clippingkk-api/compare/v2.8.0...2.8.1) (2021-02-23)
+
+### Feat
+
+* **user:** remove last avatar before update user avatar
+
+
+<a name="v2.8.0"></a>
+## [v2.8.0](https://github.com/clippingkk/clippingkk-api/compare/2.7.2...v2.8.0) (2021-02-23)
+
+### Feat
+
+* **graphql:** update graphql schema
+* **user:** add bio for user schema
+* **weread:** try to simulate weread login logic
+* **weread:** add weread crawler support solve [#243](https://github.com/clippingkk/clippingkk-api/issues/243)
+
+
+<a name="2.7.2"></a>
+## [2.7.2](https://github.com/clippingkk/clippingkk-api/compare/2.7.1...2.7.2) (2021-02-02)
+
+### Fix
+
+* **reaction:** add guard for reaction create and delete
+
+
+<a name="2.7.1"></a>
+## [2.7.1](https://github.com/clippingkk/clippingkk-api/compare/2.7.0...2.7.1) (2021-02-01)
+
+### Fix
+
+* **reaction:** fix creator anonymous in reaction
+
+
+<a name="2.7.0"></a>
+## [2.7.0](https://github.com/clippingkk/clippingkk-api/compare/2.6.7...2.7.0) (2021-01-29)
+
+### Feat
+
+* **api:** add remove reaction and fetch reactions api
+* **clipping:** add source column in clipping
+* **reaction:** add testcase
+* **reaction:** solve [#229](https://github.com/clippingkk/clippingkk-api/issues/229)
+
+### Fix
+
+* **ci:** remove deploy stage
+
+### Pull Requests
+
+* Merge pull request [#230](https://github.com/clippingkk/clippingkk-api/issues/230) from clippingkk/feat/reaction
+
+
+<a name="2.6.7"></a>
+## [2.6.7](https://github.com/clippingkk/clippingkk-api/compare/2.6.6...2.6.7) (2021-01-25)
+
+### Feat
+
+* **deps:** update deps
+* **http:** remove legacy code
+* **http:** remove legacy code
+* **iris:** remove iris
+
+### Fix
+
+* **public:** fix public book query
+
+
+<a name="2.6.6"></a>
+## [2.6.6](https://github.com/clippingkk/clippingkk-api/compare/2.6.5...2.6.6) (2021-01-08)
+
+### Chore
+
+* **release:** release 2.6.5
+
+### Fix
+
+* **external:** fix bind wechat key and add testcase
+* **report:** add userid for cache key in report yearly api
+
+### Perf
+
+* **build:** reduce bundle size in build stage
+* **report:** add cache for yearly report data
+
+### Test
+
+* **report:** add report testcase
+
+### Tests
+
+* **clippings:** add testcase for toggle clippings visible
+
+
 <a name="2.6.5"></a>
 ## [2.6.5](https://github.com/clippingkk/clippingkk-api/compare/2.6.4...2.6.5) (2020-12-26)
 
@@ -386,19 +529,19 @@
 
 
 <a name="1.4.14"></a>
-## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.14) (2020-08-04)
+## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.14) (2020-08-04)
 
 ### Feat
 
 * **douban:** fetch large image in douban book
 
 
-<a name="1.4.13"></a>
-## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.13) (2020-07-28)
-
-
 <a name="1.4.12"></a>
-## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.12) (2020-07-28)
+## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.12) (2020-07-28)
+
+
+<a name="1.4.13"></a>
+## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.13) (2020-07-28)
 
 ### Fix
 
