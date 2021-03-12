@@ -90,4 +90,7 @@ type Mutation {
 
   # flomo.args: https:/xxxxxxx
   exportData(destination: ExportDestination!, args: String!): Boolean!
+
+  sendResetTempCode(email: String!): Boolean!
+  resetPassword(email: String!, password: String!, code: String!): AuthResponse!
 }

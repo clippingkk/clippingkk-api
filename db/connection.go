@@ -11,6 +11,7 @@ import (
 
 	"github.com/go-redis/cache/v8"
 	"github.com/go-redis/redis/v8"
+	"github.com/go-redis/redis_rate/v9"
 	_ "github.com/lib/pq"
 )
 
@@ -20,6 +21,7 @@ var DB *sqlx.DB
 // Redis redis client instance
 var Redis *redis.Client
 var Cache *cache.Cache
+var Limiter *redis_rate.Limiter
 
 func InitDB() *sqlx.DB {
 	dburl := os.Getenv("DB_URL")
@@ -71,6 +73,9 @@ func InitRedis() *redis.Client {
 	})
 
 	Redis = client
+
+	Limiter = redis_rate.NewLimiter(client)
+
 	return client
 }
 
