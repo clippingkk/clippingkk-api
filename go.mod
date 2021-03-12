@@ -2,7 +2,7 @@ module github.com/clippingkk/clippingkk-api
 
 require (
 	github.com/Timothylock/go-signin-with-apple v0.0.0-20201001225820-74e17fc11560
-	github.com/aliyun/alibaba-cloud-sdk-go v1.61.887
+	github.com/aliyun/alibaba-cloud-sdk-go v1.61.979
 	github.com/certifi/gocertifi v0.0.0-20200922220541-2c3bb06c6054 // indirect
 	github.com/dgrijalva/jwt-go v3.2.0+incompatible
 	github.com/digitalocean/go-workers2 v0.10.2
