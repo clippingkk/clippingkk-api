@@ -2,11 +2,17 @@ package schema
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"strconv"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
+	"github.com/go-redis/cache/v8"
+	"github.com/go-redis/redis_rate/v9"
 	"github.com/sirupsen/logrus"
 )
 
@@ -53,7 +59,7 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 		})
 	}
 
-	err := u.Update(args.Avatar, args.Bio)
+	err := u.Update(args.Avatar, args.Bio, nil)
 	if err != nil {
 		return response, err
 	}
@@ -103,4 +109,94 @@ func (u userResponse) Recent3mReadings() ([]string, error) {
 	bookIDs, err := u.user.RecentReadings(-time.Hour * 24 * 30 * 3)
 
 	return bookIDs, err
+}
+
+type sendResetTempCodeArgs struct {
+	Email string
+}
+
+func getResetTempCodeKey(email string) string {
+	return fmt.Sprintf("auth:resetPassword:%s", email)
+}
+func getResetTempCodeLimitKey(email string) string {
+	return fmt.Sprintf("auth:resetTempCode:%s:limit", email)
+}
+
+func (QueryResolver) SendResetTempCode(ctx context.Context, args sendResetTempCodeArgs) (bool, error) {
+	res, err := db.Limiter.Allow(ctx, getResetTempCodeLimitKey(args.Email), redis_rate.PerMinute(1))
+
+	if err != nil {
+		return false, err
+	}
+
+	if res.Remaining <= 0 {
+		return false, errors.New("too many request")
+	}
+
+	code := randString(6)
+
+	if err := db.Cache.Set(&cache.Item{
+		Ctx:   ctx,
+		Key:   getResetTempCodeKey(args.Email),
+		Value: code,
+		TTL:   time.Duration(time.Minute * 10),
+	}); err != nil {
+		return false, err
+	}
+	// send email here
+
+	if err := mailService.SendPlainTextMessage(args.Email, "重置密码验证码", "您的重置密码验证码是（有效期十分钟）： "+code); err != nil {
+		return false, err
+	}
+
+	return true, nil
+}
+
+type resetPasswordArgs struct {
+	Email    string
+	Password string
+	Code     string
+}
+
+func getResetPwdAPILimitKey(email string) string {
+	return fmt.Sprintf("auth:resetPassword:%s:limit", email)
+}
+
+func (QueryResolver) ResetPassword(ctx context.Context, args resetPasswordArgs) (authResponse, error) {
+	resp := authResponse{}
+
+	res, err := db.Limiter.Allow(ctx, getResetPwdAPILimitKey(args.Email), redis_rate.PerMinute(3))
+	if err != nil {
+		return resp, err
+	}
+
+	if res.Remaining <= 0 {
+		return resp, errors.New("too many request")
+	}
+
+	var code string
+	if err := db.Cache.Get(ctx, getResetTempCodeKey(args.Email), &code); err != nil {
+		return resp, err
+	}
+
+	if code != args.Code {
+		return resp, errors.New("code invalid")
+	}
+
+	u := model.User{
+		Email: args.Email,
+	}
+
+	if err := u.LoadByEmail(); err != nil {
+		return resp, err
+	}
+
+	resp.user = u
+	resp.requestUserID = -1
+
+	pwd := utils.Sha256Encode(args.Password)
+	if err := u.Update(nil, nil, &pwd); err != nil {
+		return resp, err
+	}
+	return resp, nil
 }

@@ -228,7 +228,7 @@ func (u *User) UnbindByEmail() error {
 
 	return nil
 }
-func (u *User) Update(avatar, bio *string) error {
+func (u *User) Update(avatar, bio, pwd *string) error {
 	updateValues := map[string]interface{}{}
 	if avatar != nil {
 		updateValues["avatar"] = *avatar
@@ -236,6 +236,11 @@ func (u *User) Update(avatar, bio *string) error {
 	if bio != nil {
 		updateValues["bio"] = *bio
 	}
+
+	if pwd != nil {
+		updateValues["pwd"] = *pwd
+	}
+
 	return conn.Model(u).Where("id = ?", u.ID).UpdateColumns(updateValues).Error
 }
 
