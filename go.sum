@@ -432,6 +432,7 @@ github.com/medivhzhan/weapp/v2 v2.2.4 h1:6UVjXrBzOoTVtL+6BPu/2PyzLiWNn4AYA8D3Ylt
 github.com/medivhzhan/weapp/v2 v2.2.4/go.mod h1:lcP2Go0ow4ElqGsEQwEeyTZiiEhr+lC5zMxGZGA7Bsc=
 github.com/medivhzhan/weapp/v2 v2.3.2 h1:2kMywH+rEpGNNqLZjjHh8qGjLZyKa/jPpTzTEPQp0V8=
 github.com/medivhzhan/weapp/v2 v2.3.2/go.mod h1:lcP2Go0ow4ElqGsEQwEeyTZiiEhr+lC5zMxGZGA7Bsc=
+github.com/medivhzhan/weapp/v2 v2.4.1/go.mod h1:lcP2Go0ow4ElqGsEQwEeyTZiiEhr+lC5zMxGZGA7Bsc=
 github.com/microcosm-cc/bluemonday v1.0.2/go.mod h1:iVP4YcDBq+n/5fb23BhYFvIMq/leAFZyRl6bYmGDlGc=
 github.com/miekg/dns v1.0.14/go.mod h1:W1PPwlIAgtquWBMBEV9nkV9Cazfe8ScdGz/Lj7v3Nrg=
 github.com/mitchellh/cli v1.0.0/go.mod h1:hNIlj7HEI86fIcpObd7a0FcrxTWetlwJDGcceTlRvqc=
