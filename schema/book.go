@@ -3,6 +3,7 @@ package schema
 import (
 	"context"
 	"errors"
+	"math/rand"
 	"strconv"
 
 	"github.com/clippingkk/clippingkk-api/config"
@@ -130,6 +131,31 @@ func (b bookResponse) Clippings() ([]clippingResponse, error) {
 	}
 
 	return res, nil
+}
+
+func (b bookResponse) Randoms() ([]clippingResponse, error) {
+	resp, err := b.Clippings()
+
+	if err != nil {
+		return resp, err
+	}
+
+	totalLength := len(resp)
+
+	if totalLength < 3 {
+		return resp, err
+	}
+
+	result := make([]clippingResponse, 3)
+
+	for i := 0; i < len(resp); i++ {
+		theOne := resp[rand.Intn(len(resp))]
+		// TODO: 过滤重复的值
+
+		result[i] = theOne
+	}
+
+	return result, nil
 }
 
 func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutationPayload) (bool, error) {

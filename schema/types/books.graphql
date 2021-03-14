@@ -3,4 +3,5 @@ type Book {
     doubanId: String!
     clippingsCount: Int!
     clippings: [Clipping!]!
+    randoms: [Clipping!]!
 }
