@@ -148,10 +148,9 @@ func (b bookResponse) Randoms() ([]clippingResponse, error) {
 
 	result := make([]clippingResponse, 3)
 
-	for i := 0; i < len(resp); i++ {
+	for i := 0; i < 3; i++ {
 		theOne := resp[rand.Intn(len(resp))]
 		// TODO: 过滤重复的值
-
 		result[i] = theOne
 	}
 
