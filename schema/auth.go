@@ -11,6 +11,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/getsentry/sentry-go"
 	"github.com/go-redis/redis"
 	"github.com/gofrs/uuid"
 	"github.com/sirupsen/logrus"
@@ -81,9 +82,9 @@ func (_ *QueryResolver) Signup(ctx context.Context, payload signupPayload) (auth
 	go func() {
 		db.Redis.Set(ctx, getUserIDBy(code), user.ID, time.Hour*3*24)
 		if err := mailService.Send(args.Email, code); err != nil {
+			sentry.CaptureException(err)
 			logrus.Println("send mail error with: ", err.Error())
 		}
-		logrus.Println("sent mail success")
 	}()
 
 	db.Redis.Incr(ctx, getUserRequestLimitRedisKey(args.FingerPrint))
