@@ -37,7 +37,7 @@ type activitionMailData struct {
 	Now           string
 }
 
-// go:embed verify-code.html
+//go:embed verify-code.html
 var verifyCodeTemplate string
 
 func (m mailService) Send(address, code string) error {
