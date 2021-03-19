@@ -14,15 +14,16 @@ import (
 
 // User is a database related model
 type User struct {
-	ID        int       `json:"id"`
-	Name      string    `json:"name" db:"name"`
-	Email     string    `json:"email" db:"email"`
-	Pwd       string    `json:"-" db:"pwd"`
-	Avatar    string    `json:"avatar" db:"avatar"`
-	Checked   bool      `json:"checked" db:"checked"`
-	Bio       string    `json:"bio" db:"bio"`
-	CreatedAt time.Time `json:"createdAt" gorm:"column:created_at"`
-	UpdatedAt time.Time `json:"updatedAt" gorm:"column:updated_at"`
+	ID        int        `json:"id"`
+	Name      string     `json:"name" db:"name"`
+	Email     string     `json:"email" db:"email"`
+	Pwd       string     `json:"-" db:"pwd"`
+	Avatar    string     `json:"avatar" db:"avatar"`
+	Checked   bool       `json:"checked" db:"checked"`
+	Bio       string     `json:"bio" db:"bio"`
+	CreatedAt time.Time  `json:"createdAt" gorm:"column:created_at"`
+	UpdatedAt time.Time  `json:"updatedAt" gorm:"column:updated_at"`
+	DeletedAt *time.Time `json:"deletedAt" gorm:"column:deleted_at"`
 
 	WechatOpenid string `json:"wechatOpenid" gorm:"-"`
 }
@@ -37,7 +38,6 @@ type UserService interface {
 	// ClippingsHasUpdate 客户端用户存在的长度，以这个长度和服务端做对比来判断客户端是否需要更新
 	ClippingsHasUpdate(uid int, index int) (bool, error)
 	SessionValidated(uid int) error
-	Destroy(user *User) error
 
 	Top(limit uint8) (*[]User, error)
 }
@@ -67,7 +67,11 @@ func (s *userService) Get(u *User) error {
 
 func (s *userService) LoadByEmail(email string) (User, error) {
 	var user User
-	err := conn.Where("email = ?", email).First(&user).Error
+	err := conn.
+		Where("email = ?", email).
+		Where("deleted_at IS NULL").
+		First(&user).
+		Error
 	return user, err
 }
 
@@ -77,7 +81,12 @@ func (s *userService) Auth(u *User) error {
 		return NewModelError(http.StatusBadRequest, "email and password are required", false)
 	}
 
-	err := conn.Where("email = ?", u.Email).Where("pwd = ?", utils.Sha256Encode(u.Pwd)).First(u).Error
+	err := conn.
+		Where("email = ?", u.Email).
+		Where("pwd = ?", utils.Sha256Encode(u.Pwd)).
+		Where("deleted_at IS NULL").
+		First(u).
+		Error
 	if err != nil {
 		logrus.Println("no record", err)
 		return NewModelError(http.StatusNotFound, err.Error(), false)
@@ -139,11 +148,6 @@ func (u userService) SessionValidated(uid int) error {
 	return nil
 }
 
-func (u userService) Destroy(user *User) error {
-	_, err := db.DB.NamedExec("DELETE FROM users WHERE id = $1", user.ID)
-	return err
-}
-
 type topUsersWithCount struct {
 	UserID int `db:"created_by"`
 	Count  int `db:"c"`
@@ -167,7 +171,7 @@ func (u userService) Top(limit uint8) (*[]User, error) {
 
 	users := make([]User, 0)
 
-	if err := db.DB.Select(&users, "select * from users where id = ANY($1)", pq.Array(userIDs)); err != nil {
+	if err := db.DB.Select(&users, "select * from users where id = ANY($1) AND deleted_at IS NULL", pq.Array(userIDs)); err != nil {
 		return nil, err
 	}
 
@@ -207,11 +211,18 @@ func (u *User) Create() error {
 	return conn.Model(u).Create(u).Error
 }
 func (u *User) LoadByID(id int) error {
-	return conn.Where("id = ?", id).First(u).Error
+	return conn.Where("id = ?", id).
+		Where("deleted_at IS NULL").
+		First(u).
+		Error
 }
 
 func (u *User) LoadByEmail() error {
-	return conn.Where("email = ?", u.Email).Find(u).Error
+	return conn.
+		Where("email = ?", u.Email).
+		Where("deleted_at IS NULL").
+		Find(u).
+		Error
 }
 func (u *User) UnbindByEmail() error {
 	if err := u.LoadByEmail(); err != nil {
@@ -245,7 +256,8 @@ func (u *User) Update(avatar, bio, pwd *string) error {
 }
 
 func (u *User) Delete() error {
-	return conn.Delete(u).Error
+	logrus.Warnln("user delete", u.ID)
+	return conn.Model(u).Where("id = ?", u.ID).Update("deleted_at", time.Now()).Error
 }
 
 func (u *User) Validated() error {

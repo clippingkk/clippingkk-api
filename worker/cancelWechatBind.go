@@ -6,6 +6,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	workers "github.com/digitalocean/go-workers2"
 	"github.com/getsentry/raven-go"
+	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
 )
 
@@ -52,7 +53,10 @@ func destroyUserIfNotValid(msg *workers.Msg) error {
 	}
 
 	logrus.Info("destroy user")
-	u.FetchByID()
+	if err := u.FetchByID(); err != nil {
+		sentry.CaptureException(err)
+		return err
+	}
 
 	if u.Checked {
 		return nil

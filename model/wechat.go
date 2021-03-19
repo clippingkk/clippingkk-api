@@ -27,9 +27,6 @@ type WechatService interface {
 	UnbindByEmail(email string) error
 	MsgCheck(msg string) (bool, error)
 
-	// 绑定已有账户
-	BindExistUser(account ExternalAccount, newUserID int) error
-
 	GetQRCode(scene string, page string, isHyaline bool, width int) ([]byte, string, error)
 }
 
@@ -131,28 +128,6 @@ func (w *wechatService) BindByUserID(externalAccount ExternalAccount) error {
 func (w *wechatService) BindByOpenID(externalAccount ExternalAccount) error {
 	_, err := db.DB.Exec("UPDATE external_accounts SET user_id = $1 WHERE wechat_openid = $2", externalAccount.UserID, externalAccount.WechatOpenID)
 	return err
-}
-
-func (w *wechatService) BindExistUser(account ExternalAccount, newUserID int) error {
-	tx, _ := db.DB.Begin()
-
-	if _, err := tx.Exec("UPDATE external_accounts SET user_id = $1 WHERE wechat_openid = $2", newUserID, account.WechatOpenID); err != nil {
-		tx.Rollback()
-		return err
-	}
-
-	if _, err := tx.Exec("DELETE FROM users where id = $1", account.UserID); err != nil {
-		tx.Rollback()
-		return err
-	}
-
-	err := tx.Commit()
-	if err != nil {
-		return err
-	}
-
-	account.UserID = newUserID
-	return nil
 }
 
 func (w *wechatService) UnbindByEmail(email string) error {
