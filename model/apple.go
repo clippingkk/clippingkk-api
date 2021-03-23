@@ -8,7 +8,7 @@ import (
 )
 
 type AppleService interface {
-	DoAuth(code string, isWeb bool) (result appleAuthResponse, err error)
+	DoWebAuth(code string) (result appleAuthResponse, err error)
 }
 
 type appleService struct {
@@ -18,14 +18,16 @@ type appleService struct {
 	keyID       string
 	teamID      string
 	client      *apple.Client
+	secret      string
 }
 
 func NewAppleService() AppleService {
 	client := apple.New()
 	return &appleService{
-		clientID:    "VY3AP6C55K",
+		secret:      "",
+		keyID:       "VY3AP6C55K",
 		serviceID:   "com.annatarhe.clippingkk",
-		redirectURI: "https://localhost:8080/oauth/apple",
+		redirectURI: "http://localhost:8080/oauth/apple",
 		client:      client,
 	}
 }
@@ -37,32 +39,23 @@ type appleAuthResponse struct {
 	IsPrivateEmail bool
 }
 
-func (a appleService) DoAuth(code string, isWeb bool) (result appleAuthResponse, err error) {
-	cid := a.clientID
-
-	if isWeb {
-		cid = a.serviceID
-	}
-
+func (a appleService) DoWebAuth(code string) (result appleAuthResponse, err error) {
 	// update secret
-	secret, err := apple.GenerateClientSecret("TODO", a.teamID, cid, a.keyID)
+	secret, err := apple.GenerateClientSecret(a.secret, a.teamID, a.serviceID, a.keyID)
 
 	if err != nil {
 		return
 	}
 
-	vReq := apple.AppValidationTokenRequest{
-		ClientID:     cid,
+	vReq := apple.WebValidationTokenRequest{
+		ClientID:     a.serviceID,
 		ClientSecret: secret,
 		Code:         code,
-	}
-
-	if isWeb {
-		vReq.ClientID = a.serviceID
+		RedirectURI:  a.redirectURI,
 	}
 
 	var resp apple.ValidationResponse
-	err = a.client.VerifyAppToken(context.Background(), vReq, &resp)
+	err = a.client.VerifyWebToken(context.Background(), vReq, &resp)
 	if err != nil {
 		return
 	}

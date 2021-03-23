@@ -32,7 +32,7 @@ func LoginByApple(c *gin.Context) {
 		return
 	}
 
-	resp, err := appleService.DoAuth(q.Code, false)
+	resp, err := appleService.DoWebAuth(q.Code)
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, errorResponse{

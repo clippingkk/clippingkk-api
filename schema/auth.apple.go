@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
@@ -25,18 +26,16 @@ func (*QueryResolver) AppleAuth(ctx context.Context, args appleAuthArgs) (authRe
 		isWeb = true
 	}
 
-	resp, err := appleService.DoAuth(args.Code, isWeb)
-
+	logrus.Println(isWeb)
+	resp, err := appleService.DoWebAuth(args.Code)
 	if err != nil {
 		return result, err
 	}
-
 	ea := &model.ExternalAccount{
 		// AppleUnique: resp.Unique,
 	}
 
 	err = ea.LoadByAppleUnique()
-
 	if err == nil {
 		u := &model.User{
 			ID: ea.UserID,
