@@ -3,6 +3,7 @@ package model
 import (
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
@@ -68,7 +69,7 @@ func (s *userService) Get(u *User) error {
 func (s *userService) LoadByEmail(email string) (User, error) {
 	var user User
 	err := conn.
-		Where("email = ?", email).
+		Where("email = ?", strings.ToLower(email)).
 		Where("deleted_at IS NULL").
 		First(&user).
 		Error
@@ -82,7 +83,7 @@ func (s *userService) Auth(u *User) error {
 	}
 
 	err := conn.
-		Where("email = ?", u.Email).
+		Where("email = ?", strings.ToLower(u.Email)).
 		Where("pwd = ?", utils.Sha256Encode(u.Pwd)).
 		Where("deleted_at IS NULL").
 		First(u).
@@ -105,6 +106,7 @@ func (s *userService) Create(u *User) error {
 		return errors.New("column should not be empty")
 	}
 	plainPwd := u.Pwd
+	u.Email = strings.ToLower(u.Email)
 	u.Pwd = utils.Sha256Encode(plainPwd)
 	return conn.Create(u).Error
 }
@@ -120,13 +122,14 @@ func (s *userService) ClippingsHasUpdate(uid int, index int) (bool, error) {
 }
 
 // Clippings will take clippings that created by this user
-func (s *userService) Clippings(uid int, take, from int) ([]*Clipping, error) {
-	clippings := make([]*Clipping, 0)
-	if err := s.DB.Select(&clippings, "SELECT * FROM clippings WHERE created_by = $1 ORDER BY id DESC LIMIT $2 OFFSET $3", uid, take, from); err != nil {
-		return nil, err
-	}
-
-	return clippings, nil
+func (s *userService) Clippings(uid int, take, from int) (cs []*Clipping, err error) {
+	err = conn.Model((&Clipping{})).
+		Where("created_by = ?", uid).
+		Order("id DESC").
+		Limit(take).
+		Offset(from).
+		Find(&cs).
+		Error
 }
 
 func (u userService) Books(uid int, take, from, after int) ([]string, error) {
