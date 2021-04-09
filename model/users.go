@@ -130,6 +130,7 @@ func (s *userService) Clippings(uid int, take, from int) (cs []*Clipping, err er
 		Offset(from).
 		Find(&cs).
 		Error
+	return
 }
 
 func (u userService) Books(uid int, take, from, after int) ([]string, error) {
