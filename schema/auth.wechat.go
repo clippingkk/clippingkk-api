@@ -103,9 +103,25 @@ type wechatBindByKeyArgs struct {
 }
 
 func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyArgs) (authResponse, error) {
+	res := authResponse{}
 	// 当前用小程序登录的用户的 userId，之后要被删掉的
 	userID := ctx.Value("userId").(int)
-	res := authResponse{}
+
+	currentUser := &model.User{
+		ID: userID,
+	}
+
+	if err := currentUser.LoadByID(currentUser.ID); err != nil {
+		return res, err
+	}
+
+	// 如果已经绑定过了，这里不再绑定直接返回
+	if !currentUser.IsMPEmail() {
+		res.user = *currentUser
+		res.requestUserID = userID
+		return res, nil
+	}
+
 	key := getKeyFromUserEmail(config.WECHAT_SECRET)
 	d, err := base64.
 		StdEncoding.
@@ -135,6 +151,7 @@ func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyA
 		return res, err
 	}
 
+	// 这里拿到了需要绑定的 user id
 	u := &model.User{
 		ID: targetID,
 	}

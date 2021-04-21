@@ -303,6 +303,9 @@ func (u *User) RecentReadings(dur time.Duration) (result []string, err error) {
 		Error
 	return
 }
+func (u User) IsMPEmail() bool {
+	return strings.HasPrefix(u.Email, "wechat.mp.") && strings.HasSuffix(u.Email, "@clippingkk.annatarhe.com")
+}
 
 type clippingsCountByMonth struct {
 	YearMonth string `gorm:"column:year_month"`
