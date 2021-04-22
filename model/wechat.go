@@ -204,7 +204,12 @@ func BindWechatToUser(ea *ExternalAccount, newUser *User) error {
 
 		logrus.Println("ea", oldUser, ea.ID, ea.UserID)
 
-		if err := tx.Where("email LIKE ?", "wechat.mp.%@clippingkk.annatarhe.com").Delete(oldUser).Error; err != nil {
+		err := tx.
+			Where("email LIKE ?", "wechat.mp.%@clippingkk.annatarhe.com").
+			Where("id = ?", ea.UserID).
+			Delete(oldUser).
+			Error
+		if err != nil {
 			return err
 		}
 

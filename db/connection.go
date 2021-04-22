@@ -5,6 +5,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/bsm/redislock"
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/jmoiron/sqlx"
 	"github.com/sirupsen/logrus"
@@ -22,6 +23,7 @@ var DB *sqlx.DB
 var Redis *redis.Client
 var Cache *cache.Cache
 var Limiter *redis_rate.Limiter
+var DistributedLocker *redislock.Client
 
 func InitDB() *sqlx.DB {
 	dburl := os.Getenv("DB_URL")
@@ -75,6 +77,7 @@ func InitRedis() *redis.Client {
 	Redis = client
 
 	Limiter = redis_rate.NewLimiter(client)
+	DistributedLocker = redislock.New(client)
 
 	return client
 }

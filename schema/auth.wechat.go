@@ -4,11 +4,13 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/getsentry/raven-go"
@@ -103,9 +105,18 @@ type wechatBindByKeyArgs struct {
 }
 
 func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyArgs) (authResponse, error) {
+	// distribute lock here
+
 	res := authResponse{}
 	// 当前用小程序登录的用户的 userId，之后要被删掉的
 	userID := ctx.Value("userId").(int)
+
+	locker, err := db.DistributedLocker.Obtain(ctx, fmt.Sprintf("lock:wechat:bind:%d", userID), time.Minute, nil)
+
+	if err != nil {
+		return res, err
+	}
+	defer locker.Release(ctx)
 
 	currentUser := &model.User{
 		ID: userID,
