@@ -9,7 +9,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/db"
 	workers "github.com/digitalocean/go-workers2"
-	"github.com/getsentry/raven-go"
+	"github.com/getsentry/sentry-go"
 )
 
 func updateClippingsBookProcessor(msg *workers.Msg) error {
@@ -22,7 +22,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) error {
 		err := db.DB.Get(&bookID, "SELECT book_id FROM clippings WHERE title = $1", title)
 		logrus.Println("do title done", err, bookID)
 		if err != nil && err != sql.ErrNoRows {
-			raven.CaptureErrorAndWait(err, nil)
+			sentry.CaptureException(err)
 			continue
 		}
 
@@ -30,7 +30,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) error {
 		if err != nil || bookID == "0" {
 			logrus.Println("fetch book from db", err)
 			if err != nil && err != sql.ErrNoRows {
-				raven.CaptureErrorAndWait(err, nil)
+				sentry.CaptureException(err)
 				continue
 			}
 
@@ -40,7 +40,7 @@ func updateClippingsBookProcessor(msg *workers.Msg) error {
 
 			if err != nil {
 				logrus.Println(raw)
-				raven.CaptureErrorAndWait(err, nil)
+				sentry.CaptureException(err)
 				continue
 			}
 
@@ -51,20 +51,20 @@ func updateClippingsBookProcessor(msg *workers.Msg) error {
 
 			// 保存图书信息
 			if _, err := bookService.Save(book, raw); err != nil {
-				raven.CaptureErrorAndWait(err, nil)
+				sentry.CaptureException(err)
 				continue
 			}
 
 			logrus.Println("book id will update", bookID)
 			if _, err := WorkerProducer.Enqueue(UPDATE_BOOK_INFO, "Add", bookID); err != nil {
-				raven.CaptureErrorAndWait(err, nil)
+				sentry.CaptureException(err)
 				continue
 			}
 		}
 
 		// 保存到这个 clipping id 的 book_id 里
 		if _, err := db.DB.Exec("UPDATE clippings SET book_id = $1 WHERE title = $2", bookID, title); err != nil {
-			raven.CaptureErrorAndWait(err, nil)
+			sentry.CaptureException(err)
 			continue
 		}
 	}

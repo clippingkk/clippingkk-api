@@ -8,7 +8,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	workers "github.com/digitalocean/go-workers2"
-	"github.com/getsentry/raven-go"
+	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
 )
 
@@ -38,7 +38,7 @@ func updateBookInfo(msg *workers.Msg) error {
 	var book model.Book
 
 	if err := db.DB.Get(&book, "SELECT * FROM books WHERE douban_id=$1 AND image NOT LIKE $2 limit 1", doubanID, "clippingkk%"); err != nil {
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return err
 	}
 
@@ -46,7 +46,7 @@ func updateBookInfo(msg *workers.Msg) error {
 
 	if err := db.DB.Get(&count, "SELECT count(*) as count FROM books where douban_id = $1", doubanID); err != nil {
 		logrus.Errorln(err)
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return err
 	}
 
@@ -56,7 +56,7 @@ func updateBookInfo(msg *workers.Msg) error {
 
 		if err != nil {
 			logrus.Errorln(err)
-			raven.CaptureErrorAndWait(err, nil)
+			sentry.CaptureException(err)
 			return err
 		}
 
@@ -68,7 +68,7 @@ func updateBookInfo(msg *workers.Msg) error {
 
 		if _, err := db.DB.Exec("delete from books where id IN (select id from books where douban_id = $1 and image not like $2 limit $3)", doubanID, "clippingkk%", deleteCount); err != nil {
 			logrus.Errorln(err)
-			raven.CaptureErrorAndWait(err, nil)
+			sentry.CaptureException(err)
 			return err
 		}
 
@@ -81,12 +81,12 @@ func updateBookInfo(msg *workers.Msg) error {
 
 	filename, err := imageService.Upload(book.Image, bookImageSlice[len(bookImageSlice)-1])
 	if err != nil {
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return err
 	}
 
 	if _, err := db.DB.Exec("UPDATE books SET image = $1 WHERE douban_id = $2", filename, doubanID); err != nil {
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return err
 	}
 	return nil

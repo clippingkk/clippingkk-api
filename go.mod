@@ -9,7 +9,7 @@ require (
 	github.com/digitalocean/go-workers2 v0.10.3
 	github.com/evalphobia/logrus_sentry v0.8.2
 	github.com/garyburd/redigo v1.6.2
-	github.com/getsentry/raven-go v0.2.0
+	github.com/getsentry/raven-go v0.2.0 // indirect
 	github.com/getsentry/sentry-go v0.10.0
 	github.com/gin-contrib/cors v1.3.1
 	github.com/gin-gonic/gin v1.7.1

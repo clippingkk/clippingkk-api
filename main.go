@@ -15,7 +15,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/schema"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/evalphobia/logrus_sentry"
-	raven "github.com/getsentry/raven-go"
+	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
 )
 
@@ -23,8 +23,22 @@ func main() {
 	db.InitRedis()
 	db.InitDB()
 	logrus.SetReportCaller(true)
-	raven.SetDSN(config.SentryDSN)
-	raven.SetEnvironment("debug")
+
+	sentryEnv := "debug"
+	if !config.IsDev {
+		sentryEnv = "production"
+	}
+
+	sentry.Init(sentry.ClientOptions{
+		Dsn:              config.SentryDSN,
+		Environment:      sentryEnv,
+		Debug:            config.IsDev,
+		TracesSampleRate: 0.2,
+		TracesSampler: sentry.TracesSamplerFunc(func(ctx sentry.SamplingContext) sentry.Sampled {
+			return sentry.SampledTrue
+		}),
+	})
+
 	schema.InitService()
 	go worker.InitWorker()
 

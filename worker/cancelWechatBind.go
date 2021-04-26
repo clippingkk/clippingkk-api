@@ -5,7 +5,6 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/model"
 	workers "github.com/digitalocean/go-workers2"
-	"github.com/getsentry/raven-go"
 	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
 )
@@ -25,7 +24,7 @@ func cancelWechatBind(msg *workers.Msg) error {
 	}
 
 	if err := u.LoadByEmail(); err != nil {
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return err
 	}
 
@@ -34,12 +33,12 @@ func cancelWechatBind(msg *workers.Msg) error {
 	}
 
 	if err := ea.LoadByUserID(); err != nil {
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return err
 	}
 
 	if err := ea.Delete(); err != nil {
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return err
 	}
 	return nil
@@ -63,12 +62,12 @@ func destroyUserIfNotValid(msg *workers.Msg) error {
 	}
 
 	if err := u.LoadByID(u.ID); err != nil {
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return err
 	}
 
 	if err := u.Delete(); err != nil {
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return err
 	}
 	return nil

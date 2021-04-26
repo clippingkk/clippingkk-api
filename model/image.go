@@ -12,7 +12,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
-	"github.com/getsentry/raven-go"
+	"github.com/getsentry/sentry-go"
 	"github.com/qiniu/api.v7/v7/auth/qbox"
 	"github.com/qiniu/api.v7/v7/storage"
 )
@@ -52,7 +52,7 @@ func (s imageService) getAccessToken() string {
 	upToken := putPolicy.UploadToken(mac)
 
 	if err := db.Redis.SetNX(context.Background(), s.accessTokenKey, upToken, time.Minute*15).Err(); err != nil {
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return upToken
 	}
 	return upToken
@@ -96,7 +96,7 @@ func (s imageService) Upload(url string, filename string) (string, error) {
 	largeImageURL := strings.Replace(url, "subject/m/public", "subject/l/public", 1)
 	content, length, err := s.downloadImg(largeImageURL)
 	if err != nil {
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return "", err
 	}
 
@@ -105,14 +105,14 @@ func (s imageService) Upload(url string, filename string) (string, error) {
 	ret := storage.PutExtra{}
 	if err := uploader.Put(context.Background(), &ret, token, pathName, content, length, &storage.PutExtra{}); err != nil {
 		if err == io.EOF {
-			raven.CaptureErrorAndWait(errors.New("error when post the image to qiniu server"), nil)
+			sentry.CaptureException(errors.New("error when post the image to qiniu server"))
 			return "", err
 		}
 		if err.Error() == "file exists" {
-			raven.CaptureErrorAndWait(err, nil)
+			sentry.CaptureException(err)
 			return pathName, err
 		}
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return "", nil
 	}
 	return pathName, nil
@@ -127,14 +127,14 @@ func (s imageService) UploadImage(file io.Reader, filename string, size int64) (
 	ret := storage.PutExtra{}
 	if err := uploader.Put(context.Background(), &ret, token, pathName, file, size, &storage.PutExtra{}); err != nil {
 		if err == io.EOF {
-			raven.CaptureErrorAndWait(errors.New("error when post the image to qiniu server"), nil)
+			sentry.CaptureException(errors.New("error when post the image to qiniu server"))
 			return "", err
 		}
 		if err.Error() == "file exists" {
-			raven.CaptureErrorAndWait(err, nil)
+			sentry.CaptureException(err)
 			return pathName, err
 		}
-		raven.CaptureErrorAndWait(err, nil)
+		sentry.CaptureException(err)
 		return "", nil
 	}
 	return pathName, nil

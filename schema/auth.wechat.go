@@ -13,7 +13,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
-	"github.com/getsentry/raven-go"
+	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
@@ -186,7 +186,7 @@ func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyA
 	// 审核绑定则会在一小时后取消
 	if u.Email == worker.AUDITING_EMAIL_FOR_WECHAT_MP {
 		if _, err := worker.WorkerProducer.EnqueueAt(worker.CANCEL_WECHAT_BIND, "Add", time.Now().Add(time.Hour), u.Email); err != nil {
-			raven.CaptureErrorAndWait(err, nil)
+			sentry.CaptureException(err)
 		}
 	}
 
