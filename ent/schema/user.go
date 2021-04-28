@@ -26,6 +26,7 @@ func (User) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name"),
 		field.String("email"),
+		field.String("phone").Default(""),
 		field.String("pwd"),
 		field.String("avatar").Default(""),
 		field.Bool("checked"),

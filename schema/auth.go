@@ -8,6 +8,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
@@ -126,7 +127,18 @@ type authByPhoneArgs struct {
 }
 
 func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res authResponse, err error) {
-	// do code check
+	// TODO: do code check
+	u, err := model.EntClient.User.Query().Where(user.Phone(args.Phone)).Only(ctx)
+
+	if err != nil {
+		return res, err
+	}
+
+	ou := model.User{}
+	ou.FromEnt(u)
+
+	res.user = ou
+	res.requestUserID = ou.ID
 	return
 }
 

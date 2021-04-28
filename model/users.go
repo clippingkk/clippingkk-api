@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/jmoiron/sqlx"
 	"github.com/lib/pq"
@@ -227,6 +228,20 @@ func (u *User) LoadByEmail() error {
 		Where("deleted_at IS NULL").
 		Find(u).
 		Error
+}
+func (u User) FromEnt(eu *ent.User) {
+	u.ID = eu.ID
+	u.Name = eu.Name
+	u.Email = eu.Email
+	u.Pwd = eu.Pwd
+	u.Avatar = eu.Avatar
+	u.Checked = eu.Checked
+	u.Bio = eu.Bio
+	u.CreatedAt = eu.CreatedAt
+	u.UpdatedAt = eu.UpdatedAt
+	// TODO:
+	// DeletedAt *time.Time `json:"deletedAt" gorm:"column:deleted_at"`
+	// WechatOpenid string `json:"wechatOpenid" gorm:"-"`
 }
 func (u *User) UnbindByEmail() error {
 	if err := u.LoadByEmail(); err != nil {
