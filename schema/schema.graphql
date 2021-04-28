@@ -67,6 +67,7 @@ type Query {
 
   reportYearly(year: Int!, uid: Int!): ReportYearly!
   search(query: String!, type: SearchType, scope: SearchScope): SearchResult!
+  authByPhone(phone: String!, code: String!): AuthResponse!
 }
 
 type Mutation {

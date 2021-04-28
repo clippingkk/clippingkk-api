@@ -33,7 +33,7 @@ func (suite *authWechatTestSuite) SetupSuite() {
 	openid := randString(1 << 4)
 	suite.openid = openid
 
-	ws.On("Login", mpCode).Return(model.WechatLoginResponse{
+	ws.On("Login", mpCode).Return(db.WechatLoginResponse{
 		OpenID:     openid,
 		SessionKey: randString(1 << 6),
 		UnionID:    "",

@@ -18,7 +18,7 @@ import (
 )
 
 type WechatService interface {
-	Login(code string) (WechatLoginResponse, error)
+	Login(code string) (db.WechatLoginResponse, error)
 
 	Load(openID string) (ExternalAccount, error)
 	HasBind(openID string) bool
@@ -39,14 +39,6 @@ type wechatAccessTokenResponse struct {
 	ExpiresIn   int    `json:"expires_in"`
 	ErrCode     int    `json:"errcode"`
 	ErrMsg      string `json:"errmsg"`
-}
-
-type WechatLoginResponse struct {
-	OpenID     string `json:"openid"`
-	SessionKey string `json:"session_key"`
-	UnionID    string `json:"unionid"`
-	ErrCode    int    `json:"errcode"`
-	ErrMsg     string `json:"errmsg"`
 }
 
 func NewWechatService() WechatService {
@@ -82,10 +74,10 @@ func (w *wechatService) MsgCheck(msg string) (bool, error) {
 	return resp.ErrCode == 0, nil
 }
 
-func (w *wechatService) Login(code string) (WechatLoginResponse, error) {
+func (w *wechatService) Login(code string) (db.WechatLoginResponse, error) {
 	resp, err := weapp.Login(config.WECHAT_APPID, config.WECHAT_SECRET, code)
 
-	result := WechatLoginResponse{}
+	result := db.WechatLoginResponse{}
 
 	if err != nil {
 		return result, err

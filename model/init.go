@@ -1,10 +1,12 @@
 package model
 
 import (
+	"context"
 	"os"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/sirupsen/logrus"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -12,6 +14,7 @@ import (
 )
 
 var conn *gorm.DB
+var EntClient *ent.Client
 
 type Tabler interface {
 	TableName() string
@@ -39,7 +42,21 @@ func init() {
 	sqlDB.SetConnMaxLifetime(time.Hour)
 
 	conn = db
+
+	entClient, err := ent.Open("postgres", dburl)
+
+	if err != nil {
+		logrus.Panicln(err)
+	}
+
+	if err := entClient.Schema.Create(context.Background()); err != nil {
+		logrus.Panicln(err)
+	}
+
+	EntClient = entClient
+	logrus.Infoln("db connected")
 }
 
 func Clean() {
+	EntClient.Close()
 }

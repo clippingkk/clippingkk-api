@@ -51,7 +51,7 @@ func getUserIDBy(code string) string {
 	return fmt.Sprintf("auth:signup:mail:%s", code)
 }
 
-func (_ *QueryResolver) Signup(ctx context.Context, payload signupPayload) (authResponse, error) {
+func (QueryResolver) Signup(ctx context.Context, payload signupPayload) (authResponse, error) {
 	args := payload.Payload
 	var fpRequestCount int
 	if err := db.Redis.Get(ctx, getUserRequestLimitRedisKey(args.FingerPrint)).Scan(&fpRequestCount); err == redis.Nil {
@@ -99,7 +99,7 @@ func (_ *QueryResolver) Signup(ctx context.Context, payload signupPayload) (auth
 	return res, nil
 }
 
-func (_ *QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, error) {
+func (QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, error) {
 	u := &model.User{
 		Email: args.Email,
 		Pwd:   args.Pwd,
@@ -118,6 +118,16 @@ func (_ *QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, 
 	resp.user = *u
 	resp.requestUserID = u.ID
 	return resp, nil
+}
+
+type authByPhoneArgs struct {
+	Phone string
+	Code  string
+}
+
+func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res authResponse, err error) {
+	// do code check
+	return
 }
 
 type mpAuthArgs struct {

@@ -1,0 +1,44 @@
+package schema
+
+import (
+	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
+	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/field"
+)
+
+// ExternalAccount holds the schema definition for the ExternalAccount entity.
+type ExternalAccount struct {
+	ent.Schema
+}
+
+func (ExternalAccount) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entsql.Annotation{Table: "external_accounts"},
+	}
+}
+
+func (ExternalAccount) Fields() []ent.Field {
+	// var s string
+	return []ent.Field{
+		field.Int("userId").StorageKey("user_id"),
+		field.String("wechatOpenId").StorageKey("wechat_openid"),
+		field.String("wechatUnionId").StorageKey("wechat_unionid"),
+		field.String("githubAccessToken").StorageKey("github_access_token"),
+		// field.JSON("githubUser", &s).StorageKey("github_user"),
+		// field.JSON("wechatUser", &s).StorageKey("wechat_user"),
+
+		// field.Time("created_at").
+		// 	Default(time.Now).
+		// 	Immutable(),
+		// field.Time("updated_at").
+		// 	Default(time.Now).
+		// 	UpdateDefault(time.Now).
+		// 	Immutable(),
+	}
+}
+
+// Edges of the ExternalAccount.
+func (ExternalAccount) Edges() []ent.Edge {
+	return nil
+}
