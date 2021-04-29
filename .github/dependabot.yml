@@ -1,0 +1,66 @@
+version: 2
+updates:
+- package-ecosystem: gomod
+  directory: "/"
+  schedule:
+    interval: daily
+    time: "21:00"
+  open-pull-requests-limit: 10
+  ignore:
+  - dependency-name: github.com/medivhzhan/weapp/v2
+    versions:
+    - 2.3.0
+    - 2.3.1
+    - 2.4.1
+  - dependency-name: github.com/aliyun/alibaba-cloud-sdk-go
+    versions:
+    - 1.61.888
+    - 1.61.898
+    - 1.61.902
+    - 1.61.905
+    - 1.61.910
+    - 1.61.913
+    - 1.61.920
+    - 1.61.946
+    - 1.61.947
+    - 1.61.948
+    - 1.61.950
+    - 1.61.954
+    - 1.61.957
+    - 1.61.962
+    - 1.61.971
+    - 1.61.973
+    - 1.61.975
+    - 1.61.976
+    - 1.61.977
+  - dependency-name: github.com/sirupsen/logrus
+    versions:
+    - 1.7.1
+    - 1.8.0
+    - 1.8.1
+  - dependency-name: github.com/go-redis/redis/v8
+    versions:
+    - 8.5.0
+    - 8.6.0
+    - 8.7.0
+    - 8.7.1
+  - dependency-name: github.com/go-redis/cache/v8
+    versions:
+    - 8.3.1
+  - dependency-name: gorm.io/gorm
+    versions:
+    - 1.21.1
+    - 1.21.2
+    - 1.21.3
+  - dependency-name: github.com/lib/pq
+    versions:
+    - 1.10.0
+  - dependency-name: github.com/qiniu/api.v7/v7
+    versions:
+    - 7.8.2
+  - dependency-name: github.com/getsentry/sentry-go
+    versions:
+    - 0.10.0
+  - dependency-name: gorm.io/driver/postgres
+    versions:
+    - 1.0.8
