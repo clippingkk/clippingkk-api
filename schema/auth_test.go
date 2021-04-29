@@ -8,7 +8,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/issue9/assert"
-	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -88,10 +87,18 @@ func (s authTestSuite) TestAuthByPhone() {
 	})
 
 	assert.Nil(s.T(), err)
-	logrus.Println("email: ", res.User().Email())
 	assert.Equal(s.T(), "phone.+8613******000@annatarhe.com", res.User().Email())
 	assert.Equal(s.T(), "+8613******000", res.User().Phone())
 	assert.True(s.T(), res.User().Checked())
+
+	res2, err2 := q.AuthByPhone(ctx, authByPhoneArgs{
+		Phone: s.phone,
+		Code:  code,
+	})
+	assert.Nil(s.T(), err2)
+	assert.Equal(s.T(), "phone.+8613******000@annatarhe.com", res2.User().Email())
+	assert.Equal(s.T(), "+8613******000", res2.User().Phone())
+	assert.True(s.T(), res2.User().Checked())
 }
 
 func (s *authTestSuite) TearDownSuite() {
