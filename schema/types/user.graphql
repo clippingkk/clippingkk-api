@@ -19,6 +19,7 @@ type UserAnalysis {
 type User {
   id: Int!
   name: String!
+  phone: String!
   email: String!
   password: String!
   avatar: String!

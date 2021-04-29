@@ -39,7 +39,7 @@ func (User) Fields() []ent.Field {
 			Default(time.Now).
 			UpdateDefault(time.Now).
 			Immutable(),
-		field.Time("deletedAt").Optional().StorageKey("deleted_at"),
+		field.Time("deletedAt").Optional().Nillable().StorageKey("deleted_at"),
 	}
 }
 

@@ -30,4 +30,6 @@ const (
 
 	WECHAT_APPID  = ""
 	WECHAT_SECRET = ""
+	LC_APP_ID     = ""
+	LC_APP_KEY    = ""
 )

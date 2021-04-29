@@ -19,6 +19,7 @@ type User struct {
 	ID        int        `json:"id"`
 	Name      string     `json:"name" db:"name"`
 	Email     string     `json:"email" db:"email"`
+	Phone     string     `json:"phone" db:"phone"`
 	Pwd       string     `json:"-" db:"pwd"`
 	Avatar    string     `json:"avatar" db:"avatar"`
 	Checked   bool       `json:"checked" db:"checked"`
@@ -229,10 +230,11 @@ func (u *User) LoadByEmail() error {
 		Find(u).
 		Error
 }
-func (u User) FromEnt(eu *ent.User) {
+func (u *User) FromEnt(eu *ent.User) {
 	u.ID = eu.ID
 	u.Name = eu.Name
 	u.Email = eu.Email
+	u.Phone = eu.Phone
 	u.Pwd = eu.Pwd
 	u.Avatar = eu.Avatar
 	u.Checked = eu.Checked

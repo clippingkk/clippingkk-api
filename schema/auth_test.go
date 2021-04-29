@@ -5,13 +5,16 @@ import (
 	"testing"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/issue9/assert"
+	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/suite"
 )
 
 type authTestSuite struct {
 	suite.Suite
+	phone   string
 	payload signupPayload
 }
 
@@ -37,6 +40,8 @@ func (suite *authTestSuite) SetupSuite() {
 		},
 	}
 	db.DB.MustExec("delete from users where email = $1", suite.payload.Payload.Email)
+	db.DB.MustExec("delete from users where email LIKE $1", "phone.%@annatarhe.com")
+	suite.phone = "+8613700000000"
 }
 
 func (suite *authTestSuite) TestSignup() {
@@ -63,6 +68,30 @@ func (suite *authTestSuite) TestSignup() {
 		Pwd:   payload.Payload.Password,
 	})
 	assert.NotNil(suite.T(), err)
+}
+
+func (s authTestSuite) TestAuthByPhone() {
+
+	mockedLC := &mocks.LeancloudService{}
+	code := randString(6)
+
+	mockedLC.On("VerifySmsCode", s.phone, code).Return(nil)
+	lcServcie = mockedLC
+
+	q := QueryResolver{}
+
+	ctx := context.Background()
+
+	res, err := q.AuthByPhone(ctx, authByPhoneArgs{
+		Phone: s.phone,
+		Code:  code,
+	})
+
+	assert.Nil(s.T(), err)
+	logrus.Println("email: ", res.User().Email())
+	assert.Equal(s.T(), "phone.+8613******000@annatarhe.com", res.User().Email())
+	assert.Equal(s.T(), "+8613******000", res.User().Phone())
+	assert.True(s.T(), res.User().Checked())
 }
 
 func (s *authTestSuite) TearDownSuite() {

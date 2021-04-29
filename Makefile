@@ -10,6 +10,7 @@ dbmigrate:
 
 do-mock:
 	mockery --name=WechatService  --dir=./model/
+	mockery --name=LeancloudService  --dir=./model/
 
 .PHONY: db
 db:

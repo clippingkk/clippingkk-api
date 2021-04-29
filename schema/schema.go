@@ -2,7 +2,9 @@ package schema
 
 import (
 	"embed"
+	"os"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/sirupsen/logrus"
@@ -16,6 +18,7 @@ var clippingsService model.ClippingService
 var wechatService model.WechatService
 var commentService model.CommentService
 var imageService model.ImageService
+var lcServcie model.LeancloudService
 
 type queryResolverPayload struct {
 	Offset *int32
@@ -49,6 +52,13 @@ func String() string {
 	return string(files)
 }
 
+func getEnv(key, fallback string) string {
+	if value, ok := os.LookupEnv(key); ok {
+		return value
+	}
+	return fallback
+}
+
 func InitService() {
 	userService = model.NewUserService(db.DB)
 	mailService = model.NewMailService()
@@ -56,4 +66,10 @@ func InitService() {
 	wechatService = model.NewWechatService()
 	commentService = model.NewCommentService()
 	imageService = model.NewImageService()
+	lcServcie = model.NewLeancloudService(
+		model.LeancloudHost,
+		"1.1",
+		getEnv("LC_APP_ID", config.LC_APP_ID),
+		getEnv("LC_APP_KEY", config.LC_APP_KEY),
+	)
 }

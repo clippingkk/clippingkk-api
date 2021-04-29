@@ -6,7 +6,6 @@ import (
 )
 
 func TrimChineseComma(str string) (result string) {
-
 	symbolList := []string{"，", "。", "！", "@", "——", "【", "】"}
 
 	result = strings.TrimSpace(str)
@@ -26,4 +25,17 @@ func RandStringRunes(n int) string {
 		b[i] = letterRunes[rand.Intn(len(letterRunes))]
 	}
 	return string(b)
+}
+
+func MaskPhone(str string, skipHeadCount, skipTailCount int) string {
+	if len(str) <= skipHeadCount {
+		return str
+	}
+
+	rs := []rune(str)
+
+	for i := skipHeadCount; i < len(rs)-skipTailCount; i++ {
+		rs[i] = '*'
+	}
+	return string(rs)
 }

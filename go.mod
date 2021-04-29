@@ -1,7 +1,7 @@
 module github.com/clippingkk/clippingkk-api
 
 require (
-	entgo.io/ent v0.8.0 // indirect
+	entgo.io/ent v0.8.0
 	github.com/Timothylock/go-signin-with-apple v0.0.0-20210131195746-828dfdd59ab1
 	github.com/aliyun/alibaba-cloud-sdk-go v1.61.1051
 	github.com/bsm/redislock v0.7.0
@@ -23,7 +23,6 @@ require (
 	github.com/gofrs/uuid v4.0.0+incompatible
 	github.com/google/go-github v17.0.0+incompatible
 	github.com/google/go-querystring v1.1.0 // indirect
-	github.com/google/uuid v1.2.0 // indirect
 	github.com/gookit/color v1.4.2 // indirect
 	github.com/graph-gophers/graphql-go v1.0.0
 	github.com/issue9/assert v1.4.1
@@ -41,7 +40,6 @@ require (
 	github.com/newrelic/go-agent/v3/integrations/nrgraphgophers v1.0.0
 	github.com/newrelic/go-agent/v3/integrations/nrlogrus v1.0.0
 	github.com/opentracing/opentracing-go v1.2.0 // indirect
-	github.com/pkg/errors v0.9.1 // indirect
 	github.com/qiniu/api.v7/v7 v7.8.2
 	github.com/sirupsen/logrus v1.8.1
 	github.com/stretchr/objx v0.3.0 // indirect

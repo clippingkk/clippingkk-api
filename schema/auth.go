@@ -8,6 +8,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
@@ -127,19 +128,43 @@ type authByPhoneArgs struct {
 }
 
 func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res authResponse, err error) {
-	// TODO: do code check
-	u, err := model.EntClient.User.Query().Where(user.Phone(args.Phone)).Only(ctx)
-
-	if err != nil {
+	// TODO: rate limit
+	if err := lcServcie.VerifySmsCode(args.Phone, args.Code); err != nil {
 		return res, err
 	}
 
-	ou := model.User{}
+	u, err := model.EntClient.User.Query().Where(user.Phone(args.Phone)).Only(ctx)
+
+	if err != nil {
+		// 未找到则自动创建
+		if !ent.IsNotFound(err) {
+			return res, err
+		}
+
+		maskedPhone := utils.MaskPhone(args.Phone, 5, 3)
+		uu, exp := model.
+			EntClient.
+			User.
+			Create().
+			SetEmail(fmt.Sprintf("phone.%s@annatarhe.com", maskedPhone)).
+			SetName("user." + maskedPhone).
+			SetPhone(args.Phone).
+			SetPwd("phone_user").
+			SetChecked(true).
+			Save(ctx)
+
+		if exp != nil {
+			return res, exp
+		}
+		u = uu
+	}
+
+	ou := &model.User{}
 	ou.FromEnt(u)
 
-	res.user = ou
+	res.user = *ou
 	res.requestUserID = ou.ID
-	return
+	return res, nil
 }
 
 type mpAuthArgs struct {
@@ -193,6 +218,9 @@ func (u userResponse) Name() string {
 }
 func (u userResponse) Email() string {
 	return u.user.Email
+}
+func (u userResponse) Phone() string {
+	return utils.MaskPhone(u.user.Phone, 5, 3)
 }
 func (u userResponse) Password() string {
 	return ""
