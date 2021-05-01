@@ -30,7 +30,7 @@ func (Reaction) Fields() []ent.Field {
 		// 1: book
 		// 2: profile
 		field.Int("target").Default(0),
-		field.Int("targetId").StorageKey("targetId"),
+		field.Int("targetId").StorageKey("target_id"),
 
 		field.Time("created_at").
 			Default(time.Now).
