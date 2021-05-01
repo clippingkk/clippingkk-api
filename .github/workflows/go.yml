@@ -50,9 +50,6 @@ jobs:
         echo $CONFIG_CI | base64 -d > config/config.ci.go
         go generate ./...
         go get -v -t -d ./...
-        wget -nv https://github.com/golang-migrate/migrate/releases/download/v4.13.0/migrate.linux-amd64.tar.gz
-        tar -zxvf migrate.linux-amd64.tar.gz && mv migrate.linux-amd64 /usr/local/bin/
-        migrate.linux-amd64 -source file:./db/migrations -database postgres://postgres:admin@postgres:5432/clippingkkci?sslmode=disable up
 
     - name: Test
       run: |
