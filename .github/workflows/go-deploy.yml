@@ -26,6 +26,8 @@ jobs:
       uses: actions/checkout@v2
 
     - name: Get dependencies
+      env:
+        CONFIG_RELEASE: ${{ secrets.CONFIG_RELEASE }}
       run: |
         echo "GH_TAG=$(echo $GITHUB_REF | awk -F / '{print $3}')" >> $GITHUB_ENV
         echo $CONFIG_RELEASE | base64 -d > config/config.release.go
@@ -38,14 +40,12 @@ jobs:
 
     - name: Build
       env:
-        CONFIG_RELEASE: ${{ secrets.CONFIG_RELEASE }}
         GOARCH: amd64
         CGO_ENABLED: 0
         GOOS: linux
       run: |
         make release
         chmod +x up-clippingkk-api
-        
     - name: Docker Push
       env:
         ALIYUN_USERNAME: ${{ secrets.ALIYUN_USERNAME }}
