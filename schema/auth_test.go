@@ -70,7 +70,6 @@ func (suite *authTestSuite) TestSignup() {
 }
 
 func (s authTestSuite) TestAuthByPhone() {
-
 	mockedLC := &mocks.LeancloudService{}
 	code := randString(6)
 

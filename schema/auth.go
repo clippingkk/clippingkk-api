@@ -174,8 +174,12 @@ func (QueryResolver) BindPhone(ctx context.Context, args authByPhoneArgs) (res u
 		return res, err
 	}
 
-	u, err := model.EntClient.User.Query().Where(user.ID(userID)).Only(ctx)
-
+	u, err := model.
+		EntClient.
+		User.
+		Query().
+		Where(user.ID(userID)).
+		Only(ctx)
 	if err != nil {
 		return res, err
 	}
@@ -183,6 +187,15 @@ func (QueryResolver) BindPhone(ctx context.Context, args authByPhoneArgs) (res u
 	// 已经绑定了手机号
 	if len(u.Phone) > 5 {
 		return res, errors.New("binded already")
+	}
+
+	u, err = model.EntClient.
+		User.
+		UpdateOne(u).
+		SetPhone(args.Phone).
+		Save(ctx)
+	if err != nil {
+		return res, err
 	}
 
 	res.requestUserID = userID
@@ -200,7 +213,7 @@ type meArgs struct {
 	ID int32
 }
 
-func (*QueryResolver) Me(ctx context.Context, args meArgs) (userResponse, error) {
+func (QueryResolver) Me(ctx context.Context, args meArgs) (userResponse, error) {
 	userID := ctx.Value("userId").(int)
 	resp := userResponse{}
 
