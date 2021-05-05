@@ -28,7 +28,7 @@ func (*QueryResolver) MpAuth(ctx context.Context, args mpAuthArgs) (authResponse
 
 	external := &model.ExternalAccount{
 		WechatOpenID: resp.OpenID,
-		WechatUser:   nil,
+		// WechatUser:   nil,
 	}
 	err = external.LoadByOpenID()
 

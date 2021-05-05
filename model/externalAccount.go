@@ -2,18 +2,17 @@ package model
 
 import (
 	"github.com/clippingkk/clippingkk-api/db"
-	"github.com/jmoiron/sqlx/types"
 )
 
 type ExternalAccount struct {
-	ID                int            `json:"id" gorm:"column:id" db:"id"`
-	UserID            int            `json:"user_id" gorm:"column:user_id" db:"user_id"`
-	WechatOpenID      string         `json:"wechat_openid" gorm:"column:wechat_openid" db:"wechat_openid"`
-	WechatUnionID     string         `json:"wechat_unionid" gorm:"column:wechat_unionid" db:"wechat_unionid"`
-	GithubAccessToken string         `json:"github_access_token" gorm:"column:github_access_token" db:"github_access_token"`
-	GithubUser        types.JSONText `json:"-" gorm:"type:json;column:github_user;default:'{}'" db:"github_user"`
+	ID                int    `json:"id" gorm:"column:id" db:"id"`
+	UserID            int    `json:"user_id" gorm:"column:user_id" db:"user_id"`
+	WechatOpenID      string `json:"wechat_openid" gorm:"column:wechat_openid" db:"wechat_openid"`
+	WechatUnionID     string `json:"wechat_unionid" gorm:"column:wechat_unionid" db:"wechat_unionid"`
+	GithubAccessToken string `json:"github_access_token" gorm:"column:github_access_token" db:"github_access_token"`
+	// GithubUser        types.JSONText `json:"-" gorm:"type:json;column:github_user;default:'{}'" db:"github_user"`
 	// AppleUnique       string         `json:"appleUnique" gorm:"column:apple_unique"`
-	WechatUser types.JSONText `json:"-" gorm:"type:json;column:wechat_user;default:'{}'" db:"wechat_user"`
+	// WechatUser types.JSONText `json:"-" gorm:"type:json;column:wechat_user;default:'{}'" db:"wechat_user"`
 }
 
 type GithubService interface {

@@ -66,7 +66,7 @@ func (*QueryResolver) GithubAuth(ctx context.Context, args mpAuthArgs) (authResp
 	// 没有记录的错误，新建用户
 	if err != nil {
 		ea.GithubAccessToken = response.AccessToken
-		ea.GithubUser = nil
+		// ea.GithubUser = nil
 		if exp := ea.Create(); exp != nil {
 			return res, exp
 		}
