@@ -94,4 +94,5 @@ type Mutation {
 
   sendResetTempCode(email: String!): Boolean!
   resetPassword(email: String!, password: String!, code: String!): AuthResponse!
+  bindPhone(phone: String!, code: String!): User!
 }

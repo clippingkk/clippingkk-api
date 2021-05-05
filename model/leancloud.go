@@ -13,7 +13,7 @@ const (
 )
 
 type LeancloudService interface {
-	VerifySmsCode(phone, code string) error
+	VerifySmsCode(phone, code, token string) error
 }
 
 type leancloudService struct {
@@ -82,9 +82,10 @@ func (l leancloudService) do(req *http.Request, bind interface{}) error {
 	return nil
 }
 
-func (l leancloudService) VerifySmsCode(phone, code string) error {
+func (l leancloudService) VerifySmsCode(phone, code, token string) error {
 	payload := map[string]string{
 		"mobilePhoneNumber": phone,
+		"verify_token":      token,
 	}
 	payloadBuf, err := json.Marshal(payload)
 	if err != nil {

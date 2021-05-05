@@ -125,11 +125,12 @@ func (QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, err
 type authByPhoneArgs struct {
 	Phone string
 	Code  string
+	Token string
 }
 
 func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res authResponse, err error) {
 	// TODO: rate limit
-	if err := lcServcie.VerifySmsCode(args.Phone, args.Code); err != nil {
+	if err := lcServcie.VerifySmsCode(args.Phone, args.Code, args.Token); err != nil {
 		return res, err
 	}
 
@@ -165,6 +166,30 @@ func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res
 	res.user = *ou
 	res.requestUserID = ou.ID
 	return res, nil
+}
+
+func (QueryResolver) BindPhone(ctx context.Context, args authByPhoneArgs) (res userResponse, err error) {
+	userID := ctx.Value("userId").(int)
+	if err := lcServcie.VerifySmsCode(args.Phone, args.Code, args.Token); err != nil {
+		return res, err
+	}
+
+	u, err := model.EntClient.User.Query().Where(user.ID(userID)).Only(ctx)
+
+	if err != nil {
+		return res, err
+	}
+
+	// 已经绑定了手机号
+	if len(u.Phone) > 5 {
+		return res, errors.New("binded already")
+	}
+
+	res.requestUserID = userID
+	uu := &model.User{}
+	uu.FromEnt(u)
+	res.user = *uu
+	return
 }
 
 type mpAuthArgs struct {
