@@ -7,13 +7,13 @@ import (
 
 	"github.com/bsm/redislock"
 	"github.com/clippingkk/clippingkk-api/config"
-	"github.com/jmoiron/sqlx"
-	"github.com/sirupsen/logrus"
-
 	"github.com/go-redis/cache/v8"
+	"github.com/go-redis/redis/extra/redisotel/v8"
 	"github.com/go-redis/redis/v8"
 	"github.com/go-redis/redis_rate/v9"
+	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
+	"github.com/sirupsen/logrus"
 )
 
 // DB postgres instance
@@ -62,6 +62,7 @@ func InitRedis() *redis.Client {
 	}
 
 	client := redis.NewClient(opt)
+	client.AddHook(redisotel.NewTracingHook())
 
 	_, err := client.Ping(context.Background()).Result()
 	if err != nil {

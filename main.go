@@ -17,9 +17,16 @@ import (
 	"github.com/evalphobia/logrus_sentry"
 	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
+	"github.com/uptrace/uptrace-go/extra/otellogrus"
+	"github.com/uptrace/uptrace-go/uptrace"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 )
 
 func main() {
+	uptrace.ConfigureOpentelemetry(&uptrace.Config{
+		// copy your project DSN here or use UPTRACE_DSN env var
+		DSN: "https://f-ObFhdXDOV2KnZUwPBaCw@api.uptrace.dev/120",
+	})
 	db.InitRedis()
 	db.InitDB()
 	logrus.SetReportCaller(true)
@@ -52,8 +59,10 @@ func main() {
 		logrus.Panicln(err)
 	}
 	logrus.AddHook(hook)
+	logrus.AddHook(otellogrus.NewLoggingHook())
 
 	h := handler.SetupGinRoutes()
+	h.Use(otelgin.Middleware("clippingkk"))
 
 	server := &http.Server{
 		Addr:    "0.0.0.0:9654",

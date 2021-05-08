@@ -17,6 +17,7 @@ require (
 	github.com/go-playground/validator/v10 v10.6.0 // indirect
 	github.com/go-redis/cache/v8 v8.4.0
 	github.com/go-redis/redis v6.15.9+incompatible
+	github.com/go-redis/redis/extra/redisotel/v8 v8.8.2
 	github.com/go-redis/redis/v8 v8.8.2
 	github.com/go-redis/redis_rate/v9 v9.1.1
 	github.com/go-sql-driver/mysql v1.6.0 // indirect
@@ -46,8 +47,9 @@ require (
 	github.com/tideland/golib v4.24.2+incompatible // indirect
 	github.com/tideland/gorest v2.15.5+incompatible // indirect
 	github.com/ugorji/go v1.2.5 // indirect
-	github.com/vmihailenco/msgpack/v5 v5.3.1 // indirect
-	go.opentelemetry.io/otel v0.20.0 // indirect
+	github.com/uptrace/uptrace-go v0.20.0
+	github.com/uptrace/uptrace-go/extra/otellogrus v0.20.0 // indirect
+	go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin v0.20.0
 	golang.org/x/crypto v0.0.0-20210506145944-38f3c27a63bf // indirect
 	golang.org/x/exp v0.0.0-20210503015746-b3083d562e1d // indirect
 	golang.org/x/net v0.0.0-20210505214959-0714010a04ed // indirect
