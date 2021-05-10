@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
@@ -27,6 +28,7 @@ type userAnalysis struct {
 //   ): User!
 
 type updateUserProfileArgs struct {
+	Name   *string
 	Avatar *string
 	Bio    *string
 }
@@ -59,7 +61,16 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 		})
 	}
 
-	err := u.Update(args.Avatar, args.Bio, nil)
+	// 只有全新手机注册的用户才能改名
+	newName := ""
+	if args.Name != nil && u.Name == utils.MaskPhone(u.Phone, 5, 3) {
+		if strings.HasPrefix(*args.Name, "user.") {
+			return response, fmt.Errorf("name: %s is invalid", *args.Name)
+		}
+		newName = *args.Name
+	}
+
+	err := u.Update(newName, args.Avatar, args.Bio, nil)
 	if err != nil {
 		return response, err
 	}
@@ -195,7 +206,7 @@ func (QueryResolver) ResetPassword(ctx context.Context, args resetPasswordArgs) 
 	resp.requestUserID = -1
 
 	pwd := utils.Sha256Encode(args.Password)
-	if err := u.Update(nil, nil, &pwd); err != nil {
+	if err := u.Update("", nil, nil, &pwd); err != nil {
 		return resp, err
 	}
 	return resp, nil

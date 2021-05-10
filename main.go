@@ -25,7 +25,8 @@ import (
 func main() {
 	uptrace.ConfigureOpentelemetry(&uptrace.Config{
 		// copy your project DSN here or use UPTRACE_DSN env var
-		DSN: "https://f-ObFhdXDOV2KnZUwPBaCw@api.uptrace.dev/120",
+		DSN:         "https://f-ObFhdXDOV2KnZUwPBaCw@api.uptrace.dev/120",
+		ServiceName: "clippingkk",
 	})
 	db.InitRedis()
 	db.InitDB()

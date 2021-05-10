@@ -67,7 +67,6 @@ type Query {
 
   reportYearly(year: Int!, uid: Int!): ReportYearly!
   search(query: String!, type: SearchType, scope: SearchScope): SearchResult!
-  authByPhone(phone: String!, code: String!): AuthResponse!
 }
 
 type Mutation {
@@ -82,6 +81,7 @@ type Mutation {
 
   toggleClippingVisible(ids: [Int!]!): [Clipping!]!
   updateUserProfile(
+    name: String,
     avatar: String,
     bio: String
   ): User!
@@ -95,4 +95,6 @@ type Mutation {
   sendResetTempCode(email: String!): Boolean!
   resetPassword(email: String!, password: String!, code: String!): AuthResponse!
   bindPhone(phone: String!, code: String!): User!
+
+  authByPhone(phone: String!, code: String!): AuthResponse!
 }

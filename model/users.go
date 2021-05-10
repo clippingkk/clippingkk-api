@@ -260,13 +260,16 @@ func (u *User) UnbindByEmail() error {
 
 	return nil
 }
-func (u *User) Update(avatar, bio, pwd *string) error {
+func (u *User) Update(newName string, avatar, bio, pwd *string) error {
 	updateValues := map[string]interface{}{}
 	if avatar != nil {
 		updateValues["avatar"] = *avatar
 	}
 	if bio != nil {
 		updateValues["bio"] = *bio
+	}
+	if newName != "" {
+		updateValues["name"] = newName
 	}
 
 	if pwd != nil {
