@@ -1,4 +1,144 @@
 
+<a name="3.0.1"></a>
+## [3.0.1](https://github.com/clippingkk/clippingkk-api/compare/3.0.0...3.0.1) (2021-05-08)
+
+### Feat
+
+* **auth:** add bind phone method
+* **uptrace:** add uptrace
+
+### Fix
+
+* **auth:** fix bind phone method
+* **ci:** remove unused container
+* **ci:** fix ci stage
+* **ci:** try to add ci
+* **ci:** remove legacy db migratior
+* **ci:** fix ci issue
+* **db:** fix db schema
+* **externalAccount:** update external account
+* **reaction:** fix schema
+
+
+<a name="3.0.0"></a>
+## [3.0.0](https://github.com/clippingkk/clippingkk-api/compare/2.9.13...3.0.0) (2021-04-29)
+
+### Feat
+
+* **auth:** add sms check
+* **auth:** add phone login by auth
+* **ent:** add ent
+
+### Test
+
+* **auth:** add auth test after signup
+
+
+<a name="2.9.13"></a>
+## [2.9.13](https://github.com/clippingkk/clippingkk-api/compare/2.9.12...2.9.13) (2021-04-26)
+
+### Feat
+
+* **deps:** update deps
+* **sentry:** allow sentry trace
+* **sentry:** upgrade sentry
+
+### Fix
+
+* **wechat:** add distribute lock for wechat bind
+
+
+<a name="2.9.12"></a>
+## [2.9.12](https://github.com/clippingkk/clippingkk-api/compare/2.9.11...2.9.12) (2021-04-21)
+
+### Fix
+
+* **wechat:** DO NOT REBIND wechat account when user binded
+
+
+<a name="2.9.11"></a>
+## [2.9.11](https://github.com/clippingkk/clippingkk-api/compare/2.9.10...2.9.11) (2021-04-09)
+
+### Fix
+
+* **user:** fix error
+
+
+<a name="2.9.10"></a>
+## [2.9.10](https://github.com/clippingkk/clippingkk-api/compare/2.9.9...2.9.10) (2021-04-09)
+
+### Fix
+
+* **apple:** fix apple login but not tested
+* **user:** auth by lower case
+
+
+<a name="2.9.9"></a>
+## [2.9.9](https://github.com/clippingkk/clippingkk-api/compare/2.9.8...2.9.9) (2021-03-19)
+
+### Fix
+
+* **user:** delete user by soft delete
+
+
+<a name="2.9.8"></a>
+## [2.9.8](https://github.com/clippingkk/clippingkk-api/compare/2.9.7...2.9.8) (2021-03-16)
+
+### Fix
+
+* **registry:** fix send mail method
+
+### Pull Requests
+
+* Merge pull request [#276](https://github.com/clippingkk/clippingkk-api/issues/276) from clippingkk/fix/registry-mail
+
+
+<a name="2.9.7"></a>
+## [2.9.7](https://github.com/clippingkk/clippingkk-api/compare/2.9.6...2.9.7) (2021-03-14)
+
+### Fix
+
+* **book:** fix overflow
+
+
+<a name="2.9.6"></a>
+## [2.9.6](https://github.com/clippingkk/clippingkk-api/compare/2.9.5...2.9.6) (2021-03-14)
+
+### Feat
+
+* **book:** add random clipping in book
+* **pkg:** update pkg
+* **user:** add reset password mutation
+
+### Fix
+
+* **auth:** remove debug log
+
+### Pull Requests
+
+* Merge pull request [#271](https://github.com/clippingkk/clippingkk-api/issues/271) from clippingkk/feat/reset-pwd
+
+
+<a name="2.9.5"></a>
+## [2.9.5](https://github.com/clippingkk/clippingkk-api/compare/2.9.4...2.9.5) (2021-03-09)
+
+### Fix
+
+* **auth:** remove decoded space
+
+
+<a name="2.9.4"></a>
+## [2.9.4](https://github.com/clippingkk/clippingkk-api/compare/2.9.3...2.9.4) (2021-03-09)
+
+### Chore
+
+* **2.9.3:** release 2.9.3
+
+### Feat
+
+* **log:** add simple token log
+
+
 <a name="2.9.3"></a>
 ## [2.9.3](https://github.com/clippingkk/clippingkk-api/compare/2.9.2...2.9.3) (2021-03-09)
 
@@ -726,7 +866,7 @@
 
 
 <a name="1.3.18"></a>
-## [1.3.18](https://github.com/clippingkk/clippingkk-api/compare/1.3.16...1.3.18) (2020-06-02)
+## [1.3.18](https://github.com/clippingkk/clippingkk-api/compare/1.3.17...1.3.18) (2020-06-02)
 
 ### Chore
 
@@ -737,12 +877,12 @@
 * **auth:** add created_at and updated_at in user info
 
 
-<a name="1.3.16"></a>
-## [1.3.16](https://github.com/clippingkk/clippingkk-api/compare/1.3.17...1.3.16) (2020-04-19)
-
-
 <a name="1.3.17"></a>
-## [1.3.17](https://github.com/clippingkk/clippingkk-api/compare/1.3.15...1.3.17) (2020-04-19)
+## [1.3.17](https://github.com/clippingkk/clippingkk-api/compare/1.3.16...1.3.17) (2020-04-19)
+
+
+<a name="1.3.16"></a>
+## [1.3.16](https://github.com/clippingkk/clippingkk-api/compare/1.3.15...1.3.16) (2020-04-19)
 
 ### Fix
 
