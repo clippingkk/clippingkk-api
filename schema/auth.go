@@ -132,7 +132,6 @@ func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res
 	if err := lcServcie.VerifySmsCode(args.Phone, args.Code); err != nil {
 		return res, err
 	}
-
 	u, err := model.EntClient.User.Query().Where(user.Phone(args.Phone)).Only(ctx)
 
 	if err != nil {
@@ -171,6 +170,19 @@ func (QueryResolver) BindPhone(ctx context.Context, args authByPhoneArgs) (res u
 	userID := ctx.Value("userId").(int)
 	if err := lcServcie.VerifySmsCode(args.Phone, args.Code); err != nil {
 		return res, err
+	}
+
+	exist, err := model.
+		EntClient.
+		User.
+		Query().
+		Where(user.Phone(args.Phone)).
+		Exist(ctx)
+	if err != nil {
+		return res, err
+	}
+	if exist {
+		return res, errors.New("手机号已被绑定，如有问题请联系 iamhele1994@gmail.com")
 	}
 
 	u, err := model.
