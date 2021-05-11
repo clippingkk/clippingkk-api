@@ -3,9 +3,9 @@ module github.com/clippingkk/clippingkk-api
 require (
 	entgo.io/ent v0.8.0
 	github.com/Timothylock/go-signin-with-apple v0.0.0-20210131195746-828dfdd59ab1
-	github.com/aliyun/alibaba-cloud-sdk-go v1.61.1065
+	github.com/aliyun/alibaba-cloud-sdk-go v1.61.1075
 	github.com/bsm/redislock v0.7.0
-	github.com/certifi/gocertifi v0.0.0-20210429200110-83314bf6d27c // indirect
+	github.com/certifi/gocertifi v0.0.0-20210507211836-431795d63e8d // indirect
 	github.com/dgrijalva/jwt-go v3.2.0+incompatible
 	github.com/digitalocean/go-workers2 v0.10.3
 	github.com/evalphobia/logrus_sentry v0.8.2
@@ -48,16 +48,16 @@ require (
 	github.com/tideland/gorest v2.15.5+incompatible // indirect
 	github.com/ugorji/go v1.2.5 // indirect
 	github.com/uptrace/uptrace-go v0.20.0
-	github.com/uptrace/uptrace-go/extra/otellogrus v0.20.0 // indirect
+	github.com/uptrace/uptrace-go/extra/otellogrus v0.20.0
 	go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin v0.20.0
 	golang.org/x/crypto v0.0.0-20210506145944-38f3c27a63bf // indirect
-	golang.org/x/exp v0.0.0-20210503015746-b3083d562e1d // indirect
-	golang.org/x/net v0.0.0-20210505214959-0714010a04ed // indirect
+	golang.org/x/exp v0.0.0-20210510180614-2df949a7a267 // indirect
+	golang.org/x/net v0.0.0-20210510120150-4163338589ed // indirect
 	golang.org/x/oauth2 v0.0.0-20210427180440-81ed05c6b58c
 	golang.org/x/sync v0.0.0-20210220032951-036812b2e83c // indirect
-	golang.org/x/sys v0.0.0-20210503173754-0981d6026fa6 // indirect
+	golang.org/x/sys v0.0.0-20210510120138-977fb7262007 // indirect
 	google.golang.org/appengine v1.6.7 // indirect
-	google.golang.org/genproto v0.0.0-20210506142907-4a47615972c2 // indirect
+	google.golang.org/genproto v0.0.0-20210510173355-fb37daa5cd7a // indirect
 	google.golang.org/grpc v1.37.0 // indirect
 	gopkg.in/go-playground/validator.v9 v9.31.0
 	gopkg.in/ini.v1 v1.62.0 // indirect
