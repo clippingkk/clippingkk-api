@@ -63,7 +63,7 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 
 	// 只有全新手机注册的用户才能改名
 	newName := ""
-	if args.Name != nil && u.Name == utils.MaskPhone(u.Phone, 5, 3) {
+	if args.Name != nil && u.Name == "user."+utils.MaskPhone(u.Phone, 5, 3) {
 		if strings.HasPrefix(*args.Name, "user.") {
 			return response, fmt.Errorf("name: %s is invalid", *args.Name)
 		}
