@@ -10,7 +10,7 @@ type LeancloudService struct {
 }
 
 // VerifySmsCode provides a mock function with given fields: phone, code
-func (_m *LeancloudService) VerifySmsCode(phone string, code string, token string) error {
+func (_m *LeancloudService) VerifySmsCode(phone string, code string) error {
 	ret := _m.Called(phone, code)
 
 	var r0 error

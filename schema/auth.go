@@ -125,12 +125,11 @@ func (QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, err
 type authByPhoneArgs struct {
 	Phone string
 	Code  string
-	Token string
 }
 
 func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res authResponse, err error) {
 	// TODO: rate limit
-	if err := lcServcie.VerifySmsCode(args.Phone, args.Code, args.Token); err != nil {
+	if err := lcServcie.VerifySmsCode(args.Phone, args.Code); err != nil {
 		return res, err
 	}
 
@@ -170,7 +169,7 @@ func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res
 
 func (QueryResolver) BindPhone(ctx context.Context, args authByPhoneArgs) (res userResponse, err error) {
 	userID := ctx.Value("userId").(int)
-	if err := lcServcie.VerifySmsCode(args.Phone, args.Code, args.Token); err != nil {
+	if err := lcServcie.VerifySmsCode(args.Phone, args.Code); err != nil {
 		return res, err
 	}
 
