@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
@@ -132,7 +133,17 @@ func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res
 	if err := lcServcie.VerifySmsCode(args.Phone, args.Code); err != nil {
 		return res, err
 	}
-	u, err := model.EntClient.User.Query().Where(user.Phone(args.Phone)).Only(ctx)
+
+	phone := args.Phone
+
+	// mobile phone from china
+	if strings.HasPrefix(phone, "1") && len(phone) == 11 {
+		phone = "86" + phone
+	}
+	// ignore first +
+	phone = strings.TrimPrefix(phone, "+")
+
+	u, err := model.EntClient.User.Query().Where(user.Phone(phone)).Only(ctx)
 
 	if err != nil {
 		// 未找到则自动创建
@@ -140,14 +151,14 @@ func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res
 			return res, err
 		}
 
-		maskedPhone := utils.MaskPhone(args.Phone, 5, 3)
+		maskedPhone := utils.MaskPhone(phone, 5, 3)
 		uu, exp := model.
 			EntClient.
 			User.
 			Create().
 			SetEmail(fmt.Sprintf("phone.%s@annatarhe.com", maskedPhone)).
 			SetName("user." + maskedPhone).
-			SetPhone(args.Phone).
+			SetPhone(phone).
 			SetPwd("phone_user").
 			SetChecked(true).
 			Save(ctx)
@@ -172,11 +183,20 @@ func (QueryResolver) BindPhone(ctx context.Context, args authByPhoneArgs) (res u
 		return res, err
 	}
 
+	phone := args.Phone
+
+	// mobile phone from china
+	if strings.HasPrefix(phone, "1") && len(phone) == 11 {
+		phone = "86" + phone
+	}
+	// ignore first +
+	phone = strings.TrimPrefix(phone, "+")
+
 	exist, err := model.
 		EntClient.
 		User.
 		Query().
-		Where(user.Phone(args.Phone)).
+		Where(user.Phone(phone)).
 		Exist(ctx)
 	if err != nil {
 		return res, err
@@ -203,7 +223,7 @@ func (QueryResolver) BindPhone(ctx context.Context, args authByPhoneArgs) (res u
 	u, err = model.EntClient.
 		User.
 		UpdateOne(u).
-		SetPhone(args.Phone).
+		SetPhone(phone).
 		Save(ctx)
 	if err != nil {
 		return res, err

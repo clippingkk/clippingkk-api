@@ -86,8 +86,8 @@ func (s authTestSuite) TestAuthByPhone() {
 	})
 
 	assert.Nil(s.T(), err)
-	assert.Equal(s.T(), "phone.+8613******000@annatarhe.com", res.User().Email())
-	assert.Equal(s.T(), "+8613******000", res.User().Phone())
+	assert.Equal(s.T(), "phone.8613******000@annatarhe.com", res.User().Email())
+	assert.Equal(s.T(), "8613******000", res.User().Phone())
 	assert.True(s.T(), res.User().Checked())
 
 	res2, err2 := q.AuthByPhone(ctx, authByPhoneArgs{
@@ -95,8 +95,8 @@ func (s authTestSuite) TestAuthByPhone() {
 		Code:  code,
 	})
 	assert.Nil(s.T(), err2)
-	assert.Equal(s.T(), "phone.+8613******000@annatarhe.com", res2.User().Email())
-	assert.Equal(s.T(), "+8613******000", res2.User().Phone())
+	assert.Equal(s.T(), "phone.8613******000@annatarhe.com", res2.User().Email())
+	assert.Equal(s.T(), "8613******000", res2.User().Phone())
 	assert.True(s.T(), res2.User().Checked())
 }
 
