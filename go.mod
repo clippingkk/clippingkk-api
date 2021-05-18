@@ -42,6 +42,7 @@ require (
 	github.com/opentracing/opentracing-go v1.2.0 // indirect
 	github.com/qiniu/api.v7/v7 v7.8.2
 	github.com/sirupsen/logrus v1.8.1
+	github.com/sorcererxw/go-notion v0.2.0 // indirect
 	github.com/stretchr/objx v0.3.0 // indirect
 	github.com/stretchr/testify v1.7.0
 	github.com/tideland/golib v4.24.2+incompatible // indirect

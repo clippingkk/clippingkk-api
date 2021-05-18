@@ -14,7 +14,35 @@ import (
 )
 
 func exportToNotion(msg *workers.Msg) error {
+	payloadStr := msg.Args().MustString()
+
+	var payload ExportToFlomoPayload
+
+	if err := json.Unmarshal([]byte(payloadStr), &payload); err != nil {
+		return err
+	}
+
+	u := model.User{
+		ID: payload.UID,
+	}
+	if err := u.LoadByID(u.ID); err != nil {
+		return err
+	}
+
+	clippings, err := dumpAllClippings(payload.UID)
+	if err != nil {
+		return err
+	}
+
+	if len(clippings) == 0 {
+		logrus.Println("skip export")
+		return nil
+	}
+
+	// send to notion
+
 	return nil
+
 }
 
 type ExportToFlomoPayload struct {
