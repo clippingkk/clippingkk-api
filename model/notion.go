@@ -5,29 +5,32 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/sirupsen/logrus"
 	"github.com/sorcererxw/go-notion"
 )
 
 type NotionService interface {
+	Write(dbID string, clippings []Clipping) error
 }
 
 type notionService struct {
 	notionAPI notion.API
 }
 
-func NewNotionService() NotionService {
+func NewNotionService(token string) NotionService {
 	notionAPI := notion.NewClient(notion.Settings{
-		Token: "",
+		Token:    token,
+		Endpoint: "https://api.notion.so",
 	})
 	return notionService{
 		notionAPI: notionAPI,
 	}
 }
 
-func (n notionService) Write(dbID string, clippings []Clipping) error {
+func (n notionService) Write(workspaceID string, clippings []Clipping) error {
 	ctx := context.Background()
 
-	clippingsGrouped := make(map[string][]Clipping, 0)
+	clippingsGrouped := make(map[string][]Clipping)
 
 	for _, c := range clippings {
 		_, ok := clippingsGrouped[c.Title]
@@ -82,8 +85,8 @@ func (n notionService) Write(dbID string, clippings []Clipping) error {
 			})
 		}
 		_, err := n.notionAPI.CreatePage(ctx, notion.Parent{
-			Type:       notion.ParentDatabase,
-			DatabaseID: dbID,
+			Type:       notion.ParentWorkspace,
+			DatabaseID: workspaceID,
 		}, property, blocks...)
 		if err != nil {
 			return err

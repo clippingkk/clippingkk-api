@@ -42,7 +42,7 @@ func InitWorker() {
 	m.AddWorker(DESTROY_USER_IF_NOT_VALID, 1, destroyUserIfNotValid)
 	m.AddWorker(EXPORT_TO_EMAIL, 1, exportToEmail, notSupportYet)
 	m.AddWorker(EXPORT_TO_FLOMO, 1, exportToFlomo)
-	m.AddWorker(EXPORT_TO_NOTION, 1, exportToNotion, notSupportYet)
+	m.AddWorker(EXPORT_TO_NOTION, 1, exportToNotion)
 
 	WorkerManager = m
 

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/model"
@@ -39,10 +40,16 @@ func exportToNotion(msg *workers.Msg) error {
 		return nil
 	}
 
-	// send to notion
+	// format: token | databse id
+	endpoints := strings.Split(payload.Endpoint, "|")
 
-	return nil
+	if len(endpoints) != 2 {
+		return errors.New("endpoint invalid" + payload.Endpoint)
+	}
 
+	svc := model.NewNotionService(endpoints[0])
+
+	return svc.Write(endpoints[1], clippings)
 }
 
 type ExportToFlomoPayload struct {
