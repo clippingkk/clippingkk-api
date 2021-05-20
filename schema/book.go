@@ -52,11 +52,13 @@ type bookResponse struct {
 	userID   int
 	limit    int
 	offset   int
+	visible  *bool
 }
 
 type bookArgs struct {
 	ID         int32
 	Pagination *paginationLegacy
+	UID        *int32
 }
 
 func (QueryResolver) Book(ctx context.Context, args bookArgs) (bookResponse, error) {
@@ -68,14 +70,20 @@ func (QueryResolver) Book(ctx context.Context, args bookArgs) (bookResponse, err
 
 	id := strconv.Itoa(int(args.ID))
 
-	res.doubanID = id
 	res.userID = userID
+	if args.UID != nil {
+		res.userID = int(*args.UID)
+		truth := true
+		res.visible = &truth
+	}
+
+	res.doubanID = id
 	res.limit = int(args.Pagination.Limit)
 	res.offset = int(args.Pagination.Offset)
 	return res, nil
 
 }
-func (_ *QueryResolver) Books(ctx context.Context, args booksArgs) ([]bookResponse, error) {
+func (QueryResolver) Books(ctx context.Context, args booksArgs) ([]bookResponse, error) {
 	result := make([]bookResponse, 0)
 
 	if args.Pagination == nil {
@@ -106,7 +114,7 @@ func (b bookResponse) DoubanID() string {
 }
 
 func (b bookResponse) ClippingsCount() (int32, error) {
-	count, err := model.FetchClippingsCountByBook(b.userID, b.doubanID, nil)
+	count, err := model.FetchClippingsCountByBook(b.userID, b.doubanID, b.visible)
 
 	if err != nil {
 		return 0, err
@@ -118,7 +126,7 @@ func (b bookResponse) ClippingsCount() (int32, error) {
 func (b bookResponse) Clippings() ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)
 
-	clippings, err := model.FetchClippingsByBook(b.userID, b.doubanID, b.limit, b.offset, nil)
+	clippings, err := model.FetchClippingsByBook(b.userID, b.doubanID, b.limit, b.offset, b.visible)
 
 	if err != nil {
 		return res, err
