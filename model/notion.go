@@ -5,29 +5,25 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/sirupsen/logrus"
-	"github.com/sorcererxw/go-notion"
+	"github.com/dstotijn/go-notion"
 )
 
 type NotionService interface {
-	Write(dbID string, clippings []Clipping) error
+	Write(pageID string, clippings []Clipping) error
 }
 
 type notionService struct {
-	notionAPI notion.API
+	notionAPI *notion.Client
 }
 
 func NewNotionService(token string) NotionService {
-	notionAPI := notion.NewClient(notion.Settings{
-		Token:    token,
-		Endpoint: "https://api.notion.so",
-	})
+	notionAPI := notion.NewClient(token)
 	return notionService{
 		notionAPI: notionAPI,
 	}
 }
 
-func (n notionService) Write(workspaceID string, clippings []Clipping) error {
+func (n notionService) Write(pageID string, clippings []Clipping) error {
 	ctx := context.Background()
 
 	clippingsGrouped := make(map[string][]Clipping)
@@ -42,52 +38,63 @@ func (n notionService) Write(workspaceID string, clippings []Clipping) error {
 	}
 
 	for k, g := range clippingsGrouped {
-		property := map[string]*notion.DatabaseProperty{
-			k: {
-				Type: notion.PropertyTitle,
-			},
-			time.Now().Format(time.RFC3339): {
-				Type: notion.PropertyCreatedTime,
-			},
-		}
-		var blocks []*notion.Block
+		var blocks []notion.Block
 
 		// group by clippings
 		for _, c := range g {
-			blocks = append(blocks, &notion.Block{
-				Object: notion.ObjectBlock,
-				Type:   notion.BlockParagraph,
-				Paragraph: &notion.Paragraph{
-					Text: []*notion.RichText{
-						{
-							Type: notion.RichTextText,
-							Text: &notion.Text{
-								Content: c.Content,
-								Link: &notion.Link{
-									URL: fmt.Sprintf("https://clippingkk.annatarhe.com/dash/%d/clippings/%d", c.CreatedBy, c.ID),
+			blocks = append(
+				blocks,
+				notion.Block{
+					Type: notion.BlockTypeParagraph,
+					Paragraph: &notion.RichTextBlock{
+						Text: []notion.RichText{
+							{
+								Text: &notion.Text{
+									Content: c.Content + "\n",
 								},
-							},
-						},
-						{
-							Type: notion.RichTextText,
-							Text: &notion.Text{
-								Content: "摘录于： " + c.CreatedAt.Format(time.RFC3339),
-							},
-						},
-						{
-							Type: notion.RichTextText,
-							Text: &notion.Text{
-								Content: "",
 							},
 						},
 					},
 				},
-			})
+				notion.Block{
+					Type: notion.BlockTypeParagraph,
+					Paragraph: &notion.RichTextBlock{
+						Text: []notion.RichText{
+							{
+								Text: &notion.Text{
+									Content: "摘录于： " + c.CreatedAt.Format(time.RFC3339),
+									Link: &notion.Link{
+										URL: fmt.Sprintf("https://clippingkk.annatarhe.com/dash/%d/clippings/%d", c.CreatedBy, c.ID),
+									},
+								},
+							},
+						},
+					},
+				},
+				notion.Block{
+					Type: notion.BlockTypeParagraph,
+					Paragraph: &notion.RichTextBlock{
+						Text: []notion.RichText{
+							{
+								Text: &notion.Text{
+									Content: "\n",
+								},
+							},
+						},
+					},
+				},
+			)
 		}
-		_, err := n.notionAPI.CreatePage(ctx, notion.Parent{
-			Type:       notion.ParentWorkspace,
-			DatabaseID: workspaceID,
-		}, property, blocks...)
+		_, err := n.notionAPI.CreatePage(ctx, notion.CreatePageParams{
+			ParentType: notion.ParentTypePage,
+			ParentID:   pageID,
+			Title: []notion.RichText{
+				{
+					Text: &notion.Text{Content: k},
+				},
+			},
+			Children: blocks,
+		})
 		if err != nil {
 			return err
 		}

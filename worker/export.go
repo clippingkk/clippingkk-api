@@ -40,7 +40,7 @@ func exportToNotion(msg *workers.Msg) error {
 		return nil
 	}
 
-	// format: token | databse id
+	// format: token | page id
 	endpoints := strings.Split(payload.Endpoint, "|")
 
 	if len(endpoints) != 2 {
