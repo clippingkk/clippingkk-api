@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/model"
@@ -14,7 +15,41 @@ import (
 )
 
 func exportToNotion(msg *workers.Msg) error {
-	return nil
+	payloadStr := msg.Args().MustString()
+
+	var payload ExportToFlomoPayload
+
+	if err := json.Unmarshal([]byte(payloadStr), &payload); err != nil {
+		return err
+	}
+
+	u := model.User{
+		ID: payload.UID,
+	}
+	if err := u.LoadByID(u.ID); err != nil {
+		return err
+	}
+
+	clippings, err := dumpAllClippings(payload.UID)
+	if err != nil {
+		return err
+	}
+
+	if len(clippings) == 0 {
+		logrus.Println("skip export")
+		return nil
+	}
+
+	// format: token | page id
+	endpoints := strings.Split(payload.Endpoint, "|")
+
+	if len(endpoints) != 2 {
+		return errors.New("endpoint invalid" + payload.Endpoint)
+	}
+
+	svc := model.NewNotionService(endpoints[0])
+
+	return svc.Write(endpoints[1], clippings)
 }
 
 type ExportToFlomoPayload struct {
