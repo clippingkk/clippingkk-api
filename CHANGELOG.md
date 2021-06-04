@@ -1,4 +1,69 @@
 
+<a name="3.1.0"></a>
+## [3.1.0](https://github.com/clippingkk/clippingkk-api/compare/3.0.5...3.1.0) (2021-06-04)
+
+### Feat
+
+* **book:** add reading duration in book
+* **deps:** update deps
+* **export:** add notion export
+* **export:** add notion wirter to side job
+* **export:** add notion exporter
+
+### Fix
+
+* **export:** add more doc about notion export
+
+### Pull Requests
+
+* Merge pull request [#281](https://github.com/clippingkk/clippingkk-api/issues/281) from clippingkk/dependabot/add-v2-config-file
+* Merge pull request [#284](https://github.com/clippingkk/clippingkk-api/issues/284) from clippingkk/feat/book-duration
+* Merge pull request [#283](https://github.com/clippingkk/clippingkk-api/issues/283) from clippingkk/feat/notion-export
+
+
+<a name="3.0.5"></a>
+## [3.0.5](https://github.com/clippingkk/clippingkk-api/compare/3.0.4...3.0.5) (2021-05-21)
+
+### Feat
+
+* **book:** allow fetch other user's book info
+
+
+<a name="3.0.4"></a>
+## [3.0.4](https://github.com/clippingkk/clippingkk-api/compare/3.0.3...3.0.4) (2021-05-13)
+
+### Fix
+
+* **book:** ignore empty book_id
+
+
+<a name="3.0.3"></a>
+## [3.0.3](https://github.com/clippingkk/clippingkk-api/compare/3.0.2...3.0.3) (2021-05-13)
+
+### Fix
+
+* **auth:** fix phone with country code
+
+
+<a name="3.0.2"></a>
+## [3.0.2](https://github.com/clippingkk/clippingkk-api/compare/3.0.1...3.0.2) (2021-05-12)
+
+### Chore
+
+* **changelog:** update changelog
+
+### Feat
+
+* **auth:** update profile now can reset user name
+* **pkg:** update pkgs
+
+### Fix
+
+* **auth:** check phone number has be taken or not before bind
+* **leancloud:** remove unused token
+* **user:** fix user name updator
+
+
 <a name="3.0.1"></a>
 ## [3.0.1](https://github.com/clippingkk/clippingkk-api/compare/3.0.0...3.0.1) (2021-05-08)
 
@@ -669,19 +734,19 @@
 
 
 <a name="1.4.14"></a>
-## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.14) (2020-08-04)
+## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.14) (2020-08-04)
 
 ### Feat
 
 * **douban:** fetch large image in douban book
 
 
-<a name="1.4.12"></a>
-## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.12) (2020-07-28)
-
-
 <a name="1.4.13"></a>
-## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.13) (2020-07-28)
+## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.13) (2020-07-28)
+
+
+<a name="1.4.12"></a>
+## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.12) (2020-07-28)
 
 ### Fix
 
