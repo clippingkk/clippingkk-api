@@ -5,8 +5,11 @@ import (
 	"errors"
 	"math/rand"
 	"strconv"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 )
@@ -44,6 +47,7 @@ func isAdmin(ctx context.Context) bool {
 }
 
 type booksArgs struct {
+	UID        *int32
 	Pagination *paginationLegacy
 }
 
@@ -91,6 +95,11 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) ([]bookResponse,
 	}
 
 	userID := ctx.Value("userId").(int)
+
+	if args.UID != nil {
+		userID = int(*args.UID)
+	}
+
 	doubanIDs, err := model.FetchBookIDBy(userID, int(args.Pagination.Limit), int(args.Pagination.Offset))
 
 	if err != nil {
@@ -121,6 +130,65 @@ func (b bookResponse) ClippingsCount() (int32, error) {
 	}
 
 	return int32(count), nil
+}
+
+func (b bookResponse) StartReadingAt(ctx context.Context) (string, error) {
+	c, err := model.
+		EntClient.
+		Clipping.
+		Query().
+		Where(clipping.BookId(b.doubanID)).
+		Where(clipping.CreatedBy(b.userID)).
+		Order(ent.Asc(clipping.FieldCreatedAt)).
+		First(ctx)
+
+	if err != nil && !ent.IsNotFound(err) {
+		return "", err
+	}
+
+	if err != nil {
+		return "", nil
+	}
+
+	return c.CreatedAt.Format(time.RFC3339), nil
+}
+func (b bookResponse) LastReadingAt(ctx context.Context) (string, error) {
+	c, err := model.
+		EntClient.
+		Clipping.
+		Query().
+		Where(clipping.BookId(b.doubanID)).
+		Where(clipping.CreatedBy(b.userID)).
+		Order(ent.Desc(clipping.FieldCreatedAt)).
+		First(ctx)
+
+	if err != nil && !ent.IsNotFound(err) {
+		return "", err
+	}
+
+	if err != nil {
+		return "", nil
+	}
+
+	return c.CreatedAt.Format(time.RFC3339), nil
+}
+func (b bookResponse) IsLastReadingBook(ctx context.Context) (bool, error) {
+	lastBookIDs, err := model.EntClient.Clipping.Query().
+		Where(clipping.CreatedBy(b.userID)).
+		Order(ent.Desc(clipping.FieldCreatedAt)).
+		Limit(1).
+		Select(clipping.FieldBookId).
+		Strings(ctx)
+
+	if err != nil {
+		return false, err
+	}
+
+	if len(lastBookIDs) != 1 {
+		return false, nil
+	}
+
+	return b.doubanID == lastBookIDs[0], nil
 }
 
 func (b bookResponse) Clippings() ([]clippingResponse, error) {

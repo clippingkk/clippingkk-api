@@ -2,6 +2,9 @@
 type Book {
     doubanId: String!
     clippingsCount: Int!
+    startReadingAt: String!
+    lastReadingAt: String!
+    isLastReadingBook: Boolean!
     clippings: [Clipping!]!
     randoms: [Clipping!]!
 }
