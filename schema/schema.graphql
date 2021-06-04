@@ -54,7 +54,7 @@ type Query {
   mpAuth(code: String!): AuthResponse!
   appleAuth(code: String!, platform: PlatformEnv!): AuthResponse!
   githubAuth(code: String!): AuthResponse!
-  books(uid: Int!, pagination: PaginationLegacy): [Book!]!
+  books(uid: Int, pagination: PaginationLegacy): [Book!]!
   book(id: Int!, pagination: PaginationLegacy, uid: Int): Book!
   public(limit: Int): PublicData!
   me(id: Int!): User!
