@@ -39,7 +39,6 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 		TTL:   time.Hour * 24 * 14,
 	})
 
-	// TODO: notion export
 	payload := worker.ExportToFlomoPayload{
 		UID:      userID,
 		Endpoint: args.Args,
@@ -55,7 +54,6 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 		workerType = worker.EXPORT_TO_NOTION
 	}
 	if workerType == "" {
-
 		return false, errors.New("not support yet")
 	}
 

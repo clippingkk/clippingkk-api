@@ -90,6 +90,7 @@ type Mutation {
   removeReaction(rid: Int!): Boolean!
 
   # flomo.args: https:/xxxxxxx
+  # notion args: token | page id
   exportData(destination: ExportDestination!, args: String!): Boolean!
 
   sendResetTempCode(email: String!): Boolean!

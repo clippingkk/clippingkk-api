@@ -11,6 +11,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/model"
 	workers "github.com/digitalocean/go-workers2"
+	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
 )
 
@@ -47,9 +48,16 @@ func exportToNotion(msg *workers.Msg) error {
 		return errors.New("endpoint invalid" + payload.Endpoint)
 	}
 
-	svc := model.NewNotionService(endpoints[0])
+	svc := model.NewNotionService(strings.TrimSpace(endpoints[0]))
 
-	return svc.Write(endpoints[1], clippings)
+	if err := svc.Write(strings.TrimSpace(endpoints[1]), clippings); err != nil {
+		sentry.CaptureException(err)
+		return err
+	}
+
+	logrus.Println("export to notion end")
+	// TODO: send notification
+	return nil
 }
 
 type ExportToFlomoPayload struct {
