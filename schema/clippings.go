@@ -6,8 +6,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
@@ -107,7 +109,7 @@ type toggleClippingVisibleArgs struct {
 	IDs []int32
 }
 
-func (_ *QueryResolver) ToggleClippingVisible(ctx context.Context, args toggleClippingVisibleArgs) ([]clippingResponse, error) {
+func (QueryResolver) ToggleClippingVisible(ctx context.Context, args toggleClippingVisibleArgs) ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)
 	userID := ctx.Value("userId").(int)
 
@@ -134,7 +136,21 @@ func (_ *QueryResolver) ToggleClippingVisible(ctx context.Context, args toggleCl
 	return res, nil
 }
 
-func (_ *QueryResolver) CreateClippings(ctx context.Context, args createClippingsArgs) ([]clippingResponse, error) {
+func getPerviousBookID(ctx context.Context, item clippingInput) (string, error) {
+	// TODO: add cache
+	if len(item.Title) <= 3 {
+		return item.BookID, nil
+	}
+
+	c, err := model.EntClient.Clipping.Query().Where(clipping.Title(item.Title)).First(ctx)
+	if err != nil {
+		return item.BookID, err
+	}
+
+	return c.BookId, nil
+}
+
+func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsArgs) ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)
 	userID := ctx.Value("userId").(int)
 
@@ -143,16 +159,25 @@ func (_ *QueryResolver) CreateClippings(ctx context.Context, args createClipping
 	if args.Visible != nil {
 		visible = *args.Visible
 	}
+	// 如果已经有同名的书，这里更新书的 id
+	// and title.length > 3
 
+	// TODO: batch insert
 	for _, item := range args.Payload {
 		t, err := time.Parse(time.RFC3339, item.CreatedAt)
 		if err != nil {
 			t = time.Now()
 		}
+
+		prevBookID, err := getPerviousBookID(ctx, item)
+		if err != nil {
+			logrus.Warnln(err)
+		}
+
 		clipping := &model.Clipping{
 			Title:     utils.TrimChineseComma(item.Title),
 			Content:   utils.TrimChineseComma(item.Content),
-			BookID:    item.BookID,
+			BookID:    prevBookID,
 			PageAt:    item.PageAt,
 			CreatedBy: int(userID),
 			Visible:   visible,
