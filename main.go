@@ -19,7 +19,6 @@ import (
 	"github.com/sirupsen/logrus"
 	"github.com/uptrace/uptrace-go/extra/otellogrus"
 	"github.com/uptrace/uptrace-go/uptrace"
-	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 )
 
 func main() {
@@ -63,7 +62,6 @@ func main() {
 	logrus.AddHook(otellogrus.NewLoggingHook())
 
 	h := handler.SetupGinRoutes()
-	h.Use(otelgin.Middleware("clippingkk"))
 
 	server := &http.Server{
 		Addr:    "0.0.0.0:9654",

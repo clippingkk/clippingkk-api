@@ -16,6 +16,7 @@ import (
 	"github.com/newrelic/go-agent/v3/integrations/nrlogrus"
 	"github.com/newrelic/go-agent/v3/newrelic"
 	"github.com/sirupsen/logrus"
+	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
 )
 
 var appleService = model.NewAppleService()
@@ -53,6 +54,7 @@ func SetupGinRoutes() *gin.Engine {
 	}
 	h := gin.Default()
 	h.Use(nrgin.Middleware(app))
+	h.Use(otelgin.Middleware("clippingkk"))
 	h.Use(sentrygin.New(sentrygin.Options{}))
 	h.Use(cors.New(cors.Config{
 		AllowOrigins: []string{
