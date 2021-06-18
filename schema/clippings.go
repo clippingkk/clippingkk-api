@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
@@ -51,7 +52,7 @@ type clippingArgs struct {
 	Pagination *pagination
 }
 
-func (_ *QueryResolver) Clipping(ctx context.Context, args clippingArgs) (clippingResponse, error) {
+func (QueryResolver) Clipping(ctx context.Context, args clippingArgs) (clippingResponse, error) {
 	resp := clippingResponse{
 		limit:  20,
 		lastID: 1 << 30,
@@ -209,7 +210,7 @@ type updateClippingBookId struct {
 	DoubanID   int32
 }
 
-func (*QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippingBookId) (clippingResponse, error) {
+func (QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippingBookId) (clippingResponse, error) {
 	res := clippingResponse{}
 	c := &model.Clipping{
 		ID: int(args.ClippingID),
@@ -301,4 +302,65 @@ func (c clippingResponse) Reactions() ([]reactionResponse, error) {
 	}
 
 	return result, nil
+}
+
+type siblingClippingObjectResponse struct {
+	userClippingStat *ent.ClippingQuery
+	bookClippingStat *ent.ClippingQuery
+}
+
+func (c clippingResponse) PrevClipping(ctx context.Context) (result siblingClippingObjectResponse) {
+	userID := ctx.Value("userId").(int)
+	isMyOwn := userID == c.clipping.CreatedBy
+	stat := model.
+		EntClient.
+		Clipping.
+		Query().
+		Where(clipping.CreatedBy(c.clipping.CreatedBy))
+
+	if !isMyOwn {
+		stat = stat.Where(clipping.Visible(true))
+	}
+
+	stat.Where(clipping.IDLT(c.clipping.ID)).
+		Order(ent.Desc(clipping.FieldID))
+
+	result.userClippingStat = stat.Clone()
+	result.bookClippingStat = stat.Clone().Where(clipping.BookId(c.clipping.BookID))
+	return
+}
+
+func (c clippingResponse) NextClipping(ctx context.Context) (result siblingClippingObjectResponse) {
+	userID := ctx.Value("userId").(int)
+	isMyOwn := userID == c.clipping.CreatedBy
+	stat := model.EntClient.Clipping.Query().
+		Where(clipping.CreatedBy(c.clipping.CreatedBy))
+
+	if !isMyOwn {
+		stat = stat.Where(clipping.Visible(true))
+	}
+
+	stat.Where(clipping.IDGT(c.clipping.ID)).
+		Order(ent.Asc(clipping.FieldID))
+
+	result.userClippingStat = stat.Clone()
+	result.bookClippingStat = stat.Clone().Where(clipping.BookId(c.clipping.BookID))
+	return
+}
+
+func (s siblingClippingObjectResponse) UserClippingID(ctx context.Context) (int32, error) {
+	cid, err := s.userClippingStat.Limit(1).FirstID(ctx)
+
+	if err != nil && !ent.IsNotFound(err) {
+		return 0, err
+	}
+	return int32(cid), nil
+}
+func (s siblingClippingObjectResponse) BookClippingID(ctx context.Context) (int32, error) {
+	cid, err := s.bookClippingStat.Limit(1).FirstID(ctx)
+
+	if err != nil && !ent.IsNotFound(err) {
+		return 0, err
+	}
+	return int32(cid), nil
 }

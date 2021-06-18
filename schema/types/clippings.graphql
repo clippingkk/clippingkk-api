@@ -16,6 +16,11 @@ input ClippingInput {
   source: ClippingSource
 }
 
+type siblingClippingObject {
+  userClippingID: Int!
+  bookClippingID: Int!
+}
+
 type Clipping {
   id: Int!
   title: String!
@@ -29,4 +34,7 @@ type Clipping {
   reactions: [Reaction!]!
 
   visible: Boolean!
+
+  prevClipping: siblingClippingObject!
+  nextClipping: siblingClippingObject!
 }
