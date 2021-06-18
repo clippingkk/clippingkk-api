@@ -27,6 +27,7 @@ require (
 	github.com/google/go-github v17.0.0+incompatible
 	github.com/google/go-querystring v1.1.0 // indirect
 	github.com/gookit/color v1.4.2 // indirect
+	github.com/gorilla/feeds v1.1.1 // indirect
 	github.com/graph-gophers/graphql-go v1.1.0
 	github.com/issue9/assert v1.4.1
 	github.com/jackc/pgproto3/v2 v2.0.7 // indirect

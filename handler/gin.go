@@ -109,5 +109,7 @@ func SetupGinRoutes() *gin.Engine {
 	h.GET("/api/v2/weread/login", normalAuthMiddleware, WereadLogin)
 	h.POST("/api/v2/weread/login", normalAuthMiddleware, WereadGetLoginInfo)
 
+	h.GET("/api/rss/user/:uid/clippings", rssUserRecentClippings)
+
 	return h
 }
