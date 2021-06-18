@@ -27,7 +27,7 @@ require (
 	github.com/google/go-github v17.0.0+incompatible
 	github.com/google/go-querystring v1.1.0 // indirect
 	github.com/gookit/color v1.4.2 // indirect
-	github.com/gorilla/feeds v1.1.1 // indirect
+	github.com/gorilla/feeds v1.1.1
 	github.com/graph-gophers/graphql-go v1.1.0
 	github.com/issue9/assert v1.4.1
 	github.com/jackc/pgproto3/v2 v2.0.7 // indirect
@@ -55,6 +55,8 @@ require (
 	github.com/uptrace/uptrace-go/extra/otellogrus v0.20.0
 	github.com/vmihailenco/msgpack/v5 v5.3.4 // indirect
 	go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin v0.20.0
+	go.opentelemetry.io/otel v0.20.0
+	go.opentelemetry.io/otel/trace v0.20.0
 	golang.org/x/crypto v0.0.0-20210513164829-c07d793c2f9a // indirect
 	golang.org/x/exp v0.0.0-20210603111838-86dd7ad88cc9 // indirect
 	golang.org/x/net v0.0.0-20210525063256-abc453219eb5 // indirect

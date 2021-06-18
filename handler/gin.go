@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"strings"
 	"time"
@@ -17,6 +18,9 @@ import (
 	"github.com/newrelic/go-agent/v3/newrelic"
 	"github.com/sirupsen/logrus"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin"
+
+	"go.opentelemetry.io/otel/attribute"
+	oteltrace "go.opentelemetry.io/otel/trace"
 )
 
 var appleService = model.NewAppleService()
@@ -39,6 +43,12 @@ type user struct {
 	ID    int
 	Email string
 	Name  string
+}
+
+type graphqlRequestPayload struct {
+	Query         string                 `json:"query"`
+	OperationName string                 `json:"operationName"`
+	Variables     map[string]interface{} `json:"variables"`
 }
 
 // SetupGinRoutes will return a gin engine with routes
@@ -97,8 +107,41 @@ func SetupGinRoutes() *gin.Engine {
 			userID = content.ID
 		}
 
-		ctx := context.WithValue(c.Request.Context(), "userId", userID)
-		relayHandler.ServeHTTP(c.Writer, c.Request.WithContext(ctx))
+		t, ok := c.Get(model.OtelTracerKey)
+		if !ok {
+			logrus.Errorln("no otel")
+		}
+
+		ctxx := context.WithValue(c.Request.Context(), model.OtelTracerKey, t)
+		ctx := context.WithValue(ctxx, "userId", userID)
+		tracer, _ := ctx.Value(model.OtelTracerKey).(oteltrace.Tracer)
+		var params graphqlRequestPayload
+
+		_, span := tracer.Start(ctx, "bind")
+		err := c.Bind(&params)
+		span.End()
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{
+				ErrorCode:    http.StatusBadRequest,
+				ErrorMessage: err.Error(),
+			})
+			return
+		}
+
+		_, execSpan := tracer.Start(ctx, "schema.execute")
+
+		response := s.Exec(ctx, params.Query, params.OperationName, params.Variables)
+
+		execSpan.SetAttributes(attribute.String("operationName", params.OperationName))
+		execSpan.End()
+		responseJSON, err := json.Marshal(response)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		c.Writer.Header().Set("Content-Type", "application/json")
+		c.Writer.Write(responseJSON)
 	})
 	h.GET("/api/picsum-photos/*subPath", getLoremPhotosImage)
 	h.POST("/api/v2/auth/apple", LoginByApple)

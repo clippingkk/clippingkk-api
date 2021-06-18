@@ -16,6 +16,10 @@ import (
 var conn *gorm.DB
 var EntClient *ent.Client
 
+const (
+	OtelTracerKey = "otel-go-contrib-tracer"
+)
+
 type Tabler interface {
 	TableName() string
 }
