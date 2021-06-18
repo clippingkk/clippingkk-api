@@ -46,6 +46,7 @@ func rssUserRecentClippings(c *gin.Context) {
 
 	cs, err := model.EntClient.Clipping.Query().
 		Where(clipping.CreatedBy(uid)).
+		Where(clipping.Visible(true)).
 		Order(ent.Desc(clipping.FieldID)).
 		Limit(30).
 		Offset(0).
