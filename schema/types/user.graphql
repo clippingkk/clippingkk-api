@@ -36,6 +36,7 @@ type User {
   # 最近三个月读的书
   recent3mReadings: [String!]!
   analysis: UserAnalysis!
+  followers: [User!]!
 }
 
 input SignupPayload {
