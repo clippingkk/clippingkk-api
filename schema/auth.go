@@ -245,13 +245,13 @@ type meArgs struct {
 	ID int32
 }
 
-func (QueryResolver) Me(ctx context.Context, args meArgs) (userResponse, error) {
+func isRequesterMe(ctx context.Context, id int) bool {
 	userID := ctx.Value("userId").(int)
-	resp := userResponse{}
+	return userID == id
+}
 
-	if userID != int(args.ID) {
-		return resp, errors.New("not allowed")
-	}
+func (QueryResolver) Me(ctx context.Context, args meArgs) (userResponse, error) {
+	resp := userResponse{}
 
 	u := model.User{ID: int(args.ID)}
 	err := u.FetchByID()
@@ -312,7 +312,11 @@ func (u userResponse) CreatedAt() string {
 func (u userResponse) UpdatedAt() string {
 	return u.user.UpdatedAt.Format(time.RFC3339)
 }
-func (u userResponse) WechatOpenID() (string, error) {
+func (u userResponse) WechatOpenID(ctx context.Context) (string, error) {
+	if !isRequesterMe(ctx, u.requestUserID) {
+		return "", nil
+	}
+
 	ea := &model.ExternalAccount{
 		UserID: u.user.ID,
 	}
@@ -326,7 +330,10 @@ func (u userResponse) WechatOpenID() (string, error) {
 
 	return ea.WechatOpenID, nil
 }
-func (u userResponse) AppleUnique() (string, error) {
+func (u userResponse) AppleUnique(ctx context.Context) (string, error) {
+	if !isRequesterMe(ctx, u.requestUserID) {
+		return "", nil
+	}
 	ea := &model.ExternalAccount{
 		UserID: u.user.ID,
 	}
@@ -384,12 +391,10 @@ func (u userResponse) Followers(ctx context.Context) (result []userResponse, err
 	return
 }
 func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
-	userID := ctx.Value("userId").(int)
 	resp := make([]clippingResponse, 0)
-
 	var visible *bool
 
-	if userID != u.requestUserID {
+	if isRequesterMe(ctx, u.requestUserID) {
 		v := true
 		visible = &v
 	}

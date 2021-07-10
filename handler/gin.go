@@ -129,7 +129,6 @@ func SetupGinRoutes() *gin.Engine {
 		}
 
 		_, execSpan := tracer.Start(ctx, "schema.execute")
-
 		response := s.Exec(ctx, params.Query, params.OperationName, params.Variables)
 
 		execSpan.SetAttributes(attribute.String("operationName", params.OperationName))
