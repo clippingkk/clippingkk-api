@@ -85,6 +85,8 @@ type Mutation {
     avatar: String,
     bio: String
   ): User!
+  follow(targetUserID: Int!): Boolean!
+  unfollow(targetUserID: Int!): Boolean!
 
   createReaction(target: ReactionTarget!, targetId: Int!, symbol: String!): Boolean!
   removeReaction(rid: Int!): Boolean!

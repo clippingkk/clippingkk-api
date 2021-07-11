@@ -11,6 +11,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/user"
+	"github.com/clippingkk/clippingkk-api/ent/userconnects"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
@@ -244,13 +245,13 @@ type meArgs struct {
 	ID int32
 }
 
-func (QueryResolver) Me(ctx context.Context, args meArgs) (userResponse, error) {
+func isRequesterMe(ctx context.Context, id int) bool {
 	userID := ctx.Value("userId").(int)
-	resp := userResponse{}
+	return userID == id
+}
 
-	if userID != int(args.ID) {
-		return resp, errors.New("not allowed")
-	}
+func (QueryResolver) Me(ctx context.Context, args meArgs) (userResponse, error) {
+	resp := userResponse{}
 
 	u := model.User{ID: int(args.ID)}
 	err := u.FetchByID()
@@ -311,7 +312,11 @@ func (u userResponse) CreatedAt() string {
 func (u userResponse) UpdatedAt() string {
 	return u.user.UpdatedAt.Format(time.RFC3339)
 }
-func (u userResponse) WechatOpenID() (string, error) {
+func (u userResponse) WechatOpenID(ctx context.Context) (string, error) {
+	if !isRequesterMe(ctx, u.requestUserID) {
+		return "", nil
+	}
+
 	ea := &model.ExternalAccount{
 		UserID: u.user.ID,
 	}
@@ -325,7 +330,10 @@ func (u userResponse) WechatOpenID() (string, error) {
 
 	return ea.WechatOpenID, nil
 }
-func (u userResponse) AppleUnique() (string, error) {
+func (u userResponse) AppleUnique(ctx context.Context) (string, error) {
+	if !isRequesterMe(ctx, u.requestUserID) {
+		return "", nil
+	}
 	ea := &model.ExternalAccount{
 		UserID: u.user.ID,
 	}
@@ -340,13 +348,53 @@ func (u userResponse) AppleUnique() (string, error) {
 	return "", nil
 	// return ea.AppleUnique, nil
 }
-func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
-	userID := ctx.Value("userId").(int)
-	resp := make([]clippingResponse, 0)
+func (u userResponse) Followers(ctx context.Context) (result []userResponse, err error) {
+	targetIDs, err := model.EntClient.UserConnects.Query().
+		Where(userconnects.Owner(u.user.ID)).
+		Where(userconnects.ConnectType(0)).
+		Order(ent.Desc(userconnects.FieldID)).
+		Limit(10).
+		Select(userconnects.FieldTarget).
+		Ints(ctx)
 
+	if err != nil {
+		return
+	}
+
+	us, err := model.EntClient.User.
+		Query().
+		Where(user.IDIn(targetIDs...)).
+		All(ctx)
+	if err != nil {
+		return
+	}
+
+	for _, ul := range us {
+		mu := model.User{
+			ID:        ul.ID,
+			Name:      ul.Name,
+			Email:     ul.Email,
+			Avatar:    ul.Avatar,
+			Phone:     ul.Phone,
+			Pwd:       ul.Pwd,
+			Checked:   ul.Checked,
+			Bio:       ul.Bio,
+			CreatedAt: ul.CreatedAt,
+			UpdatedAt: ul.UpdatedAt,
+			DeletedAt: ul.DeletedAt,
+		}
+		result = append(result, userResponse{
+			user:          mu,
+			requestUserID: u.requestUserID,
+		})
+	}
+	return
+}
+func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
+	resp := make([]clippingResponse, 0)
 	var visible *bool
 
-	if userID != u.requestUserID {
+	if isRequesterMe(ctx, u.requestUserID) {
 		v := true
 		visible = &v
 	}
