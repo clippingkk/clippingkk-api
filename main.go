@@ -22,11 +22,20 @@ import (
 )
 
 func main() {
-	uptrace.ConfigureOpentelemetry(&uptrace.Config{
-		// copy your project DSN here or use UPTRACE_DSN env var
-		DSN:         "https://f-ObFhdXDOV2KnZUwPBaCw@api.uptrace.dev/120",
-		ServiceName: "clippingkk",
-	})
+	uptraceOptions := []uptrace.Option{
+		uptrace.WithDSN("https://f-ObFhdXDOV2KnZUwPBaCw@api.uptrace.dev/120"),
+		uptrace.WithServiceName("clippingkk"),
+	}
+
+	if config.IsDev {
+		uptraceOptions = append(
+			uptraceOptions,
+			uptrace.WithMetricsDisabled(),
+			uptrace.WithTracingDisabled(),
+		)
+	}
+
+	uptrace.ConfigureOpentelemetry(uptraceOptions...)
 	db.InitRedis()
 	db.InitDB()
 	logrus.SetReportCaller(true)
@@ -82,6 +91,7 @@ func main() {
 	logrus.Println("Shutting down server...")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
+	uptrace.Shutdown(ctx)
 	db.Clean()
 	model.Clean()
 	if err := server.Shutdown(ctx); err != nil {
