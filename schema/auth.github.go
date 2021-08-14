@@ -10,16 +10,16 @@ import (
 	"gorm.io/gorm"
 )
 
-func (*QueryResolver) GithubAuth(ctx context.Context, args mpAuthArgs) (authResponse, error) {
+func (QueryResolver) GithubAuth(ctx context.Context, args mpAuthArgs) (authResponse, error) {
 	res := authResponse{}
-	response, err := model.GetGithubAccessToken(args.Code)
+	accessToken, err := model.GetGithubAccessToken(ctx, args.Code)
 
 	if err != nil {
 		return res, err
 	}
 
 	tc := oauth2.NewClient(ctx, oauth2.StaticTokenSource(
-		&oauth2.Token{AccessToken: response.AccessToken},
+		&oauth2.Token{AccessToken: accessToken},
 	))
 
 	client := github.NewClient(tc)
@@ -65,14 +65,14 @@ func (*QueryResolver) GithubAuth(ctx context.Context, args mpAuthArgs) (authResp
 
 	// 没有记录的错误，新建用户
 	if err != nil {
-		ea.GithubAccessToken = response.AccessToken
+		ea.GithubAccessToken = accessToken
 		// ea.GithubUser = nil
 		if exp := ea.Create(); exp != nil {
 			return res, exp
 		}
 	} else {
 		// 已经通过微信登陆过了，只是更新
-		ea.GithubAccessToken = response.AccessToken
+		ea.GithubAccessToken = accessToken
 		if exp := ea.UpdateGithub(); exp != nil {
 			return res, exp
 		}
