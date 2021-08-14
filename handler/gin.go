@@ -132,11 +132,15 @@ func SetupGinRoutes() *gin.Engine {
 		response := s.Exec(ctx, params.Query, params.OperationName, params.Variables)
 
 		execSpan.SetAttributes(attribute.String("operationName", params.OperationName))
+		execSpan.SetAttributes(attribute.Int("userId", userID))
 		defer execSpan.End()
 		responseJSON, err := json.Marshal(response)
 		if err != nil {
 			execSpan.RecordError(err)
-			c.JSON(http.StatusInternalServerError, err.Error())
+			c.JSON(http.StatusInternalServerError, errorResponse{
+				ErrorCode:    http.StatusInternalServerError,
+				ErrorMessage: err.Error(),
+			})
 			return
 		}
 
