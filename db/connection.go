@@ -68,7 +68,6 @@ func InitRedis() *redis.Client {
 	if err != nil {
 		logrus.Println(err)
 	}
-	logrus.Println("redis connected")
 
 	Cache = cache.New(&cache.Options{
 		Redis:      client,
