@@ -15,7 +15,7 @@ type publicArgs struct {
 	Limit *int32
 }
 
-func (_ *QueryResolver) Public(ctx context.Context, args publicArgs) (publicDataResponse, error) {
+func (QueryResolver) Public(ctx context.Context, args publicArgs) (publicDataResponse, error) {
 
 	limit := 8
 

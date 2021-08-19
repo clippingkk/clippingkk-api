@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/utils"
 )
 
@@ -258,4 +259,18 @@ func (c *Clipping) SourceToString(source int) string {
 		}
 	}
 	return "unknow"
+}
+func (c *Clipping) From(src *ent.Clipping) {
+	c.ID = src.ID
+	c.Title = src.Title
+	c.Content = src.Content
+	c.BookID = src.BookId
+	c.PageAt = src.PageAt
+	c.DataID = src.DataId
+	c.Visible = src.Visible
+	c.CreatedBy = src.CreatedBy
+	c.CreatedAt = src.CreatedAt
+	c.UpdatedAt = src.UpdatedAt
+	c.Sequence = src.Seq
+	c.Source = src.Source
 }
