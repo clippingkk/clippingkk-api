@@ -348,6 +348,20 @@ func (u userResponse) AppleUnique(ctx context.Context) (string, error) {
 	return "", nil
 	// return ea.AppleUnique, nil
 }
+func (u userResponse) IsFan(ctx context.Context) (bool, error) {
+	if isRequesterMe(ctx, u.requestUserID) {
+		return true, nil
+	}
+	userID := ctx.Value("userId").(int)
+
+	isFan, err := model.EntClient.UserConnects.Query().
+		Where(userconnects.Owner(u.requestUserID)).
+		Where(userconnects.ConnectType(0)).
+		Where(userconnects.Target(userID)).
+		Exist(ctx)
+
+	return isFan, err
+}
 func (u userResponse) Followers(ctx context.Context) (result []userResponse, err error) {
 	targetIDs, err := model.EntClient.UserConnects.Query().
 		Where(userconnects.Owner(u.user.ID)).

@@ -12,7 +12,18 @@ type followArgs struct {
 	TargetUserID int32
 }
 
+func ensureLoggedIn(ctx context.Context) error {
+	userID := ctx.Value("userId").(int)
+	if userID == 0 {
+		return errors.New("unauthorized")
+	}
+	return nil
+}
+
 func (QueryResolver) Follow(ctx context.Context, args followArgs) (bool, error) {
+	if err := ensureLoggedIn(ctx); err != nil {
+		return false, err
+	}
 	userID := ctx.Value("userId").(int)
 
 	_, err := model.EntClient.UserConnects.Create().
@@ -25,6 +36,9 @@ func (QueryResolver) Follow(ctx context.Context, args followArgs) (bool, error) 
 	return true, nil
 }
 func (QueryResolver) UnFollow(ctx context.Context, args followArgs) (bool, error) {
+	if err := ensureLoggedIn(ctx); err != nil {
+		return false, err
+	}
 	userID := ctx.Value("userId").(int)
 	affectCount, err := model.EntClient.UserConnects.Delete().
 		Where(userconnects.Owner(userID)).
