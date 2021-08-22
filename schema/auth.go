@@ -348,6 +348,8 @@ func (u userResponse) AppleUnique(ctx context.Context) (string, error) {
 	return "", nil
 	// return ea.AppleUnique, nil
 }
+
+// 当前登录的用户，是不是此用户的粉丝
 func (u userResponse) IsFan(ctx context.Context) (bool, error) {
 	if isRequesterMe(ctx, u.requestUserID) {
 		return true, nil
@@ -355,20 +357,20 @@ func (u userResponse) IsFan(ctx context.Context) (bool, error) {
 	userID := ctx.Value("userId").(int)
 
 	isFan, err := model.EntClient.UserConnects.Query().
-		Where(userconnects.Owner(u.requestUserID)).
+		Where(userconnects.Owner(userID)).
 		Where(userconnects.ConnectType(0)).
-		Where(userconnects.Target(userID)).
+		Where(userconnects.Target(u.requestUserID)).
 		Exist(ctx)
 
 	return isFan, err
 }
 func (u userResponse) Followers(ctx context.Context) (result []userResponse, err error) {
-	targetIDs, err := model.EntClient.UserConnects.Query().
-		Where(userconnects.Owner(u.user.ID)).
+	whoFollowThisGuy, err := model.EntClient.UserConnects.Query().
+		Where(userconnects.Target(u.user.ID)).
 		Where(userconnects.ConnectType(0)).
 		Order(ent.Desc(userconnects.FieldID)).
 		Limit(10).
-		Select(userconnects.FieldTarget).
+		Select(userconnects.FieldOwner).
 		Ints(ctx)
 
 	if err != nil {
@@ -377,7 +379,7 @@ func (u userResponse) Followers(ctx context.Context) (result []userResponse, err
 
 	us, err := model.EntClient.User.
 		Query().
-		Where(user.IDIn(targetIDs...)).
+		Where(user.IDIn(whoFollowThisGuy...)).
 		All(ctx)
 	if err != nil {
 		return
