@@ -61,6 +61,7 @@ func onCreateClippingsHook(userID int, clippings []model.Clipping) {
 		return
 	}
 
+	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-CKVersion", gitCommit)
 	req.Header.Set("User-Agent", "clippingkk-api/v1")
 

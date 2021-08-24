@@ -3,6 +3,7 @@ package schema
 import (
 	"context"
 	"errors"
+	"net/url"
 
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/webhook"
@@ -75,11 +76,16 @@ func (QueryResolver) CreateWebHook(ctx context.Context, args createWebHookArgs) 
 		return
 	}
 
+	u, err := url.ParseRequestURI(args.HookUrl)
+	if err != nil {
+		return
+	}
+
 	resp, err := model.EntClient.WebHook.Create().
 		SetOwner(userID).
 		// support other webhook later
 		SetStep(0).
-		SetHookUrl(args.HookUrl).
+		SetHookUrl(u.String()).
 		Save(ctx)
 
 	if err != nil {
