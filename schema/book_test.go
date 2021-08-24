@@ -29,7 +29,7 @@ func (suite *bookTestSuite) SetupSuite() {
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()
-	InitService()
+	InitService("")
 
 	suite.uid = rand.Intn(1 << 8)
 	suite.bookID = randString(1 << 6)

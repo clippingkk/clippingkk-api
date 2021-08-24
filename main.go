@@ -21,10 +21,13 @@ import (
 	"github.com/uptrace/uptrace-go/uptrace"
 )
 
+var GitCommit string
+
 func main() {
 	uptraceOptions := []uptrace.Option{
 		uptrace.WithDSN("https://f-ObFhdXDOV2KnZUwPBaCw@api.uptrace.dev/120"),
 		uptrace.WithServiceName("clippingkk"),
+		uptrace.WithServiceVersion(GitCommit),
 	}
 
 	if config.IsDev {
@@ -49,13 +52,14 @@ func main() {
 		Dsn:              config.SentryDSN,
 		Environment:      sentryEnv,
 		Debug:            config.IsDev,
+		Release:          GitCommit,
 		TracesSampleRate: 0.2,
 		TracesSampler: sentry.TracesSamplerFunc(func(ctx sentry.SamplingContext) sentry.Sampled {
 			return sentry.SampledTrue
 		}),
 	})
 
-	schema.InitService()
+	schema.InitService(GitCommit)
 	go worker.InitWorker()
 
 	hook, err := logrus_sentry.NewSentryHook(config.SentryDSN, []logrus.Level{

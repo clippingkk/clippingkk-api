@@ -1,0 +1,84 @@
+package schema
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/url"
+	"strconv"
+	"time"
+
+	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/webhook"
+	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/getsentry/sentry-go"
+	"github.com/sirupsen/logrus"
+)
+
+func onCreateClippingsHook(userID int, clippings []model.Clipping) {
+	// step 1: find your predefined webhook url
+	ctx := context.Background()
+
+	hook, err := model.EntClient.WebHook.Query().
+		Where(webhook.Owner(userID)).
+		Where(webhook.Step(0)).
+		Only(ctx)
+
+	if err != nil {
+		if !ent.IsNotFound(err) {
+			sentry.CaptureException(err)
+			logrus.Errorln(err)
+		}
+		return
+	}
+
+	buf, err := json.Marshal(clippings)
+
+	if err != nil {
+		sentry.CaptureException(err)
+		logrus.Errorln(err)
+		return
+	}
+
+	// step 2: create a new http client to send post data with payload
+	query := make(url.Values)
+	query.Set("ownerId", strconv.Itoa(userID))
+	requestURL, err := url.Parse(hook.HookUrl)
+	if err != nil {
+		sentry.CaptureException(err)
+		logrus.Errorln(err)
+		return
+	}
+
+	requestURL.RawQuery = query.Encode()
+
+	req, err := http.NewRequest(http.MethodPost, requestURL.String(), bytes.NewBuffer(buf))
+	if err != nil {
+		sentry.CaptureException(err)
+		logrus.Errorln(err)
+		return
+	}
+
+	req.Header.Set("X-CKVersion", gitCommit)
+	req.Header.Set("User-Agent", "clippingkk-api/v1")
+
+	hc := &http.Client{
+		Timeout: time.Minute,
+	}
+
+	res, err := hc.Do(req)
+
+	if err != nil {
+		sentry.CaptureException(err)
+		logrus.Errorln(err)
+		return
+	}
+
+	if res.StatusCode >= 200 && res.StatusCode < 400 {
+		sentry.CaptureException(errors.New(res.Status))
+		logrus.Errorln(err)
+	}
+	logrus.Infoln("webhook trigged")
+}

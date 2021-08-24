@@ -19,6 +19,7 @@ var wechatService model.WechatService
 var commentService model.CommentService
 var imageService model.ImageService
 var lcServcie model.LeancloudService
+var gitCommit string
 
 type queryResolverPayload struct {
 	Offset *int32
@@ -36,6 +37,7 @@ var fileNames = []string{
 	"types/public.graphql",
 	"types/reaction.graphql",
 	"types/user.graphql",
+	"types/webhook.graphql",
 }
 
 func String() string {
@@ -59,7 +61,8 @@ func getEnv(key, fallback string) string {
 	return fallback
 }
 
-func InitService() {
+func InitService(commitID string) {
+	gitCommit = commitID
 	userService = model.NewUserService(db.DB)
 	mailService = model.NewMailService()
 	clippingsService = model.NewClippingService()

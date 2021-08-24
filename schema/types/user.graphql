@@ -1,5 +1,6 @@
 # import * from './clippings.graphql'
 # import * from './comments.graphql'
+# import * from './webhook.graphql'
 
 type AuthResponse {
   user: User!
@@ -40,6 +41,8 @@ type User {
 
   # 已登录用户是否是是此用户的粉丝. 如果是自己: true
   isFan: Boolean!
+
+  webhooks: [WebHookItem!]!
 }
 
 input SignupPayload {

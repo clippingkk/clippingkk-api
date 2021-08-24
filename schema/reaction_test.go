@@ -24,7 +24,7 @@ func (suite *reactionsTestSuite) SetupSuite() {
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()
-	InitService()
+	InitService("")
 
 	user := &model.User{
 		Name:    randString(1 << 2),

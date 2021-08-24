@@ -23,7 +23,7 @@ func (suite *clippingsTestSuite) SetupSuite() {
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()
-	InitService()
+	InitService("")
 
 	suite.c1Content = randString(92)
 	suite.c2Content = randString(90)

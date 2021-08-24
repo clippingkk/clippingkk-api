@@ -25,7 +25,7 @@ func (suite *authWechatTestSuite) SetupSuite() {
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()
-	InitService()
+	InitService("")
 
 	ws := &mocks.WechatService{}
 

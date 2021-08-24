@@ -1,0 +1,110 @@
+package schema
+
+import (
+	"context"
+	"errors"
+
+	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/webhook"
+	"github.com/clippingkk/clippingkk-api/model"
+)
+
+type webHookStepEnum string
+
+const (
+	webHookStepOnCreateClippings webHookStepEnum = "onCreateClippings"
+)
+
+type webhookItemResponse struct {
+	wh *ent.WebHook
+}
+
+func (u userResponse) WebHooks(ctx context.Context) (result []webhookItemResponse, err error) {
+	// 只能看自己的 webhook 信息
+	if !isRequesterMe(ctx, u.requestUserID) {
+		return
+	}
+
+	resp, err := model.EntClient.WebHook.Query().
+		Where(webhook.Owner(u.user.ID)).
+		All(ctx)
+
+	if err != nil && !ent.IsNotFound(err) {
+		return
+	}
+	if err != nil {
+		err = nil
+		return
+	}
+
+	for _, x := range resp {
+		result = append(result, webhookItemResponse{
+			wh: x,
+		})
+	}
+	return
+}
+
+func (w webhookItemResponse) ID() int32 {
+	return int32(w.wh.ID)
+}
+
+func (w webhookItemResponse) Owner() int32 {
+	return int32(w.wh.Owner)
+}
+
+func (w webhookItemResponse) Step() webHookStepEnum {
+	// only support this for now
+	return webHookStepOnCreateClippings
+}
+
+func (w webhookItemResponse) HookUrl() string {
+	return w.wh.HookUrl
+}
+
+type createWebHookArgs struct {
+	Step    webHookStepEnum
+	HookUrl string
+}
+
+func (QueryResolver) CreateWebHook(ctx context.Context, args createWebHookArgs) (result webhookItemResponse, err error) {
+	userID := ctx.Value("userId").(int)
+
+	if args.Step != webHookStepOnCreateClippings {
+		err = errors.New("onCreateClippings support only")
+		return
+	}
+
+	resp, err := model.EntClient.WebHook.Create().
+		SetOwner(userID).
+		// support other webhook later
+		SetStep(0).
+		SetHookUrl(args.HookUrl).
+		Save(ctx)
+
+	if err != nil {
+		return
+	}
+
+	result.wh = resp
+	return
+}
+
+type deleteWebHookArgs struct {
+	ID int32
+}
+
+func (QueryResolver) DeleteWebHook(ctx context.Context, args deleteWebHookArgs) (bool, error) {
+	userID := ctx.Value("userId").(int)
+
+	_, err := model.EntClient.WebHook.Delete().
+		Where(webhook.ID(int(args.ID))).
+		Where(webhook.Owner(userID)).
+		Exec(ctx)
+
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
+}

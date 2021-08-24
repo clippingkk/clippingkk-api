@@ -1,0 +1,12 @@
+
+enum WebHookStep {
+  onCreateClippings
+}
+
+type WebHookItem {
+	id: Int!
+	owner: Int!
+	step: WebHookStep!
+	hookUrl: String!
+}
+

@@ -100,4 +100,6 @@ type Mutation {
   bindPhone(phone: String!, code: String!): User!
 
   authByPhone(phone: String!, code: String!): AuthResponse!
+  createWebHook(step: WebHookStep!, hookUrl: String!): WebHookItem!
+  deleteWebHook(id: Int!): Boolean!
 }
