@@ -203,9 +203,12 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 	}
 
 	// ready for webhook
-	clippingsDataset := make([]model.Clipping, len(res))
-	for i, c := range res {
-		clippingsDataset[i] = c.clipping
+	var clippingsDataset []model.Clipping
+	for _, c := range res {
+		if c.clipping.ID == 0 {
+			continue
+		}
+		clippingsDataset = append(clippingsDataset, c.clipping)
 	}
 	go onCreateClippingsHook(userID, clippingsDataset)
 

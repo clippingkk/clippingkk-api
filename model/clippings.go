@@ -9,6 +9,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"gorm.io/gorm/clause"
 )
 
 // Clipping is a book clipping item
@@ -90,7 +91,11 @@ func (s *clippingService) Create(c *Clipping) error {
 	dataID := utils.Sha256Encode(c.Content + c.PageAt + strconv.Itoa(c.CreatedBy))
 	c.DataID = dataID
 	c.Sequence = -1
-	return conn.Create(c).Error
+
+	return conn.
+		Clauses(clause.OnConflict{DoNothing: true}).
+		Create(c).
+		Error
 }
 
 func (s *clippingService) Load(c *Clipping) error {

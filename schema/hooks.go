@@ -18,6 +18,9 @@ import (
 )
 
 func onCreateClippingsHook(userID int, clippings []model.Clipping) {
+	if len(clippings) == 0 || userID == 0 {
+		return
+	}
 	// step 1: find your predefined webhook url
 	ctx := context.Background()
 
@@ -77,9 +80,9 @@ func onCreateClippingsHook(userID int, clippings []model.Clipping) {
 		return
 	}
 
-	if res.StatusCode >= 200 && res.StatusCode < 400 {
+	if res.StatusCode >= 400 {
 		sentry.CaptureException(errors.New(res.Status))
-		logrus.Errorln(err)
+		logrus.Errorln(res.Status)
 	}
 	logrus.Infoln("webhook trigged")
 }
