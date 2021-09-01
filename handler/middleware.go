@@ -105,6 +105,12 @@ func normalAuthMiddleware(c *gin.Context) {
 			return
 		}
 		userID = content.ID
+	} else {
+		c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
+			ErrorCode:    http.StatusUnauthorized,
+			ErrorMessage: "unauthorized",
+		})
+		return
 	}
 
 	c.Set("userId", userID)
