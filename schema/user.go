@@ -48,17 +48,19 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 		return response, err
 	}
 
-	if err := imageService.DeleteImage(u.Avatar); err != nil {
-		logrus.Errorln(err)
-		sentry.WithScope(func(scope *sentry.Scope) {
-			scope.SetUser(sentry.User{
-				Email:    u.Email,
-				ID:       strconv.Itoa(u.ID),
-				Username: u.Name,
+	if args.Avatar != nil {
+		if err := imageService.DeleteImage(u.Avatar); err != nil {
+			logrus.Errorln(err)
+			sentry.WithScope(func(scope *sentry.Scope) {
+				scope.SetUser(sentry.User{
+					Email:    u.Email,
+					ID:       strconv.Itoa(u.ID),
+					Username: u.Name,
+				})
+				scope.SetExtra("avatar", u.Avatar)
+				sentry.CaptureException(err)
 			})
-			scope.SetExtra("avatar", u.Avatar)
-			sentry.CaptureException(err)
-		})
+		}
 	}
 
 	// 只有全新手机注册的用户才能改名

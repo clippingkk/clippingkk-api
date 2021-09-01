@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"path/filepath"
 
-	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/gin-gonic/gin"
 )
 
@@ -29,8 +28,10 @@ func postUploadImage(c *gin.Context) {
 		return
 	}
 
+	uid := c.GetInt("userId")
+
 	ext := filepath.Ext(q.Image.Filename)
-	filename := fmt.Sprintf("avatar/user-%s%s", utils.RandStringRunes(32), ext)
+	filename := fmt.Sprintf("avatar/user-%d%s", uid, ext)
 	file, err := q.Image.Open()
 
 	if err != nil {
