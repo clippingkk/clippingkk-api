@@ -24,7 +24,7 @@ type WechatService interface {
 	UnbindByEmail(email string) error
 	MsgCheck(msg string) (bool, error)
 
-	GetQRCode(scene string, page string, isHyaline bool, width int) ([]byte, string, error)
+	GetQRCode(scene string, page string, isHyaline bool, width int, color weapp.Color) ([]byte, string, error)
 }
 
 type wechatService struct {
@@ -138,12 +138,13 @@ type mpQRCodeRequest struct {
 	Wdith     int    `json:"width"`
 }
 
-func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool, width int) ([]byte, string, error) {
+func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool, width int, color weapp.Color) ([]byte, string, error) {
 	payload := &weapp.UnlimitedQRCode{
 		Scene:     scene,
 		Page:      page,
 		IsHyaline: isHyaline,
 		Width:     width,
+		LineColor: color,
 	}
 
 	resp, res, err := w.client.GetUnlimitedQRCode(payload)

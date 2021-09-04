@@ -151,6 +151,7 @@ func SetupGinRoutes() *gin.Engine {
 	h.POST("/api/v2/auth/apple", LoginByApple)
 	h.GET("/api/v2/auth/verify", signupDoubleCheck)
 	h.GET("/api/v1/mp/qrcode", xAuthBasic, normalAuthMiddleware, GetQRCode)
+	// h.GET("/api/v1/mp/qrcode", GetQRCode)
 	h.POST("/api/v1/misc/upload", normalAuthMiddleware, postUploadImage)
 
 	h.GET("/api/v2/weread/login", normalAuthMiddleware, WereadLogin)

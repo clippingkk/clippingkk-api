@@ -2,9 +2,11 @@ package handler
 
 import (
 	"net/http"
+	"regexp"
 
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/gin-gonic/gin"
+	"github.com/medivhzhan/weapp/v3"
 )
 
 var wechatService = model.NewWechatService()
@@ -14,6 +16,8 @@ type getQrocdePayload struct {
 	Page      string `form:"page" binding:"required"`
 	IsHyaline bool   `form:"isHyaline"`
 	Width     int    `form:"width"`
+	// like `rgb(0,255,0)`
+	Color string `form:"color"`
 }
 
 func GetQRCode(c *gin.Context) {
@@ -31,13 +35,36 @@ func GetQRCode(c *gin.Context) {
 		q.Width = 120
 	}
 
+	qrcodeColor := weapp.Color{
+		R: "0",
+		G: "0",
+		B: "0",
+	}
+	if q.Color != "" {
+		r := regexp.MustCompile(`rgb\( *(\d{1,3}), *(\d{1,3}), *(\d{1,3})\)`)
+		result := r.FindStringSubmatch(q.Color)
+		if len(result) != 4 {
+			c.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{
+				ErrorCode:    http.StatusBadRequest,
+				ErrorMessage: "color invalid",
+			})
+			return
+		}
+
+		qrcodeColor = weapp.Color{
+			R: result[1],
+			G: result[2],
+			B: result[3],
+		}
+	}
+
 	body, contentType, err := wechatService.GetQRCode(
 		q.Scene,
 		q.Page,
 		q.IsHyaline,
 		q.Width,
+		qrcodeColor,
 	)
-
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, errorResponse{
 			ErrorCode:    http.StatusInternalServerError,
