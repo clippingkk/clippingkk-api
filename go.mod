@@ -36,7 +36,7 @@ require (
 	github.com/json-iterator/go v1.1.11 // indirect
 	github.com/lib/pq v1.10.2
 	github.com/mattn/go-isatty v0.0.13 // indirect
-	github.com/medivhzhan/weapp/v2 v2.4.2
+	github.com/medivhzhan/weapp/v3 v3.1.1
 	github.com/newrelic/go-agent/v3 v3.14.1
 	github.com/newrelic/go-agent/v3/integrations/nrgin v1.1.1
 	github.com/newrelic/go-agent/v3/integrations/nrgraphgophers v1.0.1
@@ -91,6 +91,7 @@ require (
 	github.com/jinzhu/now v1.1.2 // indirect
 	github.com/klauspost/compress v1.13.5 // indirect
 	github.com/leodido/go-urn v1.2.1 // indirect
+	github.com/mitchellh/mapstructure v1.4.1 // indirect
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
 	github.com/modern-go/reflect2 v1.0.1 // indirect
 	github.com/pkg/errors v0.9.1 // indirect

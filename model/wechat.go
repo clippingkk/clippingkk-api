@@ -1,18 +1,15 @@
 package model
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
-	"net/url"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
-	"github.com/medivhzhan/weapp/v2"
+	"github.com/medivhzhan/weapp/v3"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
@@ -32,6 +29,7 @@ type WechatService interface {
 
 type wechatService struct {
 	accessKey string
+	client    *weapp.Client
 }
 
 type wechatAccessTokenResponse struct {
@@ -42,8 +40,10 @@ type wechatAccessTokenResponse struct {
 }
 
 func NewWechatService() WechatService {
+	client := weapp.NewClient(config.WECHAT_APPID, config.WECHAT_SECRET)
 	return &wechatService{
 		accessKey: "wechat:accessToken",
+		client:    client,
 	}
 }
 
@@ -53,7 +53,7 @@ func (w *wechatService) getAccessToken() (string, error) {
 		return accessTokenInCache, nil
 	}
 
-	resp, err := weapp.GetAccessToken(config.WECHAT_APPID, config.WECHAT_SECRET)
+	resp, err := w.client.GetAccessToken()
 	if err != nil {
 		return "", err
 	}
@@ -61,12 +61,7 @@ func (w *wechatService) getAccessToken() (string, error) {
 	return resp.AccessToken, nil
 }
 func (w *wechatService) MsgCheck(msg string) (bool, error) {
-	token, err := w.getAccessToken()
-	if err != nil {
-		return false, err
-	}
-
-	resp, err := weapp.MSGSecCheck(token, msg)
+	resp, err := w.client.MSGSecCheck(msg)
 	if err != nil {
 		return false, err
 	}
@@ -75,8 +70,7 @@ func (w *wechatService) MsgCheck(msg string) (bool, error) {
 }
 
 func (w *wechatService) Login(code string) (db.WechatLoginResponse, error) {
-	resp, err := weapp.Login(config.WECHAT_APPID, config.WECHAT_SECRET, code)
-
+	resp, err := w.client.Login(code)
 	result := db.WechatLoginResponse{}
 
 	if err != nil {
@@ -145,33 +139,24 @@ type mpQRCodeRequest struct {
 }
 
 func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool, width int) ([]byte, string, error) {
-	token, err := w.getAccessToken()
-	if err != nil {
-		return nil, "", err
-	}
-
-	requestURL, _ := url.Parse("https://api.weixin.qq.com/wxa/getwxacodeunlimit")
-	requestParam := url.Values{}
-	requestParam.Add("access_token", token)
-	requestURL.RawQuery = requestParam.Encode()
-
-	data := mpQRCodeRequest{
+	payload := &weapp.UnlimitedQRCode{
 		Scene:     scene,
 		Page:      page,
 		IsHyaline: isHyaline,
-		Wdith:     width,
+		Width:     width,
 	}
 
-	requestBody, _ := json.Marshal(data)
-
-	req, _ := http.NewRequest(http.MethodPost, requestURL.String(), bytes.NewBuffer(requestBody))
-	req.Header.Set("Content-Type", "application/json")
-	client := &http.Client{}
-	resp, err := client.Do(req)
-
+	resp, res, err := w.client.GetUnlimitedQRCode(payload)
 	if err != nil {
+		// 处理一般错误信息
 		return nil, "", err
 	}
+
+	if err := res.GetResponseError(); err != nil {
+		// 处理微信返回错误信息
+		return nil, "", err
+	}
+	defer resp.Body.Close()
 
 	if resp.StatusCode > http.StatusNoContent {
 		return nil, "", errors.New(resp.Status)
@@ -181,7 +166,6 @@ func (w *wechatService) GetQRCode(scene string, page string, isHyaline bool, wid
 	if err != nil {
 		return nil, "", err
 	}
-	defer resp.Body.Close()
 	contentType := resp.Header.Get("Content-Type")
 	return f, contentType, err
 }

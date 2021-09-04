@@ -31,7 +31,12 @@ func GetQRCode(c *gin.Context) {
 		q.Width = 120
 	}
 
-	body, contentType, err := wechatService.GetQRCode(q.Scene, q.Page, q.IsHyaline, q.Width)
+	body, contentType, err := wechatService.GetQRCode(
+		q.Scene,
+		q.Page,
+		q.IsHyaline,
+		q.Width,
+	)
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, errorResponse{
