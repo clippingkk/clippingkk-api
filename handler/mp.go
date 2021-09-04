@@ -8,6 +8,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/gin-gonic/gin"
 	"github.com/medivhzhan/weapp/v3"
+	"github.com/sirupsen/logrus"
 )
 
 var wechatService = model.NewWechatService()
@@ -43,7 +44,15 @@ func GetQRCode(c *gin.Context) {
 	}
 	if q.Color != "" {
 		r := regexp.MustCompile(`rgb\( *(\d{1,3}), *(\d{1,3}), *(\d{1,3})\)`)
-		result := r.FindStringSubmatch(q.Color)
+		colorStr, err := url.QueryUnescape(q.Color)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, errorResponse{
+				ErrorCode:    http.StatusInternalServerError,
+				ErrorMessage: err.Error(),
+			})
+			return
+		}
+		result := r.FindStringSubmatch(colorStr)
 		if len(result) != 4 {
 			c.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{
 				ErrorCode:    http.StatusBadRequest,
@@ -51,6 +60,7 @@ func GetQRCode(c *gin.Context) {
 			})
 			return
 		}
+		logrus.Infoln("mp qrcode.color: ", q.Color, result)
 
 		qrcodeColor = weapp.Color{
 			R: result[1],
