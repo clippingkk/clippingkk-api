@@ -67,9 +67,9 @@ func xAuthBasic(c *gin.Context) {
 
 	// 过期则失败
 	if createdAt.Add(5 * time.Minute).Before(time.Now()) {
-		c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
-			ErrorCode:    http.StatusUnauthorized,
-			ErrorMessage: err.Error(),
+		c.AbortWithStatusJSON(http.StatusForbidden, errorResponse{
+			ErrorCode:    http.StatusForbidden,
+			ErrorMessage: "expired",
 		})
 		return
 	}
