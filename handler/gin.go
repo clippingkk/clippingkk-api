@@ -65,7 +65,9 @@ func SetupGinRoutes() *gin.Engine {
 	h := gin.Default()
 	h.Use(nrgin.Middleware(app))
 	h.Use(otelgin.Middleware("clippingkk"))
-	h.Use(sentrygin.New(sentrygin.Options{}))
+	h.Use(sentrygin.New(sentrygin.Options{
+		Repanic: true,
+	}))
 	h.Use(cors.New(cors.Config{
 		AllowOrigins: []string{
 			"http://localhost:1234",

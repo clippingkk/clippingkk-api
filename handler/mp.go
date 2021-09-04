@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"net/url"
 	"regexp"
 
 	"github.com/clippingkk/clippingkk-api/model"
@@ -58,9 +59,18 @@ func GetQRCode(c *gin.Context) {
 		}
 	}
 
+	page, err := url.QueryUnescape(q.Page)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, errorResponse{
+			ErrorCode:    http.StatusInternalServerError,
+			ErrorMessage: err.Error(),
+		})
+		return
+	}
+
 	body, contentType, err := wechatService.GetQRCode(
 		q.Scene,
-		q.Page,
+		page,
 		q.IsHyaline,
 		q.Width,
 		qrcodeColor,
