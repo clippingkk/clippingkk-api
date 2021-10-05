@@ -12,9 +12,17 @@ type AnalysisDataItem {
   count: Int!
 }
 
+type UserAnalysisTimelineRow {
+  bookDoubanID: String!
+  clippingsCount: Int!
+  startAt: String!
+  lastAt: String!
+}
+
 type UserAnalysis {
   # 最近一年的数据
   monthly: [AnalysisDataItem!]!
+  timelineLastYear: [UserAnalysisTimelineRow!]!
 }
 
 type User {
