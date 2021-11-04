@@ -2,6 +2,7 @@ package schema
 
 import (
 	"context"
+	"errors"
 
 	"github.com/clippingkk/clippingkk-api/model"
 )
@@ -20,6 +21,11 @@ type searchResponse struct {
 func (QueryResolver) Search(ctx context.Context, args searchArgs) (searchResponse, error) {
 	userID := ctx.Value("userId").(int)
 	resp := searchResponse{}
+
+	// 未登录
+	if userID == 0 {
+		return resp, errors.New("unauthorized")
+	}
 
 	// TODO: respect args later
 	cs, err := (&model.Clipping{}).FindContentLike(args.Query, userID)
