@@ -17,18 +17,22 @@ type reportYearlyResponse struct {
 }
 
 type reportYearlyArgs struct {
-	Year int32
-	Uid  int32
+	Year   int32
+	Uid    int32
+	Domain *string
 }
 
-func (QueryResolver) ReportYearly(ctx context.Context, args reportYearlyArgs) (reportYearlyResponse, error) {
+func (QueryResolver) ReportYearly(ctx context.Context, args reportYearlyArgs) (result reportYearlyResponse, err error) {
 	user := &model.User{
 		ID: int(args.Uid),
 	}
 
-	result := reportYearlyResponse{}
-
-	err := user.FetchByID()
+	if args.Domain != nil {
+		user.Domain = *args.Domain
+		err = user.FetchByDomain()
+	} else {
+		err = user.FetchByID()
+	}
 
 	if err != nil {
 		return result, err

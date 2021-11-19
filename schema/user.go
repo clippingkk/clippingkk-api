@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
@@ -31,6 +32,7 @@ type updateUserProfileArgs struct {
 	Name   *string
 	Avatar *string
 	Bio    *string
+	Domain *string
 }
 
 func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfileArgs) (userResponse, error) {
@@ -46,6 +48,11 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 
 	if err := u.LoadByID(u.ID); err != nil {
 		return response, err
+	}
+
+	// 域名职能改一次
+	if args.Domain != nil && u.Domain != "" {
+		return response, errors.New("domain already changed")
 	}
 
 	if args.Avatar != nil {
@@ -72,7 +79,20 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 		newName = *args.Name
 	}
 
-	err := u.Update(newName, args.Avatar, args.Bio, nil)
+	if args.Domain != nil {
+		if err := isDomainValid(*args.Domain); err != nil {
+			return response, err
+		}
+		exist, err := model.EntClient.User.Query().Where(user.Domain(*args.Domain)).Exist(ctx)
+		if err != nil {
+			return response, err
+		}
+		if exist {
+			return response, errors.New("domain exist, change another one")
+		}
+	}
+
+	err := u.Update(newName, args.Avatar, args.Bio, nil, args.Domain)
 	if err != nil {
 		return response, err
 	}
@@ -208,7 +228,7 @@ func (QueryResolver) ResetPassword(ctx context.Context, args resetPasswordArgs) 
 	resp.requestUserID = -1
 
 	pwd := utils.Sha256Encode(args.Password)
-	if err := u.Update("", nil, nil, &pwd); err != nil {
+	if err := u.Update("", nil, nil, &pwd, nil); err != nil {
 		return resp, err
 	}
 	return resp, nil

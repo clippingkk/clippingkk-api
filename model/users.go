@@ -24,6 +24,7 @@ type User struct {
 	Avatar    string     `json:"avatar" db:"avatar"`
 	Checked   bool       `json:"checked" db:"checked"`
 	Bio       string     `json:"bio" db:"bio"`
+	Domain    string     `json:"domain" db:"domain"`
 	CreatedAt time.Time  `json:"createdAt" gorm:"column:created_at"`
 	UpdatedAt time.Time  `json:"updatedAt" gorm:"column:updated_at"`
 	DeletedAt *time.Time `json:"deletedAt" gorm:"column:deleted_at"`
@@ -47,6 +48,9 @@ type UserService interface {
 
 func (u *User) FetchByID() error {
 	return conn.Where("id = ?", u.ID).Find(u).Error
+}
+func (u *User) FetchByDomain() error {
+	return conn.Where("domain = ?", u.Domain).Find(u).Error
 }
 
 type userService struct {
@@ -241,6 +245,7 @@ func (u *User) FromEnt(eu *ent.User) {
 	u.Bio = eu.Bio
 	u.CreatedAt = eu.CreatedAt
 	u.UpdatedAt = eu.UpdatedAt
+	u.Domain = eu.Domain
 	// TODO:
 	// DeletedAt *time.Time `json:"deletedAt" gorm:"column:deleted_at"`
 	// WechatOpenid string `json:"wechatOpenid" gorm:"-"`
@@ -260,7 +265,7 @@ func (u *User) UnbindByEmail() error {
 
 	return nil
 }
-func (u *User) Update(newName string, avatar, bio, pwd *string) error {
+func (u *User) Update(newName string, avatar, bio, pwd, domain *string) error {
 	updateValues := map[string]interface{}{}
 	if avatar != nil {
 		updateValues["avatar"] = *avatar

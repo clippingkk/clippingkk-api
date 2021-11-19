@@ -31,6 +31,8 @@ func (User) Fields() []ent.Field {
 		field.String("avatar").Default(""),
 		field.Bool("checked"),
 		field.String("bio").Default(""),
+		// unique by login
+		field.String("domain").Default(""),
 
 		field.Time("created_at").
 			Default(time.Now).

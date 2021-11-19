@@ -29,6 +29,7 @@ type User {
   updatedAt: String!
   wechatOpenid: String!
   appleUnique: String!
+  domain: String!
   bio: String!
 
   recents: [Clipping!]!

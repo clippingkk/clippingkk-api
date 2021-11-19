@@ -57,7 +57,7 @@ type Query {
   books(uid: Int, pagination: PaginationLegacy): [Book!]!
   book(id: Int!, pagination: PaginationLegacy, uid: Int): Book!
   public(limit: Int): PublicData!
-  me(id: Int!): User!
+  me(id: Int!, domain: String): User!
   clipping(id: Int!, pagination: Pagination): Clipping!
   clippings(ids: [Int!]!): [Clipping!]!
 
@@ -65,8 +65,9 @@ type Query {
   wechatBindKey(): String!
   adminDashboard(pagination: PaginationLegacy!): AdminDashboard!
 
-  reportYearly(year: Int!, uid: Int!): ReportYearly!
+  reportYearly(year: Int!, uid: Int!, domain: String): ReportYearly!
   search(query: String!, type: SearchType, scope: SearchScope): SearchResult!
+  domainAvailable(q: String!): Boolean!
 }
 
 type Mutation {
@@ -83,7 +84,8 @@ type Mutation {
   updateUserProfile(
     name: String,
     avatar: String,
-    bio: String
+    bio: String,
+    domain: String
   ): User!
   follow(targetUserID: Int!): Boolean!
   unfollow(targetUserID: Int!): Boolean!

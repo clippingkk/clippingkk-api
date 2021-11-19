@@ -242,7 +242,8 @@ type mpAuthArgs struct {
 }
 
 type meArgs struct {
-	ID int32
+	ID     int32
+	Domain *string
 }
 
 func isRequesterMe(ctx context.Context, id int) bool {
@@ -250,21 +251,26 @@ func isRequesterMe(ctx context.Context, id int) bool {
 	return userID == id
 }
 
-func (QueryResolver) Me(ctx context.Context, args meArgs) (userResponse, error) {
-	resp := userResponse{}
-
+func (QueryResolver) Me(ctx context.Context, args meArgs) (resp userResponse, err error) {
 	u := model.User{ID: int(args.ID)}
-	err := u.FetchByID()
+
+	if args.Domain != nil {
+		u.Domain = *args.Domain
+		err = u.FetchByDomain()
+	} else {
+		err = u.FetchByID()
+	}
 
 	if err != nil {
-		return resp, err
+		return
 	}
 	if !u.Checked {
-		return resp, errors.New("please check email to finish signup")
+		err = errors.New("please check email to finish signup")
+		return
 	}
 
 	resp.user = u
-	resp.requestUserID = int(args.ID)
+	resp.requestUserID = u.ID
 	return resp, nil
 }
 
@@ -301,6 +307,10 @@ func (u userResponse) Avatar() string {
 
 func (u userResponse) Bio() string {
 	return u.user.Bio
+}
+
+func (u userResponse) Domain() string {
+	return u.user.Domain
 }
 
 func (u userResponse) Checked() bool {
