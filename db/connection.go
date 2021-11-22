@@ -41,6 +41,7 @@ func InitDB() *sqlx.DB {
 
 	DB = db
 	logrus.Println("DB connected")
+
 	return db
 }
 

@@ -24,7 +24,7 @@ type Tabler interface {
 	TableName() string
 }
 
-func init() {
+func InitDB() {
 	dburl := os.Getenv("DB_URL")
 
 	if dburl == "" {

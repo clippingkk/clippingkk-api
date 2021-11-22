@@ -26,6 +26,7 @@ type bookTestSuite struct {
 
 func (suite *bookTestSuite) SetupSuite() {
 	db.InitRedis()
+	model.InitDB()
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()

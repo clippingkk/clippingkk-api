@@ -21,6 +21,7 @@ func (suite *userTestSuite) SetupSuite() {
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()
+	model.InitDB()
 	InitService("")
 
 	user := &model.User{

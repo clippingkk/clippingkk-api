@@ -6,6 +6,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/mocks"
+	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/issue9/assert"
 	"github.com/stretchr/testify/suite"
@@ -19,6 +20,7 @@ type authTestSuite struct {
 
 func (suite *authTestSuite) SetupSuite() {
 	db.InitRedis()
+	model.InitDB()
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()

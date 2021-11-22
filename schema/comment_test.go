@@ -24,6 +24,7 @@ func (suite *commentsTestSuite) SetupSuite() {
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()
+	model.InitDB()
 	ws := &mocks.WechatService{}
 
 	ws.On("MsgCheck", mock.Anything).Return(true, nil)

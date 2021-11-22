@@ -26,6 +26,7 @@ func (suite *reportTestSuite) SetupSuite() {
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()
+	model.InitDB()
 	ws := &mocks.WechatService{}
 
 	suite.uid = rand.Intn(1 << 10)

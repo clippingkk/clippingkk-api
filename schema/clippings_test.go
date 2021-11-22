@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/issue9/assert"
 	"github.com/stretchr/testify/suite"
@@ -23,6 +24,7 @@ func (suite *clippingsTestSuite) SetupSuite() {
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
 	db.InitDB()
+	model.InitDB()
 	InitService("")
 
 	suite.c1Content = randString(92)

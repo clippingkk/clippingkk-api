@@ -41,6 +41,7 @@ func main() {
 	uptrace.ConfigureOpentelemetry(uptraceOptions...)
 	db.InitRedis()
 	db.InitDB()
+	model.InitDB()
 	logrus.SetReportCaller(true)
 
 	sentryEnv := "debug"
