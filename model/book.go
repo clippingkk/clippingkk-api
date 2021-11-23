@@ -296,7 +296,9 @@ func (b bookService) GetNoImages() (result []string, err error) {
 
 func FetchBookIDBy(userID int, limit int, offset int) ([]string, error) {
 	bookIDs := make([]string, 0)
-	err := conn.Model(&Clipping{}).Distinct("book_id").
+	err := conn.
+		Model(&Clipping{}).
+		Distinct("book_id").
 		Where("book_id != ?", "").
 		Where("book_id != ?", "0").
 		Where("created_by = ?", userID).
