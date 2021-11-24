@@ -280,6 +280,9 @@ func (u *User) Update(newName string, avatar, bio, pwd, domain *string) error {
 	if pwd != nil {
 		updateValues["pwd"] = *pwd
 	}
+	if domain != nil {
+		updateValues["domain"] = domain
+	}
 
 	return conn.Model(u).Where("id = ?", u.ID).UpdateColumns(updateValues).Error
 }

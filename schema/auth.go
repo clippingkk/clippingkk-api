@@ -252,12 +252,12 @@ func isRequesterMe(ctx context.Context, id int) bool {
 }
 
 func (QueryResolver) Me(ctx context.Context, args meArgs) (resp userResponse, err error) {
-	u := model.User{ID: int(args.ID)}
-
+	u := model.User{}
 	if args.Domain != nil {
 		u.Domain = *args.Domain
 		err = u.FetchByDomain()
 	} else {
+		u.ID = int(args.ID)
 		err = u.FetchByID()
 	}
 
