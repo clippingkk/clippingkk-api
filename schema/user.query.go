@@ -3,25 +3,25 @@ package schema
 import (
 	"context"
 	"fmt"
-	"strconv"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/go-redis/cache/v8"
-	"github.com/sirupsen/logrus"
 )
 
 type userAnalysisTimelineRowResponse struct {
-	readingBookDoubanID int
-	bookClippingCount   int
-	readingStartAt      time.Time
-	lastReadingAt       time.Time
+	DoubanID string
+	FirstRow ent.Clipping
+	LastRow  ent.Clipping
+	Count    int
 }
 
 func (u userAnalysis) TimelineLastYear(ctx context.Context) (result []userAnalysisTimelineRowResponse, err error) {
-	cacheKey := fmt.Sprintf("app:%d:analysis", u.user.ID)
+	cacheKey := fmt.Sprintf("app:%d:analysis:%d", u.user.ID, time.Now().Year())
 	db.Cache.Get(ctx, cacheKey, &result)
 	if len(result) > 0 {
 		return
@@ -32,21 +32,54 @@ func (u userAnalysis) TimelineLastYear(ctx context.Context) (result []userAnalys
 		Clipping.
 		Query().
 		Where(clipping.BookIdNotIn("", "0")).
-		// TODO:
-		// created_at between now() - interval '2 year' and now()
-		// Where(func(s *sql.Selector) {
-		// 	s.Where(sql.Expr("%s BETWEEN %s"))
-		// }).
+		Where(func(s *sql.Selector) {
+			s.Where(
+				sql.ExprP(
+					fmt.Sprintf(
+						"%s BETWEEN %s AND %s", clipping.FieldCreatedAt, "now() - interval '2 year'", "now()"),
+				),
+			)
+		}).
 		GroupBy(clipping.FieldBookId).
 		Strings(ctx)
 	if err != nil {
 		return
 	}
 
-	logrus.Println(bookIDs)
-	// TODO:
-	// get the first and last clipping of book
-	// and put into result
+	for _, bid := range bookIDs {
+		firstRow, err := model.
+			EntClient.
+			Clipping.
+			Query().
+			Order(ent.Asc(clipping.FieldCreatedAt)).
+			First(ctx)
+		if err != nil {
+			return result, err
+		}
+		lastRow, err := model.
+			EntClient.
+			Clipping.
+			Query().
+			Order(ent.Desc(clipping.FieldCreatedAt)).
+			First(ctx)
+		if err != nil {
+			return result, err
+		}
+		count, err := model.
+			EntClient.
+			Clipping.
+			Query().
+			Count(ctx)
+		if err != nil {
+			return result, err
+		}
+		result = append(result, userAnalysisTimelineRowResponse{
+			DoubanID: bid,
+			FirstRow: *firstRow,
+			LastRow:  *lastRow,
+			Count:    count,
+		})
+	}
 
 	go db.Cache.Set(&cache.Item{
 		Ctx:   ctx,
@@ -58,14 +91,14 @@ func (u userAnalysis) TimelineLastYear(ctx context.Context) (result []userAnalys
 }
 
 func (u userAnalysisTimelineRowResponse) BookDoubanID() string {
-	return strconv.Itoa(u.readingBookDoubanID)
+	return u.DoubanID
 }
 func (u userAnalysisTimelineRowResponse) ClippingsCount() int32 {
-	return int32(u.bookClippingCount)
+	return int32(u.Count)
 }
 func (u userAnalysisTimelineRowResponse) StartAt() string {
-	return u.readingStartAt.Format(time.RFC3339)
+	return u.FirstRow.CreatedAt.Format(time.RFC3339)
 }
 func (u userAnalysisTimelineRowResponse) LastAt() string {
-	return u.lastReadingAt.Format(time.RFC3339)
+	return u.LastRow.CreatedAt.Format(time.RFC3339)
 }
