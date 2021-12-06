@@ -23,11 +23,6 @@ type userAnalysis struct {
 	requestuserID int
 }
 
-//   updateUserProfile(
-//     avatar: String,
-//     bio: String
-//   ): User!
-
 type updateUserProfileArgs struct {
 	Name   *string
 	Avatar *string
