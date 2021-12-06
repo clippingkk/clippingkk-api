@@ -3,20 +3,21 @@ package schema
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/go-redis/cache/v8"
+	"github.com/sirupsen/logrus"
 )
 
 type userAnalysisTimelineRowResponse struct {
-	ReadingBookDoubanID int
-	BookClippingCount   int
-	ReadingStartAt      time.Time
-	LastReadingAt       time.Time
+	readingBookDoubanID int
+	bookClippingCount   int
+	readingStartAt      time.Time
+	lastReadingAt       time.Time
 }
 
 func (u userAnalysis) TimelineLastYear(ctx context.Context) (result []userAnalysisTimelineRowResponse, err error) {
@@ -33,15 +34,16 @@ func (u userAnalysis) TimelineLastYear(ctx context.Context) (result []userAnalys
 		Where(clipping.BookIdNotIn("", "0")).
 		// TODO:
 		// created_at between now() - interval '2 year' and now()
-		Where(func(s *sql.Selector) {
-			s.Where(sql.Expr("%s BETWEEN "))
-		}).
+		// Where(func(s *sql.Selector) {
+		// 	s.Where(sql.Expr("%s BETWEEN %s"))
+		// }).
 		GroupBy(clipping.FieldBookId).
 		Strings(ctx)
 	if err != nil {
 		return
 	}
 
+	logrus.Println(bookIDs)
 	// TODO:
 	// get the first and last clipping of book
 	// and put into result
@@ -53,4 +55,17 @@ func (u userAnalysis) TimelineLastYear(ctx context.Context) (result []userAnalys
 		TTL:   time.Hour * 24,
 	})
 	return
+}
+
+func (u userAnalysisTimelineRowResponse) BookDoubanID() string {
+	return strconv.Itoa(u.readingBookDoubanID)
+}
+func (u userAnalysisTimelineRowResponse) ClippingsCount() int32 {
+	return int32(u.bookClippingCount)
+}
+func (u userAnalysisTimelineRowResponse) StartAt() string {
+	return u.readingStartAt.Format(time.RFC3339)
+}
+func (u userAnalysisTimelineRowResponse) LastAt() string {
+	return u.lastReadingAt.Format(time.RFC3339)
 }
