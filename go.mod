@@ -26,7 +26,6 @@ require (
 	github.com/golang-jwt/jwt v3.2.2+incompatible // indirect
 	github.com/google/go-github v17.0.0+incompatible
 	github.com/google/go-querystring v1.1.0 // indirect
-	github.com/gookit/color v1.5.0 // indirect
 	github.com/gorilla/feeds v1.1.1
 	github.com/graph-gophers/graphql-go v1.2.0
 	github.com/issue9/assert v1.5.0
@@ -42,7 +41,6 @@ require (
 	github.com/newrelic/go-agent/v3/integrations/nrgraphgophers v1.0.1
 	github.com/newrelic/go-agent/v3/integrations/nrlogrus v1.0.1
 	github.com/opentracing/opentracing-go v1.2.0 // indirect
-	github.com/qiniu/api.v7/v7 v7.8.2
 	github.com/sirupsen/logrus v1.8.1
 	github.com/stretchr/objx v0.3.0 // indirect
 	github.com/stretchr/testify v1.7.0
@@ -66,6 +64,8 @@ require (
 	gorm.io/driver/postgres v1.2.2
 	gorm.io/gorm v1.22.3
 )
+
+require github.com/qiniu/go-sdk/v7 v7.11.0
 
 require (
 	github.com/bitly/go-simplejson v0.5.0 // indirect
@@ -101,7 +101,6 @@ require (
 	github.com/ugorji/go/codec v1.2.6 // indirect
 	github.com/vmihailenco/msgpack/v5 v5.3.5 // indirect
 	github.com/vmihailenco/tagparser/v2 v2.0.0 // indirect
-	github.com/xo/terminfo v0.0.0-20210125001918-ca9a967f8778 // indirect
 	go.opentelemetry.io/contrib/instrumentation/runtime v0.27.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlpmetric v0.25.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v0.25.0 // indirect
