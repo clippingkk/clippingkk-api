@@ -25,7 +25,7 @@ func (QueryResolver) FeaturedClippings(ctx context.Context, args featuredClippin
 
 	result, err := model.EntClient.Clipping.
 		Query().
-		Where(clipping.IDLTE(lastID)).
+		Where(clipping.IDLT(lastID)).
 		Where(clipping.Visible(true)).
 		Order(ent.Desc(clipping.FieldID)).
 		Limit(limit).
