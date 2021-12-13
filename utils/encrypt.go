@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
 	jwt "github.com/dgrijalva/jwt-go"
@@ -14,6 +15,10 @@ import (
 
 type JWTContent struct {
 	ID int
+}
+type CKStandardClaims struct {
+	Id string `json:"id"`
+	jwt.StandardClaims
 }
 
 func Sha256Encode(pwd string) string {
@@ -23,9 +28,14 @@ func Sha256Encode(pwd string) string {
 }
 
 // TokenGenerator will generator a jwt by user id
-func TokenGenerator(id int) (string, error) {
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"id": strconv.Itoa(id),
+func TokenGenerator(id int, expireAt time.Time) (string, error) {
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, CKStandardClaims{
+		strconv.Itoa(id),
+		jwt.StandardClaims{
+			ExpiresAt: expireAt.Unix(),
+			IssuedAt:  time.Now().Unix(),
+			Issuer:    "ck-server@" + commitID,
+		},
 	})
 
 	return token.SignedString([]byte(config.JWTSecret))

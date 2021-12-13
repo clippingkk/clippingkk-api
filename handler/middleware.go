@@ -74,7 +74,7 @@ func xAuthBasic(c *gin.Context) {
 		return
 	}
 
-	token, err := utils.TokenGenerator(authResponse.ID)
+	token, err := utils.TokenGenerator(authResponse.ID, time.Now().Add(time.Hour))
 	if err != nil {
 		c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
 			ErrorCode:    http.StatusUnauthorized,

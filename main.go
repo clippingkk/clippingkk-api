@@ -13,6 +13,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/handler"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/schema"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/evalphobia/logrus_sentry"
 	"github.com/getsentry/sentry-go"
@@ -37,8 +38,8 @@ func main() {
 			uptrace.WithTracingDisabled(),
 		)
 	}
-
 	uptrace.ConfigureOpentelemetry(uptraceOptions...)
+	utils.Setup(GitCommit)
 	db.InitRedis()
 	db.InitDB()
 	model.InitDB()

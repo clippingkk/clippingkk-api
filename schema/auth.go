@@ -275,7 +275,8 @@ func (QueryResolver) Me(ctx context.Context, args meArgs) (resp userResponse, er
 }
 
 func (a authResponse) Token() string {
-	token, _ := utils.TokenGenerator(a.user.ID)
+	expireAt := time.Now().Add(time.Hour * 24 * 180)
+	token, _ := utils.TokenGenerator(a.user.ID, expireAt)
 	return token
 }
 func (a authResponse) User() userResponse {
