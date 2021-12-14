@@ -112,6 +112,9 @@ type toggleClippingVisibleArgs struct {
 
 func (QueryResolver) ToggleClippingVisible(ctx context.Context, args toggleClippingVisibleArgs) ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)
+	if err := ensureLoggedIn(ctx); err != nil {
+		return res, err
+	}
 	userID := ctx.Value("userId").(int)
 
 	for _, id := range args.IDs {
@@ -154,6 +157,9 @@ func getPerviousBookID(ctx context.Context, item clippingInput) (string, error) 
 func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsArgs) ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)
 	userID := ctx.Value("userId").(int)
+	if err := ensureLoggedIn(ctx); err != nil {
+		return res, err
+	}
 
 	visible := true
 
@@ -222,6 +228,9 @@ type updateClippingBookId struct {
 
 func (QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippingBookId) (clippingResponse, error) {
 	res := clippingResponse{}
+	if err := ensureLoggedIn(ctx); err != nil {
+		return res, err
+	}
 	c := &model.Clipping{
 		ID: int(args.ClippingID),
 	}
