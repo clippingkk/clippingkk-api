@@ -294,9 +294,8 @@ func (b bookService) GetNoImages() (result []string, err error) {
 	return
 }
 
-func FetchBookIDBy(userID int, limit int, offset int) ([]string, error) {
-	bookIDs := make([]string, 0)
-	err := conn.
+func FetchBookIDBy(userID, limit, offset int) (bookIDs []string, err error) {
+	err = conn.
 		Model(&Clipping{}).
 		Distinct("book_id").
 		Where("book_id != ?", "").
@@ -306,8 +305,26 @@ func FetchBookIDBy(userID int, limit int, offset int) ([]string, error) {
 		Offset(offset).
 		Pluck("book_id", &bookIDs).
 		Error
+	return
+}
 
-	return bookIDs, err
+type bookIDWithLastTime struct {
+	BookID string    `gorm:"column:book_id"`
+	LastAt time.Time `gorm:"column:last_at"`
+}
+
+func FetchBookIDWithLastTimeBy(userID int) (result []bookIDWithLastTime, err error) {
+	err = conn.
+		Model(&Clipping{}).
+		Distinct("book_id").
+		Where("book_id != ?", "").
+		Where("book_id != ?", "0").
+		Where("created_by = ?", userID).
+		Group("book_id").
+		Select("book_id, created_at").
+		Find(&result).
+		Error
+	return
 }
 
 func FetchClippingsCountByBook(userID int, doubanBookID string, visible *bool) (int, error) {

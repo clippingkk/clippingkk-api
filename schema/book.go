@@ -3,15 +3,18 @@ package schema
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math/rand"
 	"strconv"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/go-redis/redis/v8"
 )
 
 type book struct {
@@ -85,11 +88,13 @@ func (QueryResolver) Book(ctx context.Context, args bookArgs) (bookResponse, err
 	res.limit = int(args.Pagination.Limit)
 	res.offset = int(args.Pagination.Offset)
 	return res, nil
-
 }
-func (QueryResolver) Books(ctx context.Context, args booksArgs) ([]bookResponse, error) {
-	result := make([]bookResponse, 0)
 
+func getBooksZSetKey(uid int) string {
+	return fmt.Sprintf("app:%d:books", uid)
+}
+
+func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookResponse, err error) {
 	if args.Pagination == nil {
 		return result, errors.New("params must be setted")
 	}
@@ -99,14 +104,47 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) ([]bookResponse,
 	if args.UID != nil {
 		userID = int(*args.UID)
 	}
+	var allDoubanIDs []string
+	// read from redis zset
+	cachedKey := getBooksZSetKey(userID)
+	allDoubanIDs, err = db.Redis.ZRevRangeByScore(ctx, cachedKey, &redis.ZRangeBy{}).Result()
+	if err != nil && !errors.Is(err, redis.Nil) {
+		return
+	}
+	if len(allDoubanIDs) == 0 {
+		bookIdsWithLastTime, err := model.FetchBookIDWithLastTimeBy(userID)
+		if err != nil {
+			return result, err
+		}
 
-	doubanIDs, err := model.FetchBookIDBy(userID, int(args.Pagination.Limit), int(args.Pagination.Offset))
+		var zset []*redis.Z
+
+		for _, x := range bookIdsWithLastTime {
+			allDoubanIDs = append(allDoubanIDs, x.BookID)
+			zset = append(zset, &redis.Z{
+				Score:  float64(x.LastAt.Unix()),
+				Member: x.BookID,
+			})
+		}
+
+		err = db.Redis.ZAdd(ctx, cachedKey).Err()
+		if err != nil {
+			return result, err
+		}
+	}
 
 	if err != nil {
 		return result, err
 	}
+	if len(allDoubanIDs) >= 0 {
+		if len(cachedKey) < int(args.Pagination.Offset)+int(args.Pagination.Limit) {
+			err = errors.New("out of range")
+			return
+		}
+		allDoubanIDs = allDoubanIDs[args.Pagination.Offset : args.Pagination.Offset+args.Pagination.Limit]
+	}
 
-	for _, id := range doubanIDs {
+	for _, id := range allDoubanIDs {
 		result = append(result, bookResponse{
 			doubanID: id,
 			userID:   userID,
