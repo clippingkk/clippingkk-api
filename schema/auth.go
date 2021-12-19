@@ -2,6 +2,7 @@ package schema
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"strings"
@@ -469,4 +470,37 @@ func (u userResponse) ClippingsCount() (int32, error) {
 	}
 
 	return int32(count), nil
+}
+
+type claimAPIKeyArgs struct {
+	Token string
+}
+
+func (QueryResolver) ClaimAPIKey(ctx context.Context, args claimAPIKeyArgs) (string, error) {
+	if err := ensureLoggedIn(ctx); err != nil {
+		return "", err
+	}
+	content, err := utils.TokenParser(args.Token)
+
+	if err != nil {
+		return "", err
+	}
+
+	userID := ctx.Value("userId").(int)
+	if userID != content.ID {
+		return "", errors.New("Not your token")
+	}
+
+	key := utils.GetKeyFromUserEmail(config.WECHAT_SECRET)
+	result, err := utils.Encrypt(
+		key,
+		[]byte(base64.StdEncoding.EncodeToString([]byte(args.Token))),
+	)
+
+	if err != nil {
+		return "", err
+	}
+
+	encryptedData := base64.StdEncoding.EncodeToString(result)
+	return encryptedData, nil
 }

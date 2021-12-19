@@ -12,6 +12,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
@@ -86,8 +87,8 @@ func (*QueryResolver) WechatBindKey(ctx context.Context) (string, error) {
 		return "", err
 	}
 
-	key := getKeyFromUserEmail(config.WECHAT_SECRET)
-	result, err := encrypt(
+	key := utils.GetKeyFromUserEmail(config.WECHAT_SECRET)
+	result, err := utils.Encrypt(
 		key,
 		[]byte(base64.StdEncoding.EncodeToString([]byte(strconv.Itoa(userID)))),
 	)
@@ -104,9 +105,8 @@ type wechatBindByKeyArgs struct {
 	Key string
 }
 
-func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyArgs) (authResponse, error) {
+func (QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyArgs) (authResponse, error) {
 	// distribute lock here
-
 	res := authResponse{}
 	// 当前用小程序登录的用户的 userId，之后要被删掉的
 	userID := ctx.Value("userId").(int)
@@ -133,7 +133,7 @@ func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyA
 		return res, nil
 	}
 
-	key := getKeyFromUserEmail(config.WECHAT_SECRET)
+	key := utils.GetKeyFromUserEmail(config.WECHAT_SECRET)
 	d, err := base64.
 		StdEncoding.
 		DecodeString(args.Key)
@@ -142,7 +142,7 @@ func (*QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyA
 		return res, err
 	}
 
-	r, err := decrypt(key, d)
+	r, err := utils.Decrypt(key, d)
 
 	if err != nil {
 		return res, err

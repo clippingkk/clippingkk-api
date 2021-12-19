@@ -2,12 +2,14 @@ package handler
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
@@ -94,18 +96,7 @@ func normalAuthMiddleware(c *gin.Context) {
 
 	userID := 0
 
-	if len(authorizationValues) == 2 {
-		token := authorizationValues[1]
-		content, err := utils.TokenParser(token)
-		if err != nil {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
-				ErrorCode:    http.StatusUnauthorized,
-				ErrorMessage: err.Error(),
-			})
-			return
-		}
-		userID = content.ID
-	} else {
+	if len(authorizationValues) != 2 {
 		c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
 			ErrorCode:    http.StatusUnauthorized,
 			ErrorMessage: "unauthorized",
@@ -113,6 +104,54 @@ func normalAuthMiddleware(c *gin.Context) {
 		return
 	}
 
+	token := authorizationValues[1]
+
+	if authorizationValues[0] == "X-CLI" {
+		cliToken, err := decodeUidFromCliRequest(token)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
+				ErrorCode:    http.StatusUnauthorized,
+				ErrorMessage: err.Error(),
+			})
+			return
+		}
+		token = cliToken
+	}
+
+	content, err := utils.TokenParser(token)
+	if err != nil {
+		c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
+			ErrorCode:    http.StatusUnauthorized,
+			ErrorMessage: err.Error(),
+		})
+		return
+	}
+	userID = content.ID
+
 	c.Set("userId", userID)
 	c.Next()
+}
+
+// claim by claimPublicAPIKey
+func decodeUidFromCliRequest(str string) (string, error) {
+	key := utils.GetKeyFromUserEmail(config.WECHAT_SECRET)
+	d, err := base64.
+		StdEncoding.
+		DecodeString(str)
+
+	if err != nil {
+		return "", err
+	}
+
+	r, err := utils.Decrypt(key, d)
+
+	if err != nil {
+		return "", err
+	}
+
+	encryptedBase64edData := strings.Trim(string(r), " ")
+	tokenStr, err := base64.
+		StdEncoding.
+		DecodeString(encryptedBase64edData)
+	return string(tokenStr), err
 }

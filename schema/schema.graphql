@@ -104,4 +104,7 @@ type Mutation {
   authByPhone(phone: String!, code: String!): AuthResponse!
   createWebHook(step: WebHookStep!, hookUrl: String!): WebHookItem!
   deleteWebHook(id: Int!): Boolean!
+
+  # the api followed by jwt token
+  claimAPIKey(token: String!): String!
 }
