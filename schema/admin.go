@@ -17,7 +17,7 @@ type uncheckedBook struct {
 	title string
 }
 
-func (_ *QueryResolver) AdminDashboard(ctx context.Context, args adminDashboardArgs) (adminDashboardResponse, error) {
+func (QueryResolver) AdminDashboard(ctx context.Context, args adminDashboardArgs) (adminDashboardResponse, error) {
 
 	if !isAdmin(ctx) {
 		return adminDashboardResponse{}, errors.New("not admin")

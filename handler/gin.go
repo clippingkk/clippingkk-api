@@ -124,6 +124,7 @@ func SetupGinRoutes() *gin.Engine {
 		err := c.Bind(&params)
 		span.End()
 		if err != nil {
+			sentry.CaptureException(err)
 			c.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{
 				ErrorCode:    http.StatusBadRequest,
 				ErrorMessage: err.Error(),
