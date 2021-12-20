@@ -298,8 +298,7 @@ func FetchBookIDBy(userID, limit, offset int) (bookIDs []string, err error) {
 	err = conn.
 		Model(&Clipping{}).
 		Distinct("book_id").
-		Where("book_id != ?", "").
-		Where("book_id != ?", "0").
+		Where("book_id NOT IN (?)", []string{"", "0"}).
 		Where("created_by = ?", userID).
 		Limit(limit).
 		Offset(offset).
@@ -310,18 +309,16 @@ func FetchBookIDBy(userID, limit, offset int) (bookIDs []string, err error) {
 
 type bookIDWithLastTime struct {
 	BookID string    `gorm:"column:book_id"`
-	LastAt time.Time `gorm:"column:last_at"`
+	LastAt time.Time `gorm:"column:created_at"`
 }
 
 func FetchBookIDWithLastTimeBy(userID int) (result []bookIDWithLastTime, err error) {
 	err = conn.
 		Model(&Clipping{}).
-		Distinct("book_id").
-		Where("book_id != ?", "").
-		Where("book_id != ?", "0").
+		Where("book_id NOT IN (?)", []string{"", "0"}).
 		Where("created_by = ?", userID).
-		Group("book_id").
-		Select("book_id, created_at").
+		Select("distinct on (book_id) book_id, created_at").
+		Order("book_id, created_at desc").
 		Find(&result).
 		Error
 	return

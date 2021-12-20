@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"sort"
 	"strconv"
 	"time"
 
@@ -107,7 +108,7 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 	var allDoubanIDs []string
 	// read from redis zset
 	cachedKey := getBooksZSetKey(userID)
-	allDoubanIDs, err = db.Redis.ZRevRangeByScore(ctx, cachedKey, &redis.ZRangeBy{}).Result()
+	allDoubanIDs, err = db.Redis.ZRevRange(ctx, cachedKey, 0, -1).Result()
 	if err != nil && !errors.Is(err, redis.Nil) {
 		return
 	}
@@ -116,9 +117,10 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 		if err != nil {
 			return result, err
 		}
-
+		sort.Slice(bookIdsWithLastTime, func(i, j int) bool {
+			return bookIdsWithLastTime[i].LastAt.After(bookIdsWithLastTime[j].LastAt)
+		})
 		var zset []*redis.Z
-
 		for _, x := range bookIdsWithLastTime {
 			allDoubanIDs = append(allDoubanIDs, x.BookID)
 			zset = append(zset, &redis.Z{
@@ -127,7 +129,7 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 			})
 		}
 
-		err = db.Redis.ZAdd(ctx, cachedKey).Err()
+		err = db.Redis.ZAdd(ctx, cachedKey, zset...).Err()
 		if err != nil {
 			return result, err
 		}
@@ -137,11 +139,17 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 		return result, err
 	}
 	if len(allDoubanIDs) >= 0 {
-		if len(cachedKey) < int(args.Pagination.Offset)+int(args.Pagination.Limit) {
-			err = errors.New("out of range")
+		maxIndex := int(args.Pagination.Offset) + int(args.Pagination.Limit)
+		if int(args.Pagination.Offset) > len(allDoubanIDs) {
 			return
 		}
-		allDoubanIDs = allDoubanIDs[args.Pagination.Offset : args.Pagination.Offset+args.Pagination.Limit]
+
+		// out of range
+		if maxIndex > len(allDoubanIDs) {
+			maxIndex = len(allDoubanIDs)
+		}
+
+		allDoubanIDs = allDoubanIDs[args.Pagination.Offset:maxIndex]
 	}
 
 	for _, id := range allDoubanIDs {

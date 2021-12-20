@@ -6,10 +6,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
@@ -217,6 +219,13 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 		clippingsDataset = append(clippingsDataset, c.clipping)
 	}
 	go onCreateClippingsHook(userID, clippingsDataset)
+	go func() {
+		err := db.Redis.Del(ctx, getBooksZSetKey(userID)).Err()
+		if err != nil {
+			logrus.Errorln(err)
+			sentry.CaptureException(err)
+		}
+	}()
 
 	return res, nil
 }
