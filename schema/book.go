@@ -117,6 +117,10 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 		if err != nil {
 			return result, err
 		}
+		// early return
+		if len(bookIdsWithLastTime) == 0 {
+			return result, nil
+		}
 		sort.Slice(bookIdsWithLastTime, func(i, j int) bool {
 			return bookIdsWithLastTime[i].LastAt.After(bookIdsWithLastTime[j].LastAt)
 		})
@@ -135,9 +139,6 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 		}
 	}
 
-	if err != nil {
-		return result, err
-	}
 	if len(allDoubanIDs) >= 0 {
 		maxIndex := int(args.Pagination.Offset) + int(args.Pagination.Limit)
 		if int(args.Pagination.Offset) > len(allDoubanIDs) {
