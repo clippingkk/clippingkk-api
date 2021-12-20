@@ -10,6 +10,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"github.com/getsentry/sentry-go"
 	sentrygin "github.com/getsentry/sentry-go/gin"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -139,7 +140,8 @@ func SetupGinRoutes() *gin.Engine {
 		responseJSON, err := json.Marshal(response)
 		if err != nil {
 			execSpan.RecordError(err)
-			c.JSON(http.StatusInternalServerError, errorResponse{
+			sentry.CaptureException(err)
+			c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
 				ErrorCode:    http.StatusInternalServerError,
 				ErrorMessage: err.Error(),
 			})
