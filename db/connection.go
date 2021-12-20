@@ -36,7 +36,6 @@ func InitDB() *sqlx.DB {
 	if err != nil {
 		logrus.Panicln(err)
 	}
-	logrus.Println(db)
 	// db.DB.SetMaxOpenConns(50)
 
 	DB = db

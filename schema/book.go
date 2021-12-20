@@ -3,15 +3,19 @@ package schema
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math/rand"
+	"sort"
 	"strconv"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/go-redis/redis/v8"
 )
 
 type book struct {
@@ -85,11 +89,13 @@ func (QueryResolver) Book(ctx context.Context, args bookArgs) (bookResponse, err
 	res.limit = int(args.Pagination.Limit)
 	res.offset = int(args.Pagination.Offset)
 	return res, nil
-
 }
-func (QueryResolver) Books(ctx context.Context, args booksArgs) ([]bookResponse, error) {
-	result := make([]bookResponse, 0)
 
+func getBooksZSetKey(uid int) string {
+	return fmt.Sprintf("app:%d:books", uid)
+}
+
+func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookResponse, err error) {
 	if args.Pagination == nil {
 		return result, errors.New("params must be setted")
 	}
@@ -99,14 +105,54 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) ([]bookResponse,
 	if args.UID != nil {
 		userID = int(*args.UID)
 	}
+	var allDoubanIDs []string
+	// read from redis zset
+	cachedKey := getBooksZSetKey(userID)
+	allDoubanIDs, err = db.Redis.ZRevRange(ctx, cachedKey, 0, -1).Result()
+	if err != nil && !errors.Is(err, redis.Nil) {
+		return
+	}
+	if len(allDoubanIDs) == 0 {
+		bookIdsWithLastTime, err := model.FetchBookIDWithLastTimeBy(userID)
+		if err != nil {
+			return result, err
+		}
+		sort.Slice(bookIdsWithLastTime, func(i, j int) bool {
+			return bookIdsWithLastTime[i].LastAt.After(bookIdsWithLastTime[j].LastAt)
+		})
+		var zset []*redis.Z
+		for _, x := range bookIdsWithLastTime {
+			allDoubanIDs = append(allDoubanIDs, x.BookID)
+			zset = append(zset, &redis.Z{
+				Score:  float64(x.LastAt.Unix()),
+				Member: x.BookID,
+			})
+		}
 
-	doubanIDs, err := model.FetchBookIDBy(userID, int(args.Pagination.Limit), int(args.Pagination.Offset))
+		err = db.Redis.ZAdd(ctx, cachedKey, zset...).Err()
+		if err != nil {
+			return result, err
+		}
+	}
 
 	if err != nil {
 		return result, err
 	}
+	if len(allDoubanIDs) >= 0 {
+		maxIndex := int(args.Pagination.Offset) + int(args.Pagination.Limit)
+		if int(args.Pagination.Offset) > len(allDoubanIDs) {
+			return
+		}
 
-	for _, id := range doubanIDs {
+		// out of range
+		if maxIndex > len(allDoubanIDs) {
+			maxIndex = len(allDoubanIDs)
+		}
+
+		allDoubanIDs = allDoubanIDs[args.Pagination.Offset:maxIndex]
+	}
+
+	for _, id := range allDoubanIDs {
 		result = append(result, bookResponse{
 			doubanID: id,
 			userID:   userID,
