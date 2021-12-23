@@ -306,18 +306,15 @@ func (u *User) FindNameLike(name string) (users []User, err error) {
 	return
 }
 
-func (u *User) ReportBookList(start, end time.Time) ([]string, error) {
-	result := make([]string, 0)
-
-	err := conn.
-		Model(&Clipping{}).
-		Where("created_by = ?", u.ID).
-		Where("created_at BETWEEN ? AND ?", start, end).
-		Group("book_id").
-		Select("book_id").
-		Find(&result).
-		Error
-	return result, err
+func (u *User) ReportBookList(start, end time.Time) (result []string, err error) {
+	resp, err := FetchBookIDWithLastTimeBy(u.ID, start, end)
+	if err != nil {
+		return
+	}
+	for _, x := range resp {
+		result = append(result, x.BookID)
+	}
+	return
 }
 
 func (u *User) RecentReadings(dur time.Duration) (result []string, err error) {

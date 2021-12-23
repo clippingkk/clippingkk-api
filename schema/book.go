@@ -113,7 +113,11 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 		return
 	}
 	if len(allDoubanIDs) == 0 {
-		bookIdsWithLastTime, err := model.FetchBookIDWithLastTimeBy(userID)
+		bookIdsWithLastTime, err := model.FetchBookIDWithLastTimeBy(
+			userID,
+			time.Time{},
+			time.Time{},
+		)
 		if err != nil {
 			return result, err
 		}

@@ -79,7 +79,7 @@ func main() {
 	h := handler.SetupGinRoutes()
 
 	server := &http.Server{
-		Addr:    "0.0.0.0:9654",
+		Addr:    "0.0.0.0:19654",
 		Handler: h,
 	}
 
@@ -88,8 +88,8 @@ func main() {
 			logrus.Fatalf("listen: %s\n", err)
 		}
 	}()
-	logrus.Println("server running on :9654")
-	logrus.Println("GraphiQL: http://localhost:9654/api/v2/graphql")
+	logrus.Println("server running on :19654")
+	logrus.Println("GraphiQL: http://localhost:19654/api/v2/graphql")
 
 	quit := make(chan os.Signal)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)

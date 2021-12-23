@@ -312,11 +312,20 @@ type bookIDWithLastTime struct {
 	LastAt time.Time `gorm:"column:created_at"`
 }
 
-func FetchBookIDWithLastTimeBy(userID int) (result []bookIDWithLastTime, err error) {
-	err = conn.
+func FetchBookIDWithLastTimeBy(
+	userID int,
+	start, end time.Time,
+) (result []bookIDWithLastTime, err error) {
+	stat := conn.
 		Model(&Clipping{}).
 		Where("book_id NOT IN (?)", []string{"", "0"}).
-		Where("created_by = ?", userID).
+		Where("created_by = ?", userID)
+
+	if !start.IsZero() && !end.IsZero() {
+		stat = stat.Where("created_at BETWEEN ? AND ?", start, end)
+	}
+
+	err = stat.
 		Select("distinct on (book_id) book_id, created_at").
 		Order("book_id, created_at desc").
 		Find(&result).
