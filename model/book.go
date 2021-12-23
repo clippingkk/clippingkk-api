@@ -6,6 +6,7 @@ import (
 	"io/ioutil"
 	"net/http"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -330,6 +331,9 @@ func FetchBookIDWithLastTimeBy(
 		Order("book_id, created_at desc").
 		Find(&result).
 		Error
+	sort.Slice(result, func(i, j int) bool {
+		return result[i].LastAt.After(result[j].LastAt)
+	})
 	return
 }
 
