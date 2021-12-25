@@ -91,14 +91,24 @@ func SetupGinRoutes() *gin.Engine {
 
 	h.GET("/api/v2/graphql", GraphqlPlaygroundHandler)
 	h.POST("/api/v2/graphql", xAuthBasic, func(c *gin.Context) {
-		token := ""
 		userID := 0
 		authorization := c.Request.Header.Get("Authorization")
 
 		authorizationValues := strings.Split(authorization, " ")
 
 		if len(authorizationValues) == 2 {
-			token = authorizationValues[1]
+			token := authorizationValues[1]
+			if authorizationValues[0] == "X-CLI" {
+				cliToken, err := decodeUidFromCliRequest(token)
+				if err != nil {
+					c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
+						ErrorCode:    http.StatusUnauthorized,
+						ErrorMessage: err.Error(),
+					})
+					return
+				}
+				token = cliToken
+			}
 			content, err := utils.TokenParser(token)
 			if err != nil {
 				c.AbortWithStatusJSON(http.StatusUnauthorized, errorResponse{
