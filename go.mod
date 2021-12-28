@@ -3,16 +3,16 @@ module github.com/clippingkk/clippingkk-api
 require (
 	entgo.io/ent v0.9.1
 	github.com/Timothylock/go-signin-with-apple v0.0.0-20210924040446-1aece0ab1da7
-	github.com/aliyun/alibaba-cloud-sdk-go v1.61.1390
+	github.com/aliyun/alibaba-cloud-sdk-go v1.61.1409
 	github.com/bsm/redislock v0.7.1
 	github.com/certifi/gocertifi v0.0.0-20210507211836-431795d63e8d // indirect
 	github.com/dgrijalva/jwt-go v3.2.0+incompatible
 	github.com/digitalocean/go-workers2 v0.10.3
-	github.com/dstotijn/go-notion v0.4.0
+	github.com/dstotijn/go-notion v0.5.0
 	github.com/evalphobia/logrus_sentry v0.8.2
 	github.com/garyburd/redigo v1.6.3
 	github.com/getsentry/raven-go v0.2.0 // indirect
-	github.com/getsentry/sentry-go v0.11.0
+	github.com/getsentry/sentry-go v0.12.0
 	github.com/gin-contrib/cors v1.3.1
 	github.com/gin-gonic/gin v1.7.7
 	github.com/go-playground/validator/v10 v10.9.0 // indirect
@@ -35,7 +35,7 @@ require (
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/lib/pq v1.10.4
 	github.com/mattn/go-isatty v0.0.14 // indirect
-	github.com/medivhzhan/weapp/v3 v3.6.2
+	github.com/medivhzhan/weapp/v3 v3.6.3
 	github.com/newrelic/go-agent/v3 v3.15.2
 	github.com/newrelic/go-agent/v3/integrations/nrgin v1.1.2
 	github.com/newrelic/go-agent/v3/integrations/nrgraphgophers v1.0.1
@@ -46,19 +46,19 @@ require (
 	github.com/stretchr/testify v1.7.0
 	github.com/tideland/golib v4.24.2+incompatible // indirect
 	github.com/tideland/gorest v2.15.5+incompatible // indirect
-	github.com/uptrace/uptrace-go v1.3.0
+	github.com/uptrace/uptrace-go v1.3.1
 	github.com/uptrace/uptrace-go/extra/otellogrus v1.1.0
 	github.com/vmihailenco/go-tinylfu v0.2.2 // indirect
 	go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin v0.28.0
 	go.opentelemetry.io/otel v1.3.0
 	go.opentelemetry.io/otel/trace v1.3.0
 	golang.org/x/crypto v0.0.0-20211215153901-e495a2d5b3d3 // indirect
-	golang.org/x/exp v0.0.0-20211216164055-b2b84827b756 // indirect
+	golang.org/x/exp v0.0.0-20211221223016-e29036178569 // indirect
 	golang.org/x/net v0.0.0-20211216030914-fe4d6282115f // indirect
 	golang.org/x/oauth2 v0.0.0-20211104180415-d3ed0bb246c8
 	golang.org/x/sys v0.0.0-20211216021012-1d35b9e2eb4e // indirect
 	google.golang.org/appengine v1.6.7 // indirect
-	google.golang.org/genproto v0.0.0-20211208223120-3a66f561d7aa // indirect
+	google.golang.org/genproto v0.0.0-20211223182754-3ac035c7e7cb // indirect
 	gopkg.in/go-playground/validator.v9 v9.31.0
 	gopkg.in/ini.v1 v1.66.2 // indirect
 	gorm.io/driver/postgres v1.2.3

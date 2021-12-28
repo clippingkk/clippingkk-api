@@ -219,13 +219,11 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 		clippingsDataset = append(clippingsDataset, c.clipping)
 	}
 	go onCreateClippingsHook(userID, clippingsDataset)
-	go func() {
-		err := db.Redis.Del(ctx, getBooksZSetKey(userID)).Err()
-		if err != nil {
-			logrus.Errorln(err)
-			sentry.CaptureException(err)
-		}
-	}()
+	err := db.Redis.Del(ctx, getBooksZSetKey(userID)).Err()
+	if err != nil {
+		logrus.Errorln(err)
+		sentry.CaptureException(err)
+	}
 
 	return res, nil
 }

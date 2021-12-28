@@ -46,10 +46,16 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 		CreatedAt: time.Now().Format(time.RFC3339),
 	}
 
+	ctx := context.WithValue(context.Background(), "userId", uid)
+
 	visible := true
 
+	rbs, err := q.Books(ctx, booksArgs{})
+	assert.Nil(suite.T(), err)
+	assert.Length(suite.T(), rbs, 0)
+
 	r, err := q.CreateClippings(
-		context.WithValue(context.Background(), "userId", uid),
+		ctx,
 		createClippingsArgs{
 			Payload: []clippingInput{c},
 			Visible: &visible,
@@ -80,6 +86,10 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 	)
 	assert.Nil(suite.T(), err)
 	assert.False(suite.T(), cc[0].Visible())
+
+	rbs2, err := q.Books(ctx, booksArgs{})
+	assert.Nil(suite.T(), err)
+	assert.Length(suite.T(), rbs2, 1)
 }
 
 func (s *clippingsTestSuite) TearDownSuite() {
