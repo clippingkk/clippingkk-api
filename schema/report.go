@@ -69,7 +69,7 @@ func (r reportYearlyResponse) Books(ctx context.Context) ([]bookResponse, error)
 			Ctx:   ctx,
 			Key:   r.booksCacheKey(start, end),
 			Value: realBookIDs,
-			TTL:   time.Hour * 3,
+			TTL:   time.Minute * 10,
 		}); err != nil {
 			logrus.Errorln(err)
 		}
