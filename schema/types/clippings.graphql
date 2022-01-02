@@ -31,7 +31,8 @@ type Clipping {
   createdAt: String!
   source: ClippingSource!
   comments: [Comment!]!
-  reactions: [Reaction!]!
+  reactions: [Reaction!]! @deprecated(reason: "use reactionData instead")
+  reactionData: ReactionData!
 
   visible: Boolean!
 

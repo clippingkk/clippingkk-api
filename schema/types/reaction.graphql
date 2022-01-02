@@ -6,11 +6,23 @@ enum ReactionTarget {
 }
 
 type Reaction {
-    id: Int!
-    symbol: String!
-    creator: User!
-    target: ReactionTarget!
-    targetId: Int!
-    createdAt: String!
-    updatedAt: String!
+  id: Int!
+  symbol: String!
+  creator: User!
+  target: ReactionTarget!
+  targetId: Int!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type ReactionWithSymbolCount {
+  symbol: String!
+  count: Int!
+  done: Boolean!
+  recently: [Reaction!]!
+}
+
+type ReactionData {
+  count: Int!
+  symbolCounts: [ReactionWithSymbolCount!]!
 }

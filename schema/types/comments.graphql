@@ -13,4 +13,4 @@ type Comment {
     createdAt: String!
     updatedAt: String!
     deletedAt: String!
-}   
+}
