@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/ent/reaction"
 	"github.com/clippingkk/clippingkk-api/model"
 )
 
@@ -43,22 +44,45 @@ func (QueryResolver) CreateReaction(ctx context.Context, args createReactionArgs
 }
 
 type removeReactionArgs struct {
-	Rid int32
+	Rid    int32
+	Symbol *string
 }
 
-func (QueryResolver) RemoveReaction(ctx context.Context, args removeReactionArgs) (bool, error) {
-	r := &model.Reaction{
-		ID: int(args.Rid),
-	}
-	userID := ctx.Value("userId").(int)
-	if userID == 0 {
-		return false, errors.New("login required")
-	}
-
-	if err := r.Dismiss(r.ID, userID); err != nil {
+func (QueryResolver) RemoveReaction(ctx context.Context, args removeReactionArgs) (result bool, err error) {
+	err = ensureLoggedIn(ctx)
+	if err != nil {
 		return false, err
 	}
-	return true, nil
+
+	if args.Rid > int32(0) {
+		err = model.
+			EntClient.
+			Reaction.
+			DeleteOneID(int(args.Rid)).
+			Exec(ctx)
+		if err != nil {
+			result = false
+		}
+		return
+	}
+	if args.Symbol != nil {
+		userID := ctx.Value("userId").(int)
+		_, err = model.
+			EntClient.
+			Reaction.
+			Delete().
+			Where(reaction.Symbol(*args.Symbol)).
+			Where(reaction.Creator(userID)).
+			Exec(ctx)
+		if err != nil {
+			result = false
+		}
+		return
+	}
+	result = false
+	err = errors.New("params should be rid or symbol")
+	return
+
 }
 
 type reactionResponse struct {

@@ -91,7 +91,7 @@ type Mutation {
   unfollow(targetUserID: Int!): Boolean!
 
   createReaction(target: ReactionTarget!, targetId: Int!, symbol: String!): Boolean!
-  removeReaction(rid: Int!): Boolean!
+  removeReaction(rid: Int!, symbol: String): Boolean!
 
   # flomo.args: https:/xxxxxxx
   # notion args: token | page id
