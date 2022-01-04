@@ -52,7 +52,7 @@ func isAdmin(ctx context.Context) bool {
 
 type booksArgs struct {
 	UID        *int32
-	Pagination *paginationLegacy
+	Pagination paginationLegacy
 }
 
 type bookResponse struct {
@@ -96,10 +96,6 @@ func getBooksZSetKey(uid int) string {
 }
 
 func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookResponse, err error) {
-	if args.Pagination == nil {
-		return result, errors.New("params must be setted")
-	}
-
 	userID := ctx.Value("userId").(int)
 
 	if args.UID != nil {

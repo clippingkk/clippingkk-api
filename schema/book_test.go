@@ -65,7 +65,7 @@ func (s *bookTestSuite) TestBookResolver() {
 
 	bs, err := q.Books(ctx, booksArgs{
 		UID: &uid,
-		Pagination: &paginationLegacy{
+		Pagination: paginationLegacy{
 			Limit:  10,
 			Offset: 0,
 		},

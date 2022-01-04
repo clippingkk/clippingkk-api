@@ -50,7 +50,12 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 
 	visible := true
 
-	rbs, err := q.Books(ctx, booksArgs{})
+	rbs, err := q.Books(ctx, booksArgs{
+		Pagination: paginationLegacy{
+			Limit:  10,
+			Offset: 0,
+		},
+	})
 	assert.Nil(suite.T(), err)
 	assert.Length(suite.T(), rbs, 0)
 
@@ -70,7 +75,7 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 	assert.Equal(suite.T(), "kindle", r[0].Source())
 
 	_, err = q.CreateClippings(
-		context.WithValue(context.Background(), "userId", uid),
+		ctx,
 		createClippingsArgs{
 			Payload: []clippingInput{c},
 			Visible: &visible,
@@ -79,7 +84,7 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 	assert.Nil(suite.T(), err)
 
 	cc, err := q.ToggleClippingVisible(
-		context.WithValue(context.Background(), "userId", uid),
+		ctx,
 		toggleClippingVisibleArgs{
 			IDs: []int32{r[0].ID()},
 		},
@@ -87,7 +92,12 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 	assert.Nil(suite.T(), err)
 	assert.False(suite.T(), cc[0].Visible())
 
-	rbs2, err := q.Books(ctx, booksArgs{})
+	rbs2, err := q.Books(ctx, booksArgs{
+		Pagination: paginationLegacy{
+			Limit:  10,
+			Offset: 0,
+		},
+	})
 	assert.Nil(suite.T(), err)
 	assert.Length(suite.T(), rbs2, 1)
 }
