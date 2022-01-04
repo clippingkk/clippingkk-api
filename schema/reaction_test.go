@@ -98,6 +98,32 @@ func (suite *reactionsTestSuite) TestReactions() {
 	assert.Equal(suite.T(), suite.u.Avatar, creator.Avatar())
 	// 默认 kindle
 
+	cc, err := q.Clipping(withUserCtx, clippingArgs{
+		ID: int32(suite.c.ID),
+	})
+	assert.Nil(suite.T(), err)
+	rcData := cc.ReactionData()
+	rcCount, err := rcData.Count(withUserCtx)
+	assert.Nil(suite.T(), err)
+	assert.EqualValues(suite.T(), 1, rcCount)
+	rcSymCounts, err := rcData.SymbolCounts(withUserCtx)
+	assert.Nil(suite.T(), err)
+	assert.Len(suite.T(), rcSymCounts, 1)
+	theSymbol := rcSymCounts[0]
+	rcSymbol := theSymbol.Symbol()
+	assert.Equal(suite.T(), sym, rcSymbol)
+	rcSymCnt, err := theSymbol.Count(withUserCtx)
+	assert.Nil(suite.T(), err)
+	assert.EqualValues(suite.T(), 1, rcSymCnt)
+	hasDone, err := theSymbol.Done(withUserCtx)
+	assert.Nil(suite.T(), err)
+	assert.True(suite.T(), hasDone)
+	recents, err := theSymbol.Recently(withUserCtx)
+	assert.Nil(suite.T(), err)
+	assert.Len(suite.T(), recents, 1)
+	firstRecent := recents[0]
+	assert.EqualValues(suite.T(), actions[0].ID(), firstRecent.ID())
+
 	result2, err := q.RemoveReaction(
 		withUserCtx,
 		removeReactionArgs{
