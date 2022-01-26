@@ -107,4 +107,6 @@ type Mutation {
 
   # the api followed by jwt token
   claimAPIKey(token: String!): String!
+
+  removeMyAccount(): Boolean!
 }

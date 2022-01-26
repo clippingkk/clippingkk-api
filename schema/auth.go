@@ -104,6 +104,11 @@ func (QueryResolver) Signup(ctx context.Context, payload signupPayload) (authRes
 	return res, nil
 }
 
+// 取消删除账户的操作
+func cancelDeleteAccount(ctx context.Context, id int) error {
+	return db.Cache.Delete(ctx, worker.GetCancelJobIDKey(id))
+}
+
 func (QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, error) {
 	u := &model.User{
 		Email: args.Email,
@@ -119,6 +124,8 @@ func (QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, err
 	if !u.Checked {
 		return resp, errors.New("please check email to finish signup")
 	}
+
+	go cancelDeleteAccount(ctx, u.ID)
 
 	resp.user = *u
 	resp.requestUserID = u.ID
@@ -173,6 +180,7 @@ func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res
 
 	ou := &model.User{}
 	ou.FromEnt(u)
+	go cancelDeleteAccount(ctx, u.ID)
 
 	res.user = *ou
 	res.requestUserID = ou.ID

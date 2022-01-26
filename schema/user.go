@@ -12,6 +12,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/getsentry/sentry-go"
 	"github.com/go-redis/cache/v8"
 	"github.com/go-redis/redis_rate/v9"
@@ -227,4 +228,29 @@ func (QueryResolver) ResetPassword(ctx context.Context, args resetPasswordArgs) 
 		return resp, err
 	}
 	return resp, nil
+}
+
+func (QueryResolver) RemoveMyAccount(ctx context.Context) (bool, error) {
+	if err := ensureLoggedIn(ctx); err != nil {
+		return false, err
+	}
+	userid := ctx.Value("userId").(int)
+
+	jid, err := worker.WorkerProducer.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "Add", time.Now().Add(time.Hour*24), user.ID)
+
+	if err != nil {
+		return false, err
+	}
+
+	err = db.Cache.Set(&cache.Item{
+		Ctx:   ctx,
+		Key:   worker.GetCancelJobIDKey(userid),
+		Value: jid,
+		TTL:   time.Hour * 24,
+	})
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
 }
