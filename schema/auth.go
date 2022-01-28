@@ -11,6 +11,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/comment"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/ent/userconnects"
 	"github.com/clippingkk/clippingkk-api/model"
@@ -455,7 +456,13 @@ func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
 func (u userResponse) Comments(ctx context.Context) ([]commentResponse, error) {
 	result := make([]commentResponse, 0)
 
-	resp, err := commentService.FetchByUser(u.user.ID, 20, 1<<30)
+	resp, err := model.EntClient.Comment.Query().
+		Where(comment.CreatedBy(u.user.ID)).
+		Where(comment.Enabled(true)).
+		Where(comment.IDLT(1 << 30)).
+		Order(ent.Desc(comment.FieldID)).
+		Limit(20).
+		All(ctx)
 
 	if err != nil {
 		return result, err

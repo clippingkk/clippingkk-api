@@ -5,11 +5,12 @@ import (
 	"errors"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/model"
 )
 
 type commentResponse struct {
-	comment model.Comment
+	comment *ent.Comment
 }
 
 type createCommentArgs struct {
@@ -41,18 +42,18 @@ func (_ *QueryResolver) CreateComment(ctx context.Context, args createCommentArg
 	userID := ctx.Value("userId").(int)
 
 	// TODO: content auditing
-	comment := &model.Comment{
-		BelongsTo: int(args.Cid),
-		CreatedBy: userID,
-		Content:   args.Content,
-		Enabled:   isOk,
-		ReplyTo:   -1,
-	}
+	comment, err := model.EntClient.Comment.Create().
+		SetBelongsTo(int(args.Cid)).
+		SetCreatedBy(userID).
+		SetContent(args.Content).
+		SetEnabled(isOk).
+		SetReplyTo(-1).
+		Save(ctx)
 
-	if err := comment.Create(); err != nil {
+	if err != nil {
 		return result, err
 	}
-	result.comment = *comment
+	result.comment = comment
 	return result, nil
 }
 
@@ -123,8 +124,5 @@ func (c commentResponse) UpdatedAt() string {
 	return c.comment.UpdatedAt.Format(time.RFC3339)
 }
 func (c commentResponse) DeletedAt() string {
-	if c.comment.DeletedAt == nil {
-		return ""
-	}
 	return c.comment.DeletedAt.Format(time.RFC3339)
 }

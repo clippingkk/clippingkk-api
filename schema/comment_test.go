@@ -49,13 +49,13 @@ func (suite *commentsTestSuite) SetupSuite() {
 
 func (suite *commentsTestSuite) TestComments() {
 	q := &QueryResolver{}
-
 	uid := rand.Intn(1 << 10)
+	ctx := context.WithValue(context.Background(), "userId", uid)
 
 	content := randString(1111)
 
 	comment, err := q.CreateComment(
-		context.WithValue(context.Background(), "userId", uid),
+		ctx,
 		createCommentArgs{
 			Cid:     int32(suite.c1.ID),
 			Content: content,
@@ -71,7 +71,7 @@ func (suite *commentsTestSuite) TestComments() {
 	assert.Equal(suite.T(), int32(suite.c1.ID), bls.ID())
 
 	clipping, err := q.Clipping(
-		context.WithValue(context.Background(), "userId", uid),
+		ctx,
 		clippingArgs{
 			ID: int32(suite.c1.ID),
 			Pagination: &pagination{
@@ -81,7 +81,7 @@ func (suite *commentsTestSuite) TestComments() {
 		},
 	)
 	assert.Nil(suite.T(), err)
-	cs, err := clipping.Comments()
+	cs, err := clipping.Comments(ctx)
 	assert.Nil(suite.T(), err)
 	assert.Equal(suite.T(), 1, len(cs))
 	assert.Equal(suite.T(), content, cs[0].Content())

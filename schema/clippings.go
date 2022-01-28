@@ -9,6 +9,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
+	"github.com/clippingkk/clippingkk-api/ent/comment"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
@@ -292,9 +293,15 @@ func (c clippingResponse) Creator(ctx context.Context) (userResponse, error) {
 	}, nil
 }
 
-func (c clippingResponse) Comments() ([]commentResponse, error) {
-	result := make([]commentResponse, 0)
-	comments, err := commentService.FetchByClipping(c.clipping.ID, c.limit, c.lastID)
+func (c clippingResponse) Comments(ctx context.Context) (result []commentResponse, err error) {
+	comments, err := model.EntClient.Comment.Query().
+		Where(comment.BelongsTo(c.clipping.ID)).
+		Where(comment.Enabled(true)).
+		Where(comment.IDLT(c.lastID)).
+		Order(ent.Desc(comment.FieldID)).
+		Limit(c.limit).
+		All(ctx)
+
 	if err != nil {
 		return result, err
 	}
