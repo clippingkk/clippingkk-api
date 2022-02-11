@@ -6,13 +6,14 @@ import (
 	"github.com/clippingkk/clippingkk-api/schema"
 	"github.com/gin-gonic/gin"
 	"github.com/graph-gophers/graphql-go"
-	"github.com/newrelic/go-agent/v3/integrations/nrgraphgophers"
+	"github.com/uptrace/opentelemetry-go-extra/otelgraphql"
 )
 
 var s = graphql.MustParseSchema(
 	schema.String(),
 	&schema.QueryResolver{},
-	graphql.Tracer(nrgraphgophers.NewTracer()),
+	// graphql.Tracer(nrgraphgophers.NewTracer()),
+	graphql.Tracer(otelgraphql.NewTracer()),
 )
 
 //go:embed graphql.html
