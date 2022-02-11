@@ -436,7 +436,7 @@ func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
 	}
 
 	// 自己可以看到所有的摘录，别人只能看到公开的
-	cs, err := model.FetchClippings(u.user.ID, 10, 0, visible)
+	cs, err := model.FetchClippings(ctx, u.user.ID, 10, 0, visible)
 	if err != nil {
 		return resp, err
 	}
@@ -470,8 +470,8 @@ func (u userResponse) Comments(ctx context.Context) ([]commentResponse, error) {
 	return result, nil
 }
 
-func (u userResponse) ClippingsCount() (int32, error) {
-	count, err := model.FetchClippingsCount(u.user.ID)
+func (u userResponse) ClippingsCount(ctx context.Context) (int32, error) {
+	count, err := model.FetchClippingsCount(ctx, u.user.ID)
 
 	if err != nil {
 		return int32(0), err

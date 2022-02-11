@@ -28,7 +28,7 @@ func (QueryResolver) Search(ctx context.Context, args searchArgs) (searchRespons
 	}
 
 	// TODO: respect args later
-	cs, err := (&model.Clipping{}).FindContentLike(args.Query, userID)
+	cs, err := (&model.Clipping{}).FindContentLike(ctx, args.Query, userID)
 
 	if err != nil {
 		return resp, err

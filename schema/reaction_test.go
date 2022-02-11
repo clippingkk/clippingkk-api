@@ -54,7 +54,7 @@ func (suite *reactionsTestSuite) SetupSuite() {
 	db.DB.MustExec("delete from reactions where creator = $1", suite.u.ID)
 	db.DB.MustExec("delete from clippings where content = $1", clipping.Content)
 
-	if err := clippingService.Create(clipping); err != nil {
+	if err := clippingService.Create(context.Background(), clipping); err != nil {
 		logrus.Panicln(err)
 	}
 }

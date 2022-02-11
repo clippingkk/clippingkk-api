@@ -2,6 +2,7 @@ package worker
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -139,15 +140,16 @@ func exportToEmail(msg *workers.Msg) error {
 }
 
 func dumpAllClippings(uid int) ([]model.Clipping, error) {
+	ctx := context.Background()
 	result := make([]model.Clipping, 0)
-	count, err := model.FetchClippingsCount(uid)
+	count, err := model.FetchClippingsCount(ctx, uid)
 
 	if err != nil {
 		return result, err
 	}
 
 	for cursor := 0; cursor < count; cursor += 1000 {
-		resp, err := model.FetchClippings(uid, 1000, cursor, nil)
+		resp, err := model.FetchClippings(ctx, uid, 1000, cursor, nil)
 
 		if err != nil {
 			return result, err

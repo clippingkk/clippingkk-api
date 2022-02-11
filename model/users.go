@@ -131,6 +131,7 @@ func (s *userService) ClippingsHasUpdate(uid int, index int) (bool, error) {
 func (s *userService) Clippings(uid int, take, from int) (cs []*Clipping, err error) {
 	err = conn.Model((&Clipping{})).
 		Where("created_by = ?", uid).
+		Where("deleted_at IS NULL").
 		Order("id DESC").
 		Limit(take).
 		Offset(from).
@@ -321,6 +322,7 @@ func (u *User) RecentReadings(dur time.Duration) (result []string, err error) {
 	err = conn.Model(&Clipping{}).
 		Where("created_by = ?", u.ID).
 		Where("book_id != ?", "0").
+		Where("deleted_at IS NULL").
 		Where("created_at BETWEEN ? AND NOW()", time.Now().Add(dur)).
 		// Order("created_at desc").
 		Distinct("book_id").
@@ -342,6 +344,7 @@ func FetchUserClippingsCountMonthly(userID int) (result []clippingsCountByMonth,
 	err = conn.Model(&Clipping{}).
 		Select("count(*) as count, to_char(created_at, 'YYYY-MM') as year_month").
 		Where("created_by = ?", userID).
+		Where("deleted_at IS NULL").
 		Where("created_at BETWEEN now() - interval '1 year' AND now()").
 		Group("year_month").
 		Order("year_month").

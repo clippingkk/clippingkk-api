@@ -62,7 +62,7 @@ func InitDB() {
 	}
 
 	EntClient = entClient
-	logrus.Infoln("db connected")
+	logrus.Infoln("ent clientconnected")
 }
 
 func Clean() {

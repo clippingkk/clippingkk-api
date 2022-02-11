@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // Clipping holds the schema definition for the Clipping entity.
@@ -27,7 +28,7 @@ func (Clipping) Fields() []ent.Field {
 		field.Text("content"),
 		field.String("bookId").Default("").StorageKey("book_id"),
 		field.String("pageAt").Default("").StorageKey("page_at"),
-		field.String("dataId").Default("").StorageKey("data_id"),
+		field.String("dataId").StorageKey("data_id"),
 		field.Int("seq").Default(0),
 		field.Int("createdBy").StorageKey("created_by"),
 		field.Bool("visible").Default(true),
@@ -41,6 +42,19 @@ func (Clipping) Fields() []ent.Field {
 			Default(time.Now).
 			UpdateDefault(time.Now).
 			Immutable(),
+		field.Time("deleted_at").
+			Nillable().
+			Optional().
+			Default(nil),
+	}
+}
+
+func (Clipping) Indexes() []ent.Index {
+	return []ent.Index{
+		// unique index.
+		index.Fields("dataId").
+			StorageKey("clipping_data_iduq").
+			Unique(),
 	}
 }
 
