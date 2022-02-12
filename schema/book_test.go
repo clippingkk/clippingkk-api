@@ -2,6 +2,7 @@ package schema
 
 import (
 	"context"
+	"fmt"
 	"math/rand"
 	"sort"
 	"testing"
@@ -11,6 +12,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
@@ -38,6 +40,10 @@ func (suite *bookTestSuite) SetupSuite() {
 	var cs []*ent.ClippingCreate
 
 	for i := 0; i < rand.Intn(1<<5)+1; i++ {
+		content := randString(1 << 6)
+		pageAt := randString(1 << 4)
+
+		dataID := utils.Sha256Encode(fmt.Sprintf("%s%s%d", content, pageAt, suite.uid))
 		cs = append(
 			cs,
 			model.
@@ -45,10 +51,12 @@ func (suite *bookTestSuite) SetupSuite() {
 				Clipping.
 				Create().
 				SetTitle(randString(1<<5)).
-				SetContent(randString(1<<6)).
+				SetContent(content).
 				SetBookId(suite.bookID).
-				SetPageAt(randString(1<<4)).
+				SetPageAt(pageAt).
 				SetCreatedBy(suite.uid).
+				SetDataId(dataID).
+				SetSeq(-1).
 				SetCreatedAt(time.Now().Add(-time.Hour*24*time.Duration(i))),
 		)
 	}
