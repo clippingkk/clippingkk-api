@@ -321,6 +321,7 @@ func (QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippi
 	if err := ensureLoggedIn(ctx); err != nil {
 		return res, err
 	}
+	userID := ctx.Value("userId").(int)
 	c := &model.Clipping{
 		ID: int(args.ClippingID),
 	}
@@ -328,8 +329,18 @@ func (QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippi
 		return res, err
 	}
 
+	if c.CreatedBy != userID {
+		return res, errors.New("not your clipping")
+	}
+
 	if err := c.UpdateBookID(int(args.DoubanID)); err != nil {
 		return res, err
+	}
+
+	err := db.Redis.Del(ctx, getBooksZSetKey(userID)).Err()
+	if err != nil {
+		logrus.Errorln(err)
+		sentry.CaptureException(err)
 	}
 
 	res.clipping = *c
