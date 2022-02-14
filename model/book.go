@@ -1,6 +1,7 @@
 package model
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io/ioutil"
@@ -301,6 +302,7 @@ func FetchBookIDBy(userID, limit, offset int) (bookIDs []string, err error) {
 		Distinct("book_id").
 		Where("book_id NOT IN (?)", []string{"", "0"}).
 		Where("created_by = ?", userID).
+		Where("deleted_at IS NULL").
 		Limit(limit).
 		Offset(offset).
 		Pluck("book_id", &bookIDs).
@@ -319,6 +321,7 @@ func FetchBookIDWithLastTimeBy(
 ) (result []bookIDWithLastTime, err error) {
 	stat := conn.
 		Model(&Clipping{}).
+		Where("deleted_at IS NULL").
 		Where("book_id NOT IN (?)", []string{"", "0"}).
 		Where("created_by = ?", userID)
 
@@ -337,9 +340,12 @@ func FetchBookIDWithLastTimeBy(
 	return
 }
 
-func FetchClippingsCountByBook(userID int, doubanBookID string, visible *bool) (int, error) {
+func FetchClippingsCountByBook(ctx context.Context, userID int, doubanBookID string, visible *bool) (int, error) {
 	stat := conn.
+		WithContext(ctx).
+		Debug().
 		Model(&Clipping{}).
+		Where("deleted_at IS NULL").
 		Where("created_by = ?", userID).
 		Where("book_id = ?", doubanBookID)
 	if visible != nil {
@@ -351,10 +357,12 @@ func FetchClippingsCountByBook(userID int, doubanBookID string, visible *bool) (
 	return int(count), err
 }
 
-func FetchClippingsByBook(userID int, doubanBookID string, limit, offset int, visible *bool) ([]Clipping, error) {
+func FetchClippingsByBook(ctx context.Context, userID int, doubanBookID string, limit, offset int, visible *bool) ([]Clipping, error) {
 	result := make([]Clipping, 0)
 
 	stat := conn.
+		WithContext(ctx).
+		Where("deleted_at IS NULL").
 		Where("created_by = ?", userID).
 		Where("book_id = ?", doubanBookID)
 

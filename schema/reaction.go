@@ -51,9 +51,10 @@ type removeReactionArgs struct {
 func (QueryResolver) RemoveReaction(ctx context.Context, args removeReactionArgs) (result bool, err error) {
 	err = ensureLoggedIn(ctx)
 	if err != nil {
-		return false, err
+		result = false
+		return
 	}
-
+	result = true
 	if args.Rid > int32(0) {
 		err = model.
 			EntClient.
@@ -82,7 +83,6 @@ func (QueryResolver) RemoveReaction(ctx context.Context, args removeReactionArgs
 	result = false
 	err = errors.New("params should be rid or symbol")
 	return
-
 }
 
 type reactionResponse struct {

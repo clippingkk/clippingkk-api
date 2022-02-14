@@ -1,6 +1,7 @@
 package model
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strconv"
@@ -22,11 +23,12 @@ type Clipping struct {
 	DataID  string `json:"dataId" gorm:"column:data_id"`
 	Visible bool   `json:"visible" gorm:"column:visible"`
 	// user id
-	CreatedBy int       `json:"createdBy" gorm:"column:created_by"`
-	CreatedAt time.Time `json:"createdAt" gorm:"column:created_at"`
-	UpdatedAt time.Time `json:"updatedAt" gorm:"column:updated_at"`
-	Sequence  int       `json:"seq" gorm:"column:seq" db:"seq"`
-	Source    int       `json:"source" gorm:"column:source" db:"source"`
+	CreatedBy int        `json:"createdBy" gorm:"column:created_by"`
+	CreatedAt time.Time  `json:"createdAt" gorm:"column:created_at"`
+	UpdatedAt time.Time  `json:"updatedAt" gorm:"column:updated_at"`
+	Sequence  int        `json:"seq" gorm:"column:seq" db:"seq"`
+	Source    int        `json:"source" gorm:"column:source" db:"source"`
+	DeletedAt *time.Time `json:"deletedAt" gorm:"column:deleted_at" db:"deleted_at"`
 }
 
 func (Clipping) TableName() string {
@@ -36,13 +38,13 @@ func (Clipping) TableName() string {
 type ClippingID = int
 
 type ClippingService interface {
-	Create(clipping *Clipping) error
-	HasCount(uid int) (int, error)
-	Load(c *Clipping) error
+	Create(ctx context.Context, clipping *Clipping) error
+	HasCount(ctx context.Context, uid int) (int, error)
+	Load(ctx context.Context, c *Clipping) error
 	// 根据书名，获取对应的 clippings
-	ClippingsByBook(doubanID string, uid int, take, from int) ([]*Clipping, error)
-	AssocClippingsWithBook(doubanID string, clippingTitle string, uid int) error
-	HomelessBooks(limit, offset int) ([]string, error)
+	ClippingsByBook(ctx context.Context, doubanID string, uid int, take, from int) ([]*Clipping, error)
+	AssocClippingsWithBook(ctx context.Context, doubanID string, clippingTitle string, uid int) error
+	HomelessBooks(ctx context.Context, limit, offset int) ([]string, error)
 }
 
 type clippingService struct {
@@ -59,7 +61,7 @@ type existClipping struct {
 	ID int `json:"id"`
 }
 
-func (s *clippingService) HasCount(uid int) (int, error) {
+func (s *clippingService) HasCount(ctx context.Context, uid int) (int, error) {
 	var count int
 
 	if err := db.DB.Get(&count, "SELECT count(*) FROM clippings WHERE created_by=$1", uid); err != nil {
@@ -69,9 +71,10 @@ func (s *clippingService) HasCount(uid int) (int, error) {
 	return count, nil
 }
 
-func (s *clippingService) HomelessBooks(limit, offset int) (result []string, err error) {
-
-	err = conn.Model(&Clipping{}).
+func (s *clippingService) HomelessBooks(ctx context.Context, limit, offset int) (result []string, err error) {
+	err = conn.
+		WithContext(ctx).
+		Model(&Clipping{}).
 		Where("book_id = ?", "0").
 		Limit(limit).
 		Offset(offset).
@@ -83,7 +86,7 @@ func (s *clippingService) HomelessBooks(limit, offset int) (result []string, err
 }
 
 // Create a clipping
-func (s *clippingService) Create(c *Clipping) error {
+func (s *clippingService) Create(ctx context.Context, c *Clipping) error {
 	if c.Content == "" || c.BookID == "" || c.PageAt == "" || c.CreatedBy == 0 {
 		return errors.New("column should not be empty")
 	}
@@ -93,21 +96,26 @@ func (s *clippingService) Create(c *Clipping) error {
 	c.Sequence = -1
 
 	return conn.
+		WithContext(ctx).
 		Clauses(clause.OnConflict{DoNothing: true}).
 		Create(c).
 		Error
 }
 
-func (s *clippingService) Load(c *Clipping) error {
-	return conn.First(c, c.ID).Error
+func (s *clippingService) Load(ctx context.Context, c *Clipping) error {
+	return conn.
+		WithContext(ctx).
+		First(c, c.ID).Error
 }
 
-func (s *clippingService) ClippingsByBook(doubanID string, uid int, take, from int) ([]*Clipping, error) {
+func (s *clippingService) ClippingsByBook(ctx context.Context, doubanID string, uid int, take, from int) ([]*Clipping, error) {
 	clippings := make([]*Clipping, 0)
 
 	err := conn.
+		WithContext(ctx).
 		Where("created_by = ?", uid).
 		Where("book_id = ?", doubanID).
+		Where("deleted_at IS NULL").
 		Order("id DESC").
 		Limit(take).
 		Offset(from).
@@ -122,16 +130,18 @@ func (s *clippingService) ClippingsByBook(doubanID string, uid int, take, from i
 }
 
 // AssocClippingsWithBook 链接 clippings title and douban id
-func (s *clippingService) AssocClippingsWithBook(doubanID string, clippingTitle string, uid int) error {
+func (s *clippingService) AssocClippingsWithBook(ctx context.Context, doubanID string, clippingTitle string, uid int) error {
 	// TODO: 自己改自己的，不要影响别人的笔记，这里暂时是全局改变
 	_, err := db.DB.Exec("UPDATE clippings SET book_id = $1 WHERE title = $2", doubanID, clippingTitle)
 	return err
 }
 
-func FetchClippings(userID, limit, offset int, visible *bool) (result []Clipping, err error) {
+func FetchClippings(ctx context.Context, userID, limit, offset int, visible *bool) (result []Clipping, err error) {
 	stat := conn.
+		WithContext(ctx).
 		Model(&Clipping{}).
-		Where("created_by = ?", userID)
+		Where("created_by = ?", userID).
+		Where("deleted_at IS NULL")
 	if visible != nil {
 		stat = stat.Where("visible = ?", *visible)
 	}
@@ -144,9 +154,15 @@ func FetchClippings(userID, limit, offset int, visible *bool) (result []Clipping
 	return
 }
 
-func FetchClippingsCount(userID int) (int, error) {
+func FetchClippingsCount(ctx context.Context, userID int) (int, error) {
 	var c int64
-	err := conn.Model(&Clipping{}).Where("created_by = ?", userID).Count(&c).Error
+	err := conn.
+		WithContext(ctx).
+		Model(&Clipping{}).
+		Where("created_by = ?", userID).
+		Where("deleted_at IS NULL").
+		Count(&c).
+		Error
 	return int(c), err
 }
 
@@ -165,6 +181,7 @@ func (c *Clipping) LoadAllByPagination(limit, lastId int) (result []Clipping, er
 	err = conn.
 		Where("id < ?", lastId).
 		Where("visible = ?", true).
+		Where("deleted_at IS NULL").
 		Order("id desc").
 		Limit(limit).
 		Find(&result).
@@ -212,8 +229,11 @@ func (*Clipping) FindRandom(limit int) (cs []Clipping, err error) {
 	return
 }
 
-func (c *Clipping) FindContentLike(name string, uid int) (cs []Clipping, err error) {
-	stat := conn.Model(c)
+func (c *Clipping) FindContentLike(ctx context.Context, name string, uid int) (cs []Clipping, err error) {
+	stat := conn.
+		WithContext(ctx).
+		Model(c).
+		Where("deleted_at IS NULL")
 
 	if uid != 0 {
 		stat = stat.Where("created_by = ?", uid)
@@ -231,9 +251,12 @@ func (c *Clipping) FindContentLike(name string, uid int) (cs []Clipping, err err
 	return
 }
 
-func (Clipping) Loads(id []int) (cs []Clipping, err error) {
-	err = conn.Model(&Clipping{}).
+func (Clipping) Loads(ctx context.Context, id []int) (cs []Clipping, err error) {
+	err = conn.
+		WithContext(ctx).
+		Model(&Clipping{}).
 		Where("id in (?)", id).
+		Where("deleted_at IS NULL").
 		Limit(10).
 		Find(&cs).
 		Error
@@ -278,4 +301,5 @@ func (c *Clipping) From(src *ent.Clipping) {
 	c.UpdatedAt = src.UpdatedAt
 	c.Sequence = src.Seq
 	c.Source = src.Source
+	c.DeletedAt = src.DeletedAt
 }

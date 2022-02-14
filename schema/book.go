@@ -30,7 +30,7 @@ func (b book) Homeless(ctx context.Context) (*[]string, error) {
 		return nil, errors.New("not admin")
 	}
 
-	result, err := clippingService.HomelessBooks(50, b.offset)
+	result, err := clippingService.HomelessBooks(ctx, 50, b.offset)
 
 	return &result, err
 }
@@ -169,8 +169,8 @@ func (b bookResponse) DoubanID() string {
 	return b.doubanID
 }
 
-func (b bookResponse) ClippingsCount() (int32, error) {
-	count, err := model.FetchClippingsCountByBook(b.userID, b.doubanID, b.visible)
+func (b bookResponse) ClippingsCount(ctx context.Context) (int32, error) {
+	count, err := model.FetchClippingsCountByBook(ctx, b.userID, b.doubanID, b.visible)
 
 	if err != nil {
 		return 0, err
@@ -238,10 +238,10 @@ func (b bookResponse) IsLastReadingBook(ctx context.Context) (bool, error) {
 	return b.doubanID == lastBookIDs[0], nil
 }
 
-func (b bookResponse) Clippings() ([]clippingResponse, error) {
+func (b bookResponse) Clippings(ctx context.Context) ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)
 
-	clippings, err := model.FetchClippingsByBook(b.userID, b.doubanID, b.limit, b.offset, b.visible)
+	clippings, err := model.FetchClippingsByBook(ctx, b.userID, b.doubanID, b.limit, b.offset, b.visible)
 
 	if err != nil {
 		return res, err
@@ -256,8 +256,8 @@ func (b bookResponse) Clippings() ([]clippingResponse, error) {
 	return res, nil
 }
 
-func (b bookResponse) Randoms() ([]clippingResponse, error) {
-	resp, err := b.Clippings()
+func (b bookResponse) Randoms(ctx context.Context) ([]clippingResponse, error) {
+	resp, err := b.Clippings(ctx)
 
 	if err != nil {
 		return resp, err
@@ -285,7 +285,7 @@ func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutat
 		return false, errors.New("not admin")
 	}
 
-	err := clippingService.AssocClippingsWithBook(args.DoubanID, args.Title, int(-1))
+	err := clippingService.AssocClippingsWithBook(ctx, args.DoubanID, args.Title, int(-1))
 	return true, err
 }
 

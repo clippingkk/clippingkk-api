@@ -8,6 +8,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/sirupsen/logrus"
+	"github.com/uptrace/opentelemetry-go-extra/otelgorm"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -39,6 +40,9 @@ func InitDB() {
 	if err != nil {
 		logrus.Panicln(err)
 	}
+	if err := db.Use(otelgorm.NewPlugin()); err != nil {
+		logrus.Panicln(err)
+	}
 
 	sqlDB, err := db.DB()
 	sqlDB.SetMaxIdleConns(10)
@@ -58,7 +62,7 @@ func InitDB() {
 	}
 
 	EntClient = entClient
-	logrus.Infoln("db connected")
+	logrus.Infoln("ent clientconnected")
 }
 
 func Clean() {

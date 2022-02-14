@@ -38,7 +38,7 @@ func (r *Reaction) Create() error {
 			Where("target_id = ?", r.TargetID).
 			Where("symbol = ?", r.Symbol).
 			Where("creator = ?", r.Creator).
-			Where("deleted_at IS NOT NULL").
+			Where("deleted_at IS NULL").
 			Clauses(clause.Locking{Strength: "UPDATE"}).
 			Find(temp).
 			Error

@@ -9,7 +9,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
-	"github.com/issue9/assert"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -57,7 +57,7 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 		},
 	})
 	assert.Nil(suite.T(), err)
-	assert.Length(suite.T(), rbs, 0)
+	assert.Len(suite.T(), rbs, 0)
 
 	r, err := q.CreateClippings(
 		ctx,
@@ -83,10 +83,12 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 	)
 	assert.Nil(suite.T(), err)
 
+	cid := r[0].ID()
+
 	cc, err := q.ToggleClippingVisible(
 		ctx,
 		toggleClippingVisibleArgs{
-			IDs: []int32{r[0].ID()},
+			IDs: []int32{cid},
 		},
 	)
 	assert.Nil(suite.T(), err)
@@ -99,7 +101,39 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 		},
 	})
 	assert.Nil(suite.T(), err)
-	assert.Length(suite.T(), rbs2, 1)
+	assert.Len(suite.T(), rbs2, 1)
+
+	// edit
+
+	nc2, err := q.EditClipping(ctx, editClippingArgs{
+		ID:      cid,
+		Content: suite.c2Content,
+	})
+	assert.Nil(suite.T(), err)
+	assert.Equal(suite.T(), suite.c2Content, nc2.Content())
+
+	// delete
+	_, err = q.DeleteClipping(ctx, deleteClippingArgs{
+		ID: cid,
+	})
+	assert.Nil(suite.T(), err)
+
+	rbs3, err := q.Books(ctx, booksArgs{
+		Pagination: paginationLegacy{
+			Limit:  10,
+			Offset: 0,
+		},
+	})
+	assert.Nil(suite.T(), err)
+	assert.Len(suite.T(), rbs3, 1)
+
+	rc3, err := rbs3[0].ClippingsCount(ctx)
+	assert.Nil(suite.T(), err)
+	assert.EqualValues(suite.T(), rc3, 0)
+
+	rc3l, err := rbs3[0].Clippings(ctx)
+	assert.Nil(suite.T(), err)
+	assert.Len(suite.T(), rc3l, 0)
 }
 
 func (s *clippingsTestSuite) TearDownSuite() {

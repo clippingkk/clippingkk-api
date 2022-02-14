@@ -28,9 +28,9 @@ func (QueryResolver) AdminDashboard(ctx context.Context, args adminDashboardArgs
 	}, nil
 }
 
-func (a adminDashboardResponse) UncheckedBooks() ([]uncheckedBook, error) {
+func (a adminDashboardResponse) UncheckedBooks(ctx context.Context) ([]uncheckedBook, error) {
 	result := make([]uncheckedBook, 0)
-	books, err := clippingService.HomelessBooks(50, int(a.pagination.Offset))
+	books, err := clippingService.HomelessBooks(ctx, 50, int(a.pagination.Offset))
 
 	if err != nil {
 		return result, err

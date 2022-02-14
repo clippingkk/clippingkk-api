@@ -88,7 +88,7 @@ func (QueryResolver) Clippings(ctx context.Context, args clippingsArgs) ([]clipp
 		ids[i] = int(id)
 	}
 
-	cs, err := (&model.Clipping{}).Loads(ids)
+	cs, err := (&model.Clipping{}).Loads(ctx, ids)
 	if err != nil {
 		return resp, err
 	}
@@ -194,7 +194,7 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 			CreatedAt: t,
 		}
 
-		err = clippingService.Create(clipping)
+		err = clippingService.Create(ctx, clipping)
 		if err == nil {
 			res = append(res, clippingResponse{
 				clipping: *clipping,
@@ -228,6 +228,90 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 	return res, nil
 }
 
+type editClippingArgs struct {
+	ID      int32
+	Content string
+}
+
+//   deleteClipping(id: Int!): Clipping!
+func (QueryResolver) EditClipping(ctx context.Context, args editClippingArgs) (res clippingResponse, err error) {
+	err = ensureLoggedIn(ctx)
+	if err != nil {
+		return
+	}
+
+	userID := ctx.Value("userId").(int)
+
+	c, err := model.EntClient.Clipping.Get(ctx, int(args.ID))
+	if err != nil {
+		return
+	}
+
+	if c.CreatedBy != userID {
+		err = errors.New("the clipping not belongs to you~")
+		return
+	}
+
+	nc, err := model.EntClient.Clipping.UpdateOne(c).SetContent(args.Content).Save(ctx)
+	if err != nil {
+		return
+	}
+
+	ncc := &model.Clipping{}
+	ncc.From(nc)
+
+	res.clipping = *ncc
+	res.lastID = 1 << 30
+	res.limit = 5
+	return
+}
+
+type deleteClippingArgs struct {
+	ID int32
+}
+
+func (QueryResolver) DeleteClipping(ctx context.Context, args deleteClippingArgs) (res clippingResponse, err error) {
+	err = ensureLoggedIn(ctx)
+	if err != nil {
+		return
+	}
+
+	userID := ctx.Value("userId").(int)
+
+	c, err := model.EntClient.Clipping.Get(ctx, int(args.ID))
+	if err != nil {
+		return
+	}
+
+	if c.CreatedBy != userID {
+		err = errors.New("the clipping not belongs to you~")
+		return
+	}
+
+	if c.DeletedAt != nil {
+		err = errors.New("already deleted")
+		return
+	}
+
+	nc, err := model.
+		EntClient.
+		Clipping.
+		UpdateOne(c).
+		SetDeletedAt(time.Now()).
+		Save(ctx)
+	if err != nil {
+		return
+	}
+
+	ncc := &model.Clipping{}
+	ncc.From(nc)
+
+	res.clipping = *ncc
+	res.lastID = 1 << 30
+	res.limit = 5
+	return
+}
+
 type updateClippingBookId struct {
 	ClippingID int32
 	DoubanID   int32
@@ -238,6 +322,7 @@ func (QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippi
 	if err := ensureLoggedIn(ctx); err != nil {
 		return res, err
 	}
+	userID := ctx.Value("userId").(int)
 	c := &model.Clipping{
 		ID: int(args.ClippingID),
 	}
@@ -245,8 +330,18 @@ func (QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippi
 		return res, err
 	}
 
+	if c.CreatedBy != userID {
+		return res, errors.New("not your clipping")
+	}
+
 	if err := c.UpdateBookID(int(args.DoubanID)); err != nil {
 		return res, err
+	}
+
+	err := db.Redis.Del(ctx, getBooksZSetKey(userID)).Err()
+	if err != nil {
+		logrus.Errorln(err)
+		sentry.CaptureException(err)
 	}
 
 	res.clipping = *c
