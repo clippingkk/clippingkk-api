@@ -44,8 +44,7 @@ func (Clipping) Fields() []ent.Field {
 			Immutable(),
 		field.Time("deleted_at").
 			Nillable().
-			Optional().
-			Default(nil),
+			Optional(),
 	}
 }
 

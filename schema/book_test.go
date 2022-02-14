@@ -27,6 +27,7 @@ type bookTestSuite struct {
 }
 
 func (suite *bookTestSuite) SetupSuite() {
+	ctx := context.Background()
 	db.InitRedis()
 	model.InitDB()
 	db.Redis.FlushAll(context.Background())
@@ -54,14 +55,24 @@ func (suite *bookTestSuite) SetupSuite() {
 				SetContent(content).
 				SetBookId(suite.bookID).
 				SetPageAt(pageAt).
-				SetCreatedBy(suite.uid).
 				SetDataId(dataID).
+				SetCreatedBy(suite.uid).
 				SetSeq(-1).
 				SetCreatedAt(time.Now().Add(-time.Hour*24*time.Duration(i))),
 		)
 	}
 
-	suite.cs = model.EntClient.Clipping.CreateBulk(cs...).SaveX(context.Background())
+	cs2, err := model.
+		EntClient.
+		Clipping.
+		CreateBulk(cs...).
+		Save(ctx)
+
+	if err != nil {
+		logrus.Panicln(err)
+	}
+
+	suite.cs = cs2
 }
 
 func (s *bookTestSuite) TestBookResolver() {
