@@ -1,4 +1,189 @@
 
+<a name="3.4.13"></a>
+## [3.4.13](https://github.com/clippingkk/clippingkk-api/compare/3.4.12...3.4.13) (2022-02-28)
+
+### Fix
+
+* **book:** fix testcase in book
+* **clipping:** fix clipping creator `deletedAt` column
+
+### Prof
+
+* **user:** reduce `select user` call by cache
+
+### Refactor
+
+* **comment:** use ent to replace gorm
+
+### Pull Requests
+
+* Merge pull request [#288](https://github.com/clippingkk/clippingkk-api/issues/288) from clippingkk/prof/redis-cache
+
+
+<a name="3.4.12"></a>
+## [3.4.12](https://github.com/clippingkk/clippingkk-api/compare/3.4.11...3.4.12) (2022-02-12)
+
+### Feat
+
+* **clipping:** add edit and delete mutation for clipping struct
+
+### Fix
+
+* **clipping:** fix change clipping bookid data confused issue
+
+
+<a name="3.4.11"></a>
+## [3.4.11](https://github.com/clippingkk/clippingkk-api/compare/3.4.10...3.4.11) (2022-02-11)
+
+### Fix
+
+* **reaction:** fix delete reaction response
+
+
+<a name="3.4.10"></a>
+## [3.4.10](https://github.com/clippingkk/clippingkk-api/compare/3.4.9...3.4.10) (2022-02-11)
+
+### Feat
+
+* **deps:** update deps
+* **user:** add delete user account job
+* **user:** add delete user mutation
+
+
+<a name="3.4.9"></a>
+## [3.4.9](https://github.com/clippingkk/clippingkk-api/compare/3.4.8...3.4.9) (2022-01-05)
+
+### Feat
+
+* **reaction:** update reaction action
+
+
+<a name="3.4.8"></a>
+## [3.4.8](https://github.com/clippingkk/clippingkk-api/compare/3.4.7...3.4.8) (2022-01-04)
+
+### Feat
+
+* **reaction:** update reaction new field
+
+### Fix
+
+* **books:** add required to a params
+
+### Test
+
+* **reaction:** add more testcase for reaction struct
+
+
+<a name="3.4.7"></a>
+## [3.4.7](https://github.com/clippingkk/clippingkk-api/compare/3.4.6...3.4.7) (2021-12-29)
+
+### Chore
+
+* **clippings:** add book testcase in clippings
+
+### Fix
+
+* **report:** reduce report cache ttl
+
+
+<a name="3.4.6"></a>
+## [3.4.6](https://github.com/clippingkk/clippingkk-api/compare/3.4.5...3.4.6) (2021-12-25)
+
+### Fix
+
+* **auth:** fix cli auth in request
+
+
+<a name="3.4.5"></a>
+## [3.4.5](https://github.com/clippingkk/clippingkk-api/compare/3.4.4...3.4.5) (2021-12-23)
+
+### Fix
+
+* **books:** fix sort issue
+
+
+<a name="3.4.4"></a>
+## [3.4.4](https://github.com/clippingkk/clippingkk-api/compare/3.4.3...3.4.4) (2021-12-23)
+
+### Feat
+
+* **sentry:** add sentry report when graphql error
+
+### Fix
+
+* **report:** sort report books by last reading at time
+
+### Refactor
+
+* **app:** update code
+
+
+<a name="3.4.3"></a>
+## [3.4.3](https://github.com/clippingkk/clippingkk-api/compare/3.4.2...3.4.3) (2021-12-20)
+
+### Fix
+
+* **books:** early return
+
+
+<a name="3.4.2"></a>
+## [3.4.2](https://github.com/clippingkk/clippingkk-api/compare/3.4.1...3.4.2) (2021-12-20)
+
+### Feat
+
+* **api:** add `claimPublicAPI` method to support cli access
+* **book:** response books with last reading at sort
+* **books:** response books with last read at
+* **config:** add config
+* **deps:** update deps
+
+### Pull Requests
+
+* Merge pull request [#287](https://github.com/clippingkk/clippingkk-api/issues/287) from clippingkk/feat/books_last_at
+
+
+<a name="3.4.1"></a>
+## [3.4.1](https://github.com/clippingkk/clippingkk-api/compare/3.4.0...3.4.1) (2021-12-14)
+
+### Fix
+
+* **clippings:** some api add ensure auth flow
+
+
+<a name="3.4.0"></a>
+## [3.4.0](https://github.com/clippingkk/clippingkk-api/compare/3.3.11...3.4.0) (2021-12-13)
+
+### Feat
+
+* **auth:** add expireAt in jwt
+
+
+<a name="3.3.11"></a>
+## [3.3.11](https://github.com/clippingkk/clippingkk-api/compare/3.3.10...3.3.11) (2021-12-07)
+
+### Chore
+
+* **changelog:** update changelog
+
+### Feat
+
+* **analysis:** update timeline analysis
+* **user:** add reading timeline for user analysis data
+
+### Fix
+
+* **analysis:** update analysis timeline
+* **square:** fix sql
+
+### Refactor
+
+* **qiniu:** change qiniu sdk
+
+### Pull Requests
+
+* Merge pull request [#286](https://github.com/clippingkk/clippingkk-api/issues/286) from clippingkk/feat/timeline
+
+
 <a name="3.3.10"></a>
 ## [3.3.10](https://github.com/clippingkk/clippingkk-api/compare/3.3.9...3.3.10) (2021-11-25)
 
@@ -1127,7 +1312,7 @@
 
 
 <a name="1.3.18"></a>
-## [1.3.18](https://github.com/clippingkk/clippingkk-api/compare/1.3.16...1.3.18) (2020-06-02)
+## [1.3.18](https://github.com/clippingkk/clippingkk-api/compare/1.3.17...1.3.18) (2020-06-02)
 
 ### Chore
 
@@ -1138,12 +1323,12 @@
 * **auth:** add created_at and updated_at in user info
 
 
-<a name="1.3.16"></a>
-## [1.3.16](https://github.com/clippingkk/clippingkk-api/compare/1.3.17...1.3.16) (2020-04-19)
-
-
 <a name="1.3.17"></a>
-## [1.3.17](https://github.com/clippingkk/clippingkk-api/compare/1.3.15...1.3.17) (2020-04-19)
+## [1.3.17](https://github.com/clippingkk/clippingkk-api/compare/1.3.16...1.3.17) (2020-04-19)
+
+
+<a name="1.3.16"></a>
+## [1.3.16](https://github.com/clippingkk/clippingkk-api/compare/1.3.15...1.3.16) (2020-04-19)
 
 ### Fix
 
