@@ -19,6 +19,10 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+func getUserProfileCacheKey(id int) string {
+	return fmt.Sprintf("user:%d:profile:cache", id)
+}
+
 type userAnalysis struct {
 	user          model.User
 	requestuserID int
@@ -91,6 +95,12 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 	err := u.Update(newName, args.Avatar, args.Bio, nil, args.Domain)
 	if err != nil {
 		return response, err
+	}
+
+	err = db.Cache.Delete(ctx, getUserProfileCacheKey(u.ID))
+	if err != nil {
+		logrus.Warnln(err)
+		err = nil
 	}
 
 	response.user = *u

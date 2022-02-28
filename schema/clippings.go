@@ -13,6 +13,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
+	"github.com/go-redis/cache/v8"
 	"github.com/sirupsen/logrus"
 )
 
@@ -373,19 +374,31 @@ func (c clippingResponse) Visible() bool {
 	return c.clipping.Visible
 }
 
-func (c clippingResponse) Creator(ctx context.Context) (userResponse, error) {
-	user := &model.User{
-		ID: c.clipping.CreatedBy,
-	}
-	if err := user.LoadByID(user.ID); err != nil {
-		return userResponse{}, err
-	}
+func (c clippingResponse) Creator(ctx context.Context) (result userResponse, err error) {
 	userID := ctx.Value("userId").(int)
+	cacheKey := getUserProfileCacheKey(c.clipping.CreatedBy)
+	var u *ent.User
+	mu := &model.User{}
+	err = db.Cache.Get(ctx, cacheKey, &u)
+	if err != nil || u.ID == 0 {
+		logrus.Warnln(err)
+		u, err = model.EntClient.User.Get(ctx, c.clipping.CreatedBy)
+		if err != nil {
+			return
+		}
+	}
 
-	return userResponse{
-		user:          *user,
-		requestUserID: userID,
-	}, nil
+	err = nil
+	mu.FromEnt(u)
+	result.user = *mu
+	result.requestUserID = userID
+	db.Cache.Set(&cache.Item{
+		Ctx:   ctx,
+		Key:   cacheKey,
+		Value: *u,
+		TTL:   time.Hour,
+	})
+	return
 }
 
 func (c clippingResponse) Comments(ctx context.Context) (result []commentResponse, err error) {
