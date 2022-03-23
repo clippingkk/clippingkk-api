@@ -162,12 +162,13 @@ func (QueryResolver) AuthByPhone(ctx context.Context, args authByPhoneArgs) (res
 		}
 
 		maskedPhone := utils.MaskPhone(phone, 5, 3)
+		newUserName := randString(6)
 		uu, exp := model.
 			EntClient.
 			User.
 			Create().
 			SetEmail(fmt.Sprintf("phone.%s@annatarhe.com", maskedPhone)).
-			SetName("user." + maskedPhone).
+			SetName("user." + newUserName).
 			SetPhone(phone).
 			SetPwd("phone_user").
 			SetChecked(true).
