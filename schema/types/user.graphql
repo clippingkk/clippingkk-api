@@ -19,6 +19,10 @@ type UserAnalysisTimelineRow {
   lastAt: String!
 }
 
+type UserExternalInfo {
+  iosDeviceId: String!
+}
+
 type UserAnalysis {
   # 最近一年的数据
   monthly: [AnalysisDataItem!]!
@@ -52,6 +56,7 @@ type User {
   isFan: Boolean!
 
   webhooks: [WebHookItem!]!
+  externalInfo: UserExternalInfo!
 }
 
 input SignupPayload {

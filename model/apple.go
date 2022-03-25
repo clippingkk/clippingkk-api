@@ -3,12 +3,19 @@ package model
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/Timothylock/go-signin-with-apple/apple"
+	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/sideshow/apns2"
+	"github.com/sideshow/apns2/certificate"
+	"github.com/sideshow/apns2/payload"
+	"github.com/sirupsen/logrus"
 )
 
 type AppleService interface {
 	DoWebAuth(code string) (result appleAuthResponse, err error)
+	PushUserUpdatedClippings(ctx context.Context, u ent.User) error
 }
 
 type appleService struct {
@@ -19,17 +26,36 @@ type appleService struct {
 	teamID      string
 	client      *apple.Client
 	secret      string
+
+	// push service
+	pushClient        *apns2.Client
+	appPackageNameIos string
 }
 
 func NewAppleService() AppleService {
 	client := apple.New()
-	return &appleService{
-		secret:      "",
-		keyID:       "VY3AP6C55K",
-		serviceID:   "com.annatarhe.clippingkk",
-		redirectURI: "http://localhost:8080/oauth/apple",
-		client:      client,
+
+	s := &appleService{
+		secret:            "",
+		keyID:             "VY3AP6C55K",
+		serviceID:         "com.annatarhe.clippingkk",
+		redirectURI:       "http://localhost:8080/oauth/apple",
+		client:            client,
+		appPackageNameIos: "com.annatarhe.clippingkk.clippingkk-ios",
 	}
+
+	// TODO:
+	// enable if push avaliable
+	if false {
+		cert, err := certificate.FromP12File("../cert.p12", "")
+		if err != nil {
+			logrus.Fatal("Cert Error:", err)
+		}
+		client := apns2.NewClient(cert).Production()
+		s.pushClient = client
+	}
+
+	return s
 }
 
 type appleAuthResponse struct {
@@ -94,4 +120,32 @@ func (a appleService) DoWebAuth(code string) (result appleAuthResponse, err erro
 	result.EmailVerified = emailVerified.(bool)
 	result.IsPrivateEmail = isPrivateEmail.(bool)
 	return
+}
+
+func (a appleService) PushUserUpdatedClippings(ctx context.Context, u ent.User) error {
+	if a.pushClient == nil {
+		return errors.New("no apple push service found")
+	}
+
+	pl := payload.
+		NewPayload().
+		Alert(fmt.Sprintf("%s update clippings right now~", u.Name)).
+		ZeroBadge()
+
+	notification := &apns2.Notification{}
+	// notification.Payload(
+	notification.DeviceToken = "11aa01229f15f0f0c52029d8cf8cd0aeaf2365fe4cebc4af26cd6d76b7919ef7"
+	notification.Topic = a.appPackageNameIos
+	notification.Payload = pl
+
+	resp, err := a.pushClient.Push(notification)
+
+	if err != nil {
+		return err
+	}
+	if !resp.Sent() {
+		return fmt.Errorf("apple push service not sent: %v %v %v", resp.StatusCode, resp.ApnsID, resp.Reason)
+	}
+
+	return nil
 }

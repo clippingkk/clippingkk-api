@@ -12,6 +12,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/comment"
+	"github.com/clippingkk/clippingkk-api/ent/externalaccount"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/ent/userconnects"
 	"github.com/clippingkk/clippingkk-api/model"
@@ -519,4 +520,28 @@ func (QueryResolver) ClaimAPIKey(ctx context.Context, args claimAPIKeyArgs) (str
 
 	encryptedData := base64.StdEncoding.EncodeToString(result)
 	return encryptedData, nil
+}
+
+type externalInfoResponse struct {
+	external ent.ExternalAccount
+}
+
+func (u userResponse) ExternalInfo(ctx context.Context) (res externalInfoResponse, err error) {
+	ea, err := model.
+		EntClient.
+		ExternalAccount.
+		Query().
+		Where(externalaccount.UserId(u.user.ID)).
+		Only(ctx)
+
+	if err != nil {
+		return
+	}
+
+	res.external = *ea
+	return
+}
+
+func (e externalInfoResponse) IosDeviceId() string {
+	return e.external.IosDeviceId
 }
