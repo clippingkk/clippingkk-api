@@ -13,8 +13,15 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+type ExportDestination string
+
+const (
+	ExportDestinationFlomo  ExportDestination = "flomo"
+	ExportDestinationNotion ExportDestination = "notion"
+)
+
 type exportDataArgs struct {
-	Destination string
+	Destination ExportDestination
 	Args        string
 }
 
@@ -29,14 +36,14 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 	}
 
 	if exist := db.Cache.Exists(ctx, getExportDataLimitKey(userID)); exist {
-		return false, errors.New("only avaliable for one download within 14 days")
+		return false, errors.New("only avaliable for one download within 3 minutes")
 	}
 
 	db.Cache.Set(&cache.Item{
 		Ctx:   ctx,
 		Key:   getExportDataLimitKey(userID),
 		Value: true,
-		TTL:   time.Hour * 24 * 14,
+		TTL:   time.Minute * 3,
 	})
 
 	payload := worker.ExportToFlomoPayload{
@@ -47,10 +54,10 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 
 	workerType := ""
 
-	if args.Destination == "flomo" {
+	if args.Destination == ExportDestinationFlomo {
 		workerType = worker.EXPORT_TO_FLOMO
 	}
-	if args.Destination == "notion" {
+	if args.Destination == ExportDestinationNotion {
 		workerType = worker.EXPORT_TO_NOTION
 	}
 	if workerType == "" {
