@@ -70,9 +70,9 @@ func (c commentResponse) BelongsTo() (res clippingResponse, err error) {
 		return res, err
 	}
 
-	res.clipping = *clipping
-	res.lastID = 1 << 30
-	res.limit = 1
+	res.Clipping = *clipping
+	res.LastID = 1 << 30
+	res.Limit = 1
 
 	return
 }

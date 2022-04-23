@@ -32,9 +32,9 @@ type createClippingsArgs struct {
 }
 
 type clippingResponse struct {
-	clipping model.Clipping
-	limit    int
-	lastID   int
+	Clipping model.Clipping
+	Limit    int
+	LastID   int
 }
 
 type paginationLegacy struct {
@@ -57,14 +57,14 @@ type clippingArgs struct {
 
 func (QueryResolver) Clipping(ctx context.Context, args clippingArgs) (clippingResponse, error) {
 	resp := clippingResponse{
-		limit:  20,
-		lastID: 1 << 30,
+		Limit:  20,
+		LastID: 1 << 30,
 	}
 
 	if args.Pagination != nil {
-		resp.limit = int(args.Pagination.Limit)
+		resp.Limit = int(args.Pagination.Limit)
 		if args.Pagination.LastID != nil {
-			resp.lastID = int(*args.Pagination.LastID)
+			resp.LastID = int(*args.Pagination.LastID)
 		}
 	}
 
@@ -73,7 +73,7 @@ func (QueryResolver) Clipping(ctx context.Context, args clippingArgs) (clippingR
 		return resp, err
 	}
 
-	resp.clipping = c
+	resp.Clipping = c
 
 	return resp, nil
 }
@@ -96,9 +96,9 @@ func (QueryResolver) Clippings(ctx context.Context, args clippingsArgs) ([]clipp
 
 	for _, c := range cs {
 		resp = append(resp, clippingResponse{
-			clipping: c,
-			limit:    20,
-			lastID:   1 << 30,
+			Clipping: c,
+			Limit:    20,
+			LastID:   1 << 30,
 		})
 	}
 
@@ -134,9 +134,9 @@ func (QueryResolver) ToggleClippingVisible(ctx context.Context, args toggleClipp
 			return res, err
 		}
 		res = append(res, clippingResponse{
-			clipping: *c,
-			limit:    0,
-			lastID:   1 << 30,
+			Clipping: *c,
+			Limit:    0,
+			LastID:   1 << 30,
 		})
 	}
 
@@ -198,13 +198,13 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 		err = clippingService.Create(ctx, clipping)
 		if err == nil {
 			res = append(res, clippingResponse{
-				clipping: *clipping,
+				Clipping: *clipping,
 			})
 			continue
 		}
 		if strings.Contains(err.Error(), "duplicate key value violates unique constraint") {
 			res = append(res, clippingResponse{
-				clipping: *clipping,
+				Clipping: *clipping,
 			})
 			continue
 		}
@@ -214,10 +214,10 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 	// ready for webhook
 	var clippingsDataset []model.Clipping
 	for _, c := range res {
-		if c.clipping.ID == 0 {
+		if c.Clipping.ID == 0 {
 			continue
 		}
-		clippingsDataset = append(clippingsDataset, c.clipping)
+		clippingsDataset = append(clippingsDataset, c.Clipping)
 	}
 	go onCreateClippingsHook(userID, clippingsDataset)
 	err := db.Redis.Del(ctx, getBooksZSetKey(userID)).Err()
@@ -261,9 +261,9 @@ func (QueryResolver) EditClipping(ctx context.Context, args editClippingArgs) (r
 	ncc := &model.Clipping{}
 	ncc.From(nc)
 
-	res.clipping = *ncc
-	res.lastID = 1 << 30
-	res.limit = 5
+	res.Clipping = *ncc
+	res.LastID = 1 << 30
+	res.Limit = 5
 	return
 }
 
@@ -307,9 +307,9 @@ func (QueryResolver) DeleteClipping(ctx context.Context, args deleteClippingArgs
 	ncc := &model.Clipping{}
 	ncc.From(nc)
 
-	res.clipping = *ncc
-	res.lastID = 1 << 30
-	res.limit = 5
+	res.Clipping = *ncc
+	res.LastID = 1 << 30
+	res.Limit = 5
 	return
 }
 
@@ -345,44 +345,44 @@ func (QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippi
 		sentry.CaptureException(err)
 	}
 
-	res.clipping = *c
+	res.Clipping = *c
 	return res, nil
 }
 
 func (c clippingResponse) ID() int32 {
-	return int32(c.clipping.ID)
+	return int32(c.Clipping.ID)
 }
 func (c clippingResponse) Title() string {
-	return c.clipping.Title
+	return c.Clipping.Title
 }
 func (c clippingResponse) Content() string {
-	return c.clipping.Content
+	return c.Clipping.Content
 }
 func (c clippingResponse) BookID() string {
-	return c.clipping.BookID
+	return c.Clipping.BookID
 }
 func (c clippingResponse) Source() string {
-	return c.clipping.SourceToString(c.clipping.Source)
+	return c.Clipping.SourceToString(c.Clipping.Source)
 }
 func (c clippingResponse) PageAt() string {
-	return c.clipping.PageAt
+	return c.Clipping.PageAt
 }
 func (c clippingResponse) CreatedAt() string {
-	return c.clipping.CreatedAt.Format(time.RFC3339)
+	return c.Clipping.CreatedAt.Format(time.RFC3339)
 }
 func (c clippingResponse) Visible() bool {
-	return c.clipping.Visible
+	return c.Clipping.Visible
 }
 
 func (c clippingResponse) Creator(ctx context.Context) (result userResponse, err error) {
 	userID := ctx.Value("userId").(int)
-	cacheKey := getUserProfileCacheKey(c.clipping.CreatedBy)
+	cacheKey := getUserProfileCacheKey(c.Clipping.CreatedBy)
 	var u *ent.User
 	mu := &model.User{}
 	err = db.Cache.Get(ctx, cacheKey, &u)
 	if err != nil || u.ID == 0 {
 		logrus.Warnln(err)
-		u, err = model.EntClient.User.Get(ctx, c.clipping.CreatedBy)
+		u, err = model.EntClient.User.Get(ctx, c.Clipping.CreatedBy)
 		if err != nil {
 			return
 		}
@@ -403,11 +403,11 @@ func (c clippingResponse) Creator(ctx context.Context) (result userResponse, err
 
 func (c clippingResponse) Comments(ctx context.Context) (result []commentResponse, err error) {
 	comments, err := model.EntClient.Comment.Query().
-		Where(comment.BelongsTo(c.clipping.ID)).
+		Where(comment.BelongsTo(c.Clipping.ID)).
 		Where(comment.Enabled(true)).
-		Where(comment.IDLT(c.lastID)).
+		Where(comment.IDLT(c.LastID)).
 		Order(ent.Desc(comment.FieldID)).
-		Limit(c.limit).
+		Limit(c.Limit).
 		All(ctx)
 
 	if err != nil {
@@ -430,40 +430,40 @@ type siblingClippingObjectResponse struct {
 
 func (c clippingResponse) PrevClipping(ctx context.Context) (result siblingClippingObjectResponse) {
 	userID := ctx.Value("userId").(int)
-	isMyOwn := userID == c.clipping.CreatedBy
+	isMyOwn := userID == c.Clipping.CreatedBy
 	stat := model.
 		EntClient.
 		Clipping.
 		Query().
-		Where(clipping.CreatedBy(c.clipping.CreatedBy))
+		Where(clipping.CreatedBy(c.Clipping.CreatedBy))
 
 	if !isMyOwn {
 		stat = stat.Where(clipping.Visible(true))
 	}
 
-	stat.Where(clipping.IDLT(c.clipping.ID)).
+	stat.Where(clipping.IDLT(c.Clipping.ID)).
 		Order(ent.Desc(clipping.FieldID))
 
 	result.userClippingStat = stat.Clone()
-	result.bookClippingStat = stat.Clone().Where(clipping.BookId(c.clipping.BookID))
+	result.bookClippingStat = stat.Clone().Where(clipping.BookId(c.Clipping.BookID))
 	return
 }
 
 func (c clippingResponse) NextClipping(ctx context.Context) (result siblingClippingObjectResponse) {
 	userID := ctx.Value("userId").(int)
-	isMyOwn := userID == c.clipping.CreatedBy
+	isMyOwn := userID == c.Clipping.CreatedBy
 	stat := model.EntClient.Clipping.Query().
-		Where(clipping.CreatedBy(c.clipping.CreatedBy))
+		Where(clipping.CreatedBy(c.Clipping.CreatedBy))
 
 	if !isMyOwn {
 		stat = stat.Where(clipping.Visible(true))
 	}
 
-	stat.Where(clipping.IDGT(c.clipping.ID)).
+	stat.Where(clipping.IDGT(c.Clipping.ID)).
 		Order(ent.Asc(clipping.FieldID))
 
 	result.userClippingStat = stat.Clone()
-	result.bookClippingStat = stat.Clone().Where(clipping.BookId(c.clipping.BookID))
+	result.bookClippingStat = stat.Clone().Where(clipping.BookId(c.Clipping.BookID))
 	return
 }
 

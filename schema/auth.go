@@ -446,9 +446,9 @@ func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
 
 	for _, c := range cs {
 		resp = append(resp, clippingResponse{
-			clipping: c,
-			limit:    20,
-			lastID:   1 << 30,
+			Clipping: c,
+			Limit:    20,
+			LastID:   1 << 30,
 		})
 	}
 

@@ -3,8 +3,15 @@ package schema
 import (
 	"context"
 	"errors"
+	"fmt"
+	"math/rand"
+	"time"
 
+	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/go-redis/cache/v8"
 )
 
 type publicDataResponse struct {
@@ -70,20 +77,65 @@ func (publicDataResponse) Books() ([]bookResponse, error) {
 	return res, nil
 }
 
-func (p publicDataResponse) Clippings() ([]clippingResponse, error) {
-	res := make([]clippingResponse, 0)
-	cs, err := (&model.Clipping{}).FindRandom(p.limit)
+func (p publicDataResponse) Clippings(ctx context.Context) ([]clippingResponse, error) {
+	var res []clippingResponse
+
+	cacheKey := fmt.Sprintf("public:top:clippings")
+
+	err := db.Cache.Get(ctx, cacheKey, &res)
+	if err == nil {
+		return res, err
+	}
+	if !errors.Is(err, cache.ErrCacheMiss) {
+		return res, err
+	}
+
+	// 忽略 cache miss
+	err = nil
+
+	cs, err := model.
+		EntClient.
+		Clipping.
+		Query().
+		Order(ent.Desc(clipping.FieldID)).
+		Limit(100).
+		All(ctx)
+
 	if err != nil {
 		return res, err
 	}
 
-	for _, c := range cs {
+	indexList := make([]int, 0)
+
+	for len(indexList) < 4 {
+		idx := rand.Intn(len(cs))
+		found := false
+		for _, v := range indexList {
+			if v == idx {
+				found = true
+				break
+			}
+		}
+		if !found {
+			indexList = append(indexList, idx)
+		}
+	}
+
+	for _, idx := range indexList {
+		c := &model.Clipping{}
+		c.From(cs[idx])
 		res = append(res, clippingResponse{
-			clipping: c,
-			limit:    3,
-			lastID:   1 << 30,
+			Clipping: *c,
+			Limit:    3,
+			LastID:   1 << 30,
 		})
 	}
 
+	db.Cache.Set(&cache.Item{
+		Ctx:   ctx,
+		Key:   cacheKey,
+		Value: res,
+		TTL:   time.Minute * 15,
+	})
 	return res, nil
 }

@@ -12,7 +12,7 @@ import (
 
 func (c clippingResponse) Reactions() ([]reactionResponse, error) {
 	result := make([]reactionResponse, 0)
-	reactions, err := (&model.Reaction{}).FetchReactions(c.clipping.ID, model.ReactionTargetClipping)
+	reactions, err := (&model.Reaction{}).FetchReactions(c.Clipping.ID, model.ReactionTargetClipping)
 
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return result, nil
@@ -37,7 +37,7 @@ type reactionDataResponse struct {
 
 func (c clippingResponse) ReactionData() reactionDataResponse {
 	return reactionDataResponse{
-		clippingID: c.clipping.ID,
+		clippingID: c.Clipping.ID,
 	}
 }
 

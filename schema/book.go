@@ -249,7 +249,7 @@ func (b bookResponse) Clippings(ctx context.Context) ([]clippingResponse, error)
 
 	for _, c := range clippings {
 		res = append(res, clippingResponse{
-			clipping: c,
+			Clipping: c,
 		})
 	}
 

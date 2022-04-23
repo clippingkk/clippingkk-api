@@ -53,9 +53,9 @@ func (s searchResponse) Clippings() ([]clippingResponse, error) {
 
 	for i, c := range s.clippings {
 		result[i] = clippingResponse{
-			clipping: c,
-			lastID:   0,
-			limit:    0,
+			Clipping: c,
+			LastID:   0,
+			Limit:    0,
 		}
 	}
 

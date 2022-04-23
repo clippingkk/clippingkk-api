@@ -40,7 +40,7 @@ func (QueryResolver) FeaturedClippings(ctx context.Context, args featuredClippin
 		vv.From(v)
 
 		res = append(res, clippingResponse{
-			clipping: *vv,
+			Clipping: *vv,
 		})
 	}
 
