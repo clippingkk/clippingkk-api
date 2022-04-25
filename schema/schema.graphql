@@ -72,6 +72,14 @@ type Query {
 
 type Mutation {
   signup(payload: SignupPayload!): AuthResponse!
+  loginByWeb3(
+    payload: web3VerifyPayload!
+  ): AuthResponse!
+  bindWeb3Address(
+    phone: String!,
+    code: String!,
+    payload: web3VerifyPayload!
+  ): AuthResponse!
   createClippings(payload: [ClippingInput!]!, visible: Boolean): [Clipping!]!
   editClipping(id:Int!, content: String!): Clipping!
   deleteClipping(id: Int!): Clipping!

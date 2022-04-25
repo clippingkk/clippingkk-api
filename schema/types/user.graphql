@@ -5,6 +5,13 @@
 type AuthResponse {
   user: User!
   token: String!
+  isNewUserFromWeb3: Boolean!
+}
+
+input web3VerifyPayload {
+  address: String!
+  signature: String!
+  text: String!
 }
 
 type AnalysisDataItem {

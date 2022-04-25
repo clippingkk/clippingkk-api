@@ -19,6 +19,7 @@ var wechatService model.WechatService
 var commentService model.CommentService
 var imageService model.ImageService
 var lcServcie model.LeancloudService
+var web3Service model.Web3Service
 var gitCommit string
 
 type queryResolverPayload struct {
@@ -75,4 +76,11 @@ func InitService(commitID string) {
 		getEnv("LC_APP_ID", config.LC_APP_ID),
 		getEnv("LC_APP_KEY", config.LC_APP_KEY),
 	)
+	w3s, err := model.NewWeb3Service(
+		getEnv("ETH_GATEWAY", ""),
+	)
+	if err != nil {
+		logrus.Panicln(err)
+	}
+	web3Service = w3s
 }

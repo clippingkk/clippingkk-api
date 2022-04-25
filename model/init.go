@@ -5,6 +5,7 @@ import (
 	"os"
 	"time"
 
+	"entgo.io/ent/dialect/sql/schema"
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/sirupsen/logrus"
@@ -57,7 +58,10 @@ func InitDB() {
 		logrus.Panicln(err)
 	}
 
-	if err := entClient.Schema.Create(context.Background()); err != nil {
+	if err := entClient.Schema.Create(
+		context.Background(),
+		schema.WithForeignKeys(false),
+	); err != nil {
 		logrus.Panicln(err)
 	}
 
