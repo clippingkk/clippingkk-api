@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/Timothylock/go-signin-with-apple/apple"
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/sideshow/apns2"
 	"github.com/sideshow/apns2/certificate"
@@ -32,16 +33,18 @@ type appleService struct {
 	appPackageNameIos string
 }
 
-func NewAppleService() AppleService {
+func NewAppleService(appleAuthP8Secret string) AppleService {
 	client := apple.New()
+	redirectUri := config.GetRuntimeConfig().AppleAuthRedirectUri
 
 	s := &appleService{
-		secret:            "",
-		keyID:             "VY3AP6C55K",
-		serviceID:         "com.annatarhe.clippingkk",
-		redirectURI:       "http://localhost:8080/oauth/apple",
+		teamID:            config.GetRuntimeConfig().AppleAuthTeamID,
+		secret:            appleAuthP8Secret,
+		keyID:             config.GetRuntimeConfig().AppleAuthKeyID,
+		serviceID:         config.GetRuntimeConfig().AppleAuthServiceID,
+		redirectURI:       redirectUri,
 		client:            client,
-		appPackageNameIos: "com.annatarhe.clippingkk.clippingkk-ios",
+		appPackageNameIos: config.GetRuntimeConfig().AppleAuthAppPkgName,
 	}
 
 	// TODO:
@@ -67,6 +70,7 @@ type appleAuthResponse struct {
 
 func (a appleService) DoWebAuth(code string) (result appleAuthResponse, err error) {
 	// update secret
+
 	secret, err := apple.GenerateClientSecret(a.secret, a.teamID, a.serviceID, a.keyID)
 
 	if err != nil {
@@ -117,8 +121,8 @@ func (a appleService) DoWebAuth(code string) (result appleAuthResponse, err erro
 	result.Unique = unique
 	result.Email = emailStr
 
-	result.EmailVerified = emailVerified.(bool)
-	result.IsPrivateEmail = isPrivateEmail.(bool)
+	result.EmailVerified = emailVerified.(string) == "true"
+	result.IsPrivateEmail = isPrivateEmail.(string) == "true"
 	return
 }
 

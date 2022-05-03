@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
@@ -16,7 +17,7 @@ type appleAuthArgs struct {
 	Platform string // ios, android, web
 }
 
-var appleService = model.NewAppleService()
+var appleService = model.NewAppleService(config.AppleAuthP8Secret)
 
 func (*QueryResolver) AppleAuth(ctx context.Context, args appleAuthArgs) (authResponse, error) {
 	result := authResponse{}
