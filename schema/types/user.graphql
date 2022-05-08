@@ -5,7 +5,7 @@
 type AuthResponse {
   user: User!
   token: String!
-  isNewUserFromWeb3: Boolean!
+  noAccountFrom3rdPart: Boolean!
 }
 
 input web3VerifyPayload {

@@ -15,7 +15,8 @@ import (
 )
 
 type AppleService interface {
-	DoWebAuth(code string) (result appleAuthResponse, err error)
+	DoWebAuth(ctx context.Context, code string) (result appleAuthResponse, err error)
+	GetUserInfo(ctx context.Context, idToken string) (result appleAuthResponse, err error)
 	PushUserUpdatedClippings(ctx context.Context, u ent.User) error
 }
 
@@ -68,9 +69,7 @@ type appleAuthResponse struct {
 	IsPrivateEmail bool
 }
 
-func (a appleService) DoWebAuth(code string) (result appleAuthResponse, err error) {
-	// update secret
-
+func (a appleService) DoWebAuth(ctx context.Context, code string) (result appleAuthResponse, err error) {
 	secret, err := apple.GenerateClientSecret(a.secret, a.teamID, a.serviceID, a.keyID)
 
 	if err != nil {
@@ -85,7 +84,7 @@ func (a appleService) DoWebAuth(code string) (result appleAuthResponse, err erro
 	}
 
 	var resp apple.ValidationResponse
-	err = a.client.VerifyWebToken(context.Background(), vReq, &resp)
+	err = a.client.VerifyWebToken(ctx, vReq, &resp)
 	if err != nil {
 		return
 	}
@@ -95,14 +94,18 @@ func (a appleService) DoWebAuth(code string) (result appleAuthResponse, err erro
 		return
 	}
 
-	// Get the unique user ID
-	unique, err := apple.GetUniqueID(resp.IDToken)
+	result, err = a.GetUserInfo(ctx, resp.IDToken)
+	return
+}
+
+func (a appleService) GetUserInfo(ctx context.Context, idToken string) (result appleAuthResponse, err error) {
+	unique, err := apple.GetUniqueID(idToken)
 	if err != nil {
 		return
 	}
 
 	// Get the email
-	claim, err := apple.GetClaims(resp.IDToken)
+	claim, err := apple.GetClaims(idToken)
 	if err != nil {
 		return
 	}

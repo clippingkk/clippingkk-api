@@ -3,83 +3,196 @@ package schema
 import (
 	"context"
 	"errors"
-	"fmt"
-	"time"
+	"strings"
 
 	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/externalaccount"
+	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/sirupsen/logrus"
-	"gorm.io/gorm"
 )
 
-type appleAuthArgs struct {
+type appleVerifyPayloadArgs struct {
 	Code     string
-	Platform string // ios, android, web
+	IdToken  string
+	State    string
+	Platform string // web
+}
+type appleAuthArgs struct {
+	Payload appleVerifyPayloadArgs
 }
 
 var appleService = model.NewAppleService(config.AppleAuthP8Secret)
 
-func (*QueryResolver) AppleAuth(ctx context.Context, args appleAuthArgs) (authResponse, error) {
-	result := authResponse{}
+func (QueryResolver) LoginByApple(ctx context.Context, args appleAuthArgs) (result authResponse, err error) {
 	isWeb := false
+	result.isFrom3rdPart = true
 
-	if args.Platform == "web" {
+	if args.Payload.Platform == "web" {
 		isWeb = true
 	}
 
 	logrus.Println(isWeb)
-	resp, err := appleService.DoWebAuth(args.Code)
+	resp, err := appleService.DoWebAuth(ctx, args.Payload.Code)
 	if err != nil {
 		return result, err
 	}
-	ea := &model.ExternalAccount{
-		// AppleUnique: resp.Unique,
-	}
 
-	err = ea.LoadByAppleUnique()
-	if err == nil {
-		u := &model.User{
-			ID: ea.UserID,
+	ea, err := model.EntClient.
+		ExternalAccount.
+		Query().
+		Where(externalaccount.AppleUnique(resp.Unique)).
+		Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			err = nil
 		}
-		if exp := u.LoadByID(u.ID); exp != nil {
-			return result, exp
-		}
-
-		result.user = *u
-		return result, nil
-	}
-
-	if !errors.Is(err, gorm.ErrRecordNotFound) {
 		return result, err
 	}
 
-	// 啥账户都没有，创建外部账户
-	if exp := ea.Create(); exp != nil {
-		return result, exp
+	theUser, err := model.EntClient.User.Get(ctx, ea.UserId)
+	if err != nil {
+		return
 	}
 
-	fakeEmail := fmt.Sprintf("apple.%s.%s@clippingkk.annatarhe.com", args.Platform, resp.Unique)
-	// 创建账户
-	user := &model.User{
-		// TODO, check apple service response
-		Name:      "NULL",
-		Email:     fakeEmail,
-		Pwd:       "not_allow_to_login",
-		Avatar:    "",
-		Checked:   true,
-		CreatedAt: time.Now(),
-		UpdatedAt: time.Now(),
-	}
-
-	if err := user.Create(); err != nil {
-		return result, err
-	}
-
-	if err := ea.BindAppleUnique(user.ID); err != nil {
-		return result, err
-	}
-	ea.UserID = user.ID
-	result.user = *user
+	mu := &model.User{}
+	mu.FromEnt(theUser)
+	result.user = *mu
+	result.requestUserID = theUser.ID
 	return result, nil
+}
 
+type bindAppleUniqueArgs struct {
+	Phone   *string
+	Code    *string
+	Payload appleVerifyPayloadArgs
+}
+
+func (QueryResolver) BindAppleUnique(ctx context.Context, args bindAppleUniqueArgs) (resp authResponse, err error) {
+	appleResp, err := appleService.GetUserInfo(ctx, args.Payload.IdToken)
+	if err != nil {
+		return
+	}
+
+	// 直接创建用户
+	if args.Phone == nil && args.Code == nil {
+		tx, err := model.EntClient.Tx(ctx)
+		if err != nil {
+			return resp, err
+		}
+		uu, err := tx.
+			User.
+			Create().
+			SetEmail(appleResp.Email).
+			SetName("user." + appleResp.Unique).
+			SetPhone("").
+			SetPwd("apple_user").
+			SetChecked(true).
+			Save(ctx)
+		if err != nil {
+			tx.Rollback()
+			return resp, err
+		}
+
+		_, err = tx.ExternalAccount.Create().
+			SetWechatOpenId("").
+			SetWechatUnionId("").
+			SetAppleUnique(appleResp.Unique).
+			SetUserId(uu.ID).
+			Save(ctx)
+		if err != nil {
+			tx.Rollback()
+			return resp, err
+		}
+		err = tx.Commit()
+		if err != nil {
+			return resp, err
+		}
+
+		mu := &model.User{}
+		mu.FromEnt(uu)
+		resp.user = *mu
+		resp.requestUserID = uu.ID
+		return resp, nil
+	}
+
+	// 绑定手机号
+	err = lcServcie.VerifySmsCode(*args.Phone, *args.Code)
+	if err != nil {
+		return
+	}
+
+	tx, err := model.EntClient.Tx(ctx)
+	if err != nil {
+		return
+	}
+
+	phone := *args.Phone
+
+	// mobile phone from china
+	if strings.HasPrefix(phone, "1") && len(phone) == 11 {
+		phone = "86" + phone
+	}
+	// ignore first +
+	phone = strings.TrimPrefix(phone, "+")
+
+	authedUser, err := tx.User.Query().Where(user.Phone(phone)).Only(ctx)
+
+	if err != nil {
+		tx.Rollback()
+		return
+	}
+
+	ea, err := tx.
+		ExternalAccount.
+		Query().
+		Where(externalaccount.AppleUnique(appleResp.Unique)).
+		Only(ctx)
+	if err != nil && !ent.IsNotFound(err) {
+		tx.Rollback()
+		return
+	}
+	if err == nil {
+		// 之前有 apple unique, 确认一下 email 是不是自己就好。
+		// 如果不是自己，得弹框报错了
+		pu, exp := tx.User.Get(ctx, ea.UserId)
+		// ea 必定从属于个 user
+		if exp != nil {
+			tx.Rollback()
+			return resp, exp
+		}
+		if pu.Email != appleResp.Email {
+			tx.Rollback()
+			err = errors.New("authed user not equal to apple id")
+			return
+		}
+		// 是自己直接登陆
+		mu := &model.User{}
+		mu.FromEnt(pu)
+		resp.user = *mu
+		resp.requestUserID = pu.ID
+		err = nil
+		return
+	}
+	// 这里肯定没有 ea 了，那么创建并绑定就好
+	err = nil
+	_, err = tx.
+		ExternalAccount.
+		Create().
+		SetUserId(authedUser.ID).
+		SetAppleUnique(appleResp.Unique).
+		Save(ctx)
+
+	if err != nil {
+		tx.Rollback()
+		return
+	}
+
+	tx.Commit()
+	mu := &model.User{}
+	mu.FromEnt(authedUser)
+	resp.user = *mu
+	resp.requestUserID = authedUser.ID
+	return
 }

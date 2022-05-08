@@ -52,7 +52,12 @@ type SearchResult {
 type Query {
   auth(email: String!, pwd: String!): AuthResponse!
   mpAuth(code: String!): AuthResponse!
-  appleAuth(code: String!, platform: PlatformEnv!): AuthResponse!
+  loginByApple(
+    payload: appleVerifyPayload!
+  ): AuthResponse!
+  loginByWeb3(
+    payload: web3VerifyPayload!
+  ): AuthResponse!
   githubAuth(code: String!): AuthResponse!
   books(uid: Int, pagination: PaginationLegacy!): [Book!]!
   book(id: Int!, pagination: PaginationLegacy, uid: Int): Book!
@@ -70,14 +75,25 @@ type Query {
   domainAvailable(q: String!): Boolean!
 }
 
+input appleVerifyPayload {
+  code: String!
+  idToken: String!
+  state: String!
+  platform: String!
+}
+
 type Mutation {
   signup(payload: SignupPayload!): AuthResponse!
-  loginByWeb3(
-    payload: web3VerifyPayload!
+  # 绑定或者创建
+  bindAppleUnique(
+    phone: String,
+    code: String,
+    payload: appleVerifyPayload!
   ): AuthResponse!
+  # 绑定或者创建
   bindWeb3Address(
-    phone: String!,
-    code: String!,
+    phone: String,
+    code: String,
     payload: web3VerifyPayload!
   ): AuthResponse!
   createClippings(payload: [ClippingInput!]!, visible: Boolean): [Clipping!]!

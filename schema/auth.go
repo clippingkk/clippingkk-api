@@ -36,9 +36,9 @@ type userResponse struct {
 }
 
 type authResponse struct {
-	user              model.User
-	isNewUserFromWeb3 bool
-	requestUserID     int
+	user          model.User
+	requestUserID int
+	isFrom3rdPart bool
 }
 
 type signupPayload struct {
@@ -299,8 +299,8 @@ func (a authResponse) User() userResponse {
 	}
 }
 
-func (a authResponse) IsNewUserFromWeb3() bool {
-	return a.isNewUserFromWeb3
+func (a authResponse) NoAccountFrom3rdPart() bool {
+	return a.user.ID == 0 && a.isFrom3rdPart
 }
 
 func (u userResponse) ID() int32 {

@@ -3,6 +3,7 @@ package schema
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 
 	"github.com/clippingkk/clippingkk-api/ent"
@@ -22,6 +23,7 @@ type loginByWeb3Args struct {
 }
 
 func (QueryResolver) LoginByWeb3(ctx context.Context, args loginByWeb3Args) (resp authResponse, err error) {
+	resp.isFrom3rdPart = true
 	isValid := web3Service.VerifySignature(args.Payload.Address, args.Payload.Text, args.Payload.Signature)
 
 	if !isValid {
@@ -43,7 +45,6 @@ func (QueryResolver) LoginByWeb3(ctx context.Context, args loginByWeb3Args) (res
 		Only(ctx)
 
 	if ent.IsNotFound(err) {
-		resp.isNewUserFromWeb3 = true
 		err = nil
 		return
 	}
@@ -59,17 +60,12 @@ func (QueryResolver) LoginByWeb3(ctx context.Context, args loginByWeb3Args) (res
 }
 
 type bindWeb3AddressArgs struct {
-	Phone   string
-	Code    string
+	Phone   *string
+	Code    *string
 	Payload web3VerifyPayloadArgs
 }
 
 func (QueryResolver) BindWeb3Address(ctx context.Context, args bindWeb3AddressArgs) (resp authResponse, err error) {
-	err = lcServcie.VerifySmsCode(args.Phone, args.Code)
-	if err != nil {
-		return
-	}
-
 	isValid := web3Service.VerifySignature(args.Payload.Address, args.Payload.Text, args.Payload.Signature)
 
 	if !isValid {
@@ -79,29 +75,68 @@ func (QueryResolver) BindWeb3Address(ctx context.Context, args bindWeb3AddressAr
 
 	exist, err := model.
 		EntClient.
-		User.
+		Web3Address.
 		Query().
-		Where(
-			user.HasAddressWith(
-				web3address.Address(
-					args.Payload.Address,
-				),
-			),
-		).
+		Where(web3address.Address(args.Payload.Address)).
 		Exist(ctx)
-
 	if err != nil {
 		return
 	}
 
-	// 已存在，不能绑定
 	if exist {
-		err = errors.New("the address already binded")
+		err = errors.New("address already been taken")
+		return
+	}
+
+	if args.Phone == nil && args.Code == nil {
+		// 创建
+		tx, err := model.EntClient.Tx(ctx)
+		if err != nil {
+			return resp, err
+		}
+		uu, err := tx.
+			User.
+			Create().
+			SetEmail(fmt.Sprintf("web3.%s@annatarhe.com", args.Payload.Address)).
+			SetName(args.Payload.Address).
+			SetPhone("").
+			SetPwd("web3_user").
+			SetChecked(true).
+			Save(ctx)
+		if err != nil {
+			tx.Rollback()
+			return resp, err
+		}
+
+		_, err = tx.ExternalAccount.Create().
+			SetAppleUnique("").
+			SetUserId(uu.ID).
+			Save(ctx)
+		if err != nil {
+			tx.Rollback()
+			return resp, err
+		}
+		tx.Web3Address.Create().SetAddress(args.Payload.Address).SetOwner(uu).Save(ctx)
+		err = tx.Commit()
+		if err != nil {
+			return resp, err
+		}
+
+		mu := &model.User{}
+		mu.FromEnt(uu)
+		resp.user = *mu
+		resp.requestUserID = uu.ID
+		return resp, nil
+
+	}
+
+	err = lcServcie.VerifySmsCode(*args.Phone, *args.Code)
+	if err != nil {
 		return
 	}
 
 	// 处理电话号码
-	phone := args.Phone
+	phone := *args.Phone
 	if strings.HasPrefix(phone, "1") && len(phone) == 11 {
 		phone = "86" + phone
 	}
@@ -123,7 +158,6 @@ func (QueryResolver) BindWeb3Address(ctx context.Context, args bindWeb3AddressAr
 		return
 	}
 
-	resp.isNewUserFromWeb3 = false
 	mu := &model.User{}
 	mu.FromEnt(u)
 	resp.user = *mu
