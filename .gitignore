@@ -20,3 +20,4 @@ ent/**/*.go
 !ent/generate.go
 !ent/schema/*.go
 deploy.md
+config/clippingkk.ios.AuthKey_R5P8KKL875.p8

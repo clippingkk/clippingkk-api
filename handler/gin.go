@@ -24,7 +24,7 @@ import (
 	oteltrace "go.opentelemetry.io/otel/trace"
 )
 
-var appleService = model.NewAppleService()
+var appleService = model.NewAppleService(config.AppleAuthP8Secret)
 
 type plainResponse struct {
 	Msg string `json:"msg"`
@@ -163,7 +163,7 @@ func SetupGinRoutes() *gin.Engine {
 		c.Writer.Write(responseJSON)
 	})
 	h.GET("/api/picsum-photos/*subPath", getLoremPhotosImage)
-	h.POST("/api/v2/auth/apple", LoginByApple)
+	h.POST("/api/v2/apple/notification", AuthByAppleNotification)
 	h.GET("/api/v2/auth/verify", signupDoubleCheck)
 	h.GET("/api/v1/mp/qrcode", xAuthBasic, normalAuthMiddleware, GetQRCode)
 	// h.GET("/api/v1/mp/qrcode", GetQRCode)

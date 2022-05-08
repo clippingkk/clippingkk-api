@@ -22,9 +22,10 @@ func (ExternalAccount) Fields() []ent.Field {
 	// var s string
 	return []ent.Field{
 		field.Int("userId").StorageKey("user_id"),
-		field.String("wechatOpenId").StorageKey("wechat_openid"),
-		field.String("wechatUnionId").StorageKey("wechat_unionid"),
-		field.String("githubAccessToken").StorageKey("github_access_token"),
+		field.String("wechatOpenId").Default("").StorageKey("wechat_openid"),
+		field.String("wechatUnionId").Default("").StorageKey("wechat_unionid"),
+		field.String("githubAccessToken").Default("").StorageKey("github_access_token"),
+		field.String("appleUnique").Default(""),
 		field.String("iosDeviceId").Default(""),
 		// field.JSON("githubUser", &s).StorageKey("github_user"),
 		// field.JSON("wechatUser", &s).StorageKey("wechat_user"),
