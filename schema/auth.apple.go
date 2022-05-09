@@ -81,26 +81,34 @@ func (QueryResolver) BindAppleUnique(ctx context.Context, args bindAppleUniqueAr
 		if err != nil {
 			return resp, err
 		}
-		uu, err := tx.
-			User.
-			Create().
-			SetEmail(appleResp.Email).
-			SetName("user." + appleResp.Unique).
-			SetPhone("").
-			SetPwd("apple_user").
-			SetChecked(true).
-			Save(ctx)
+
+		userID := ctx.Value("userId").(int)
+		var uu *ent.User
+		if userID == 0 {
+			uu, err = tx.
+				User.
+				Create().
+				SetEmail(appleResp.Email).
+				SetName("user." + appleResp.Unique).
+				SetPhone("").
+				SetPwd("apple_user").
+				SetChecked(true).
+				Save(ctx)
+		} else {
+			// 已登录用户直接绑定
+			uu, err = tx.User.Get(ctx, userID)
+		}
 		if err != nil {
 			tx.Rollback()
 			return resp, err
 		}
 
-		_, err = tx.ExternalAccount.Create().
-			SetWechatOpenId("").
-			SetWechatUnionId("").
+		err = tx.ExternalAccount.Create().
 			SetAppleUnique(appleResp.Unique).
 			SetUserId(uu.ID).
-			Save(ctx)
+			OnConflictColumns(externalaccount.FieldUserId).
+			UpdateAppleUnique().
+			Exec(ctx)
 		if err != nil {
 			tx.Rollback()
 			return resp, err

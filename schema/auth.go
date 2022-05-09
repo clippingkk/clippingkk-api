@@ -15,6 +15,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent/externalaccount"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/ent/userconnects"
+	"github.com/clippingkk/clippingkk-api/ent/web3address"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
@@ -532,6 +533,10 @@ type externalInfoResponse struct {
 }
 
 func (u userResponse) ExternalInfo(ctx context.Context) (res externalInfoResponse, err error) {
+	if !isRequesterMe(ctx, u.user.ID) {
+		err = errors.New("permission deny")
+		return
+	}
 	ea, err := model.
 		EntClient.
 		ExternalAccount.
@@ -549,4 +554,28 @@ func (u userResponse) ExternalInfo(ctx context.Context) (res externalInfoRespons
 
 func (e externalInfoResponse) IosDeviceId() string {
 	return e.external.IosDeviceId
+}
+func (e externalInfoResponse) GithubBound() bool {
+	return e.external.GithubAccessToken != ""
+}
+func (e externalInfoResponse) AppleUnique() string {
+	return e.external.AppleUnique
+}
+func (e externalInfoResponse) Address(ctx context.Context) (result []string, err error) {
+	addrs, err := model.
+		EntClient.
+		Web3Address.
+		Query().
+		Where(web3address.HasOwnerWith(user.ID(e.external.UserId))).
+		All(ctx)
+	if err != nil {
+		return
+	}
+	if len(addrs) == 0 {
+		return
+	}
+	for _, x := range addrs {
+		result = append(result, x.Address)
+	}
+	return
 }

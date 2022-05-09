@@ -89,34 +89,52 @@ func (QueryResolver) BindWeb3Address(ctx context.Context, args bindWeb3AddressAr
 	}
 
 	if args.Phone == nil && args.Code == nil {
-		// 创建
 		tx, err := model.EntClient.Tx(ctx)
 		if err != nil {
 			return resp, err
 		}
-		uu, err := tx.
-			User.
-			Create().
-			SetEmail(fmt.Sprintf("web3.%s@annatarhe.com", args.Payload.Address)).
-			SetName(args.Payload.Address).
-			SetPhone("").
-			SetPwd("web3_user").
-			SetChecked(true).
-			Save(ctx)
+		userID := ctx.Value("userId").(int)
+		var uu *ent.User
+		if userID == 0 {
+			// 创建
+			uu, err = tx.
+				User.
+				Create().
+				SetEmail(fmt.Sprintf("web3.%s@annatarhe.com", args.Payload.Address)).
+				SetName(args.Payload.Address).
+				SetPhone("").
+				SetPwd("web3_user").
+				SetChecked(true).
+				Save(ctx)
+		} else {
+			// 已登录用户直接绑定
+			uu, err = tx.User.Get(ctx, userID)
+		}
 		if err != nil {
 			tx.Rollback()
 			return resp, err
 		}
 
-		_, err = tx.ExternalAccount.Create().
-			SetAppleUnique("").
-			SetUserId(uu.ID).
+		// 不是已登录用户，则不需要创建 ea
+		if userID == 0 {
+			_, err = tx.ExternalAccount.Create().
+				SetAppleUnique("").
+				SetUserId(uu.ID).
+				Save(ctx)
+			if err != nil {
+				tx.Rollback()
+				return resp, err
+			}
+		}
+		_, err = tx.Web3Address.
+			Create().
+			SetAddress(args.Payload.Address).
+			SetOwnerID(uu.ID).
 			Save(ctx)
 		if err != nil {
 			tx.Rollback()
 			return resp, err
 		}
-		tx.Web3Address.Create().SetAddress(args.Payload.Address).SetOwner(uu).Save(ctx)
 		err = tx.Commit()
 		if err != nil {
 			return resp, err
@@ -127,7 +145,6 @@ func (QueryResolver) BindWeb3Address(ctx context.Context, args bindWeb3AddressAr
 		resp.user = *mu
 		resp.requestUserID = uu.ID
 		return resp, nil
-
 	}
 
 	err = lcServcie.VerifySmsCode(*args.Phone, *args.Code)

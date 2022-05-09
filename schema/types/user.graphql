@@ -28,6 +28,9 @@ type UserAnalysisTimelineRow {
 
 type UserExternalInfo {
   iosDeviceId: String!
+  githubBound: Boolean!
+  appleUnique: String!
+  address: [String!]!
 }
 
 type UserAnalysis {
