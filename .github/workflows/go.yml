@@ -51,6 +51,7 @@ jobs:
       run: |
         echo $CONFIG_CI | base64 -d > config/config.ci.go
         go generate ./...
+        touch config/clippingkk.ios.AuthKey_R5P8KKL875.p8
         go get -v -t -d ./...
 
     - name: Test
