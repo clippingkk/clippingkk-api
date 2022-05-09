@@ -48,6 +48,7 @@ jobs:
     - name: Get dependencies
       env:
         CONFIG_CI: ${{ secrets.CONFIG_CI }}
+        CGO_ENABLED: 0
       run: |
         echo $CONFIG_CI | base64 -d > config/config.ci.go
         go generate ./...
