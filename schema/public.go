@@ -107,17 +107,23 @@ func (p publicDataResponse) Clippings(ctx context.Context) ([]clippingResponse, 
 
 	indexList := make([]int, 0)
 
-	for len(indexList) < 4 {
-		idx := rand.Intn(len(cs))
-		found := false
-		for _, v := range indexList {
-			if v == idx {
-				found = true
-				break
+	if len(cs) >= 4 {
+		for len(indexList) < 4 {
+			idx := rand.Intn(len(cs))
+			found := false
+			for _, v := range indexList {
+				if v == idx {
+					found = true
+					break
+				}
+			}
+			if !found {
+				indexList = append(indexList, idx)
 			}
 		}
-		if !found {
-			indexList = append(indexList, idx)
+	} else {
+		for i := range cs {
+			indexList = append(indexList, i)
 		}
 	}
 
