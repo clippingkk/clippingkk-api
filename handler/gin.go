@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	brotli "github.com/anargu/gin-brotli"
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
@@ -65,6 +66,7 @@ func SetupGinRoutes() *gin.Engine {
 	}
 	h := gin.Default()
 	h.Use(nrgin.Middleware(app))
+	h.Use(brotli.Brotli(brotli.DefaultCompression))
 	h.Use(otelgin.Middleware("clippingkk"))
 	h.Use(sentrygin.New(sentrygin.Options{
 		Repanic: true,
