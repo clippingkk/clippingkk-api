@@ -10,7 +10,6 @@ jobs:
 # Label of the container job
   container-job:
     runs-on: ubuntu-latest
-    container: ubuntu
     services:
       # Label used to access the service container
       postgres:
