@@ -2,7 +2,6 @@ package model
 
 import (
 	"context"
-	"os"
 	"time"
 
 	"entgo.io/ent/dialect/sql/schema"
@@ -13,6 +12,8 @@ import (
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
+
+	_ "github.com/lib/pq"
 )
 
 var conn *gorm.DB
@@ -27,7 +28,7 @@ type Tabler interface {
 }
 
 func InitDB() {
-	dburl := os.Getenv("DB_URL")
+	dburl := config.GetRuntimeConfig().DbUrl
 
 	if dburl == "" {
 		dburl = config.DBConnectionURL
@@ -46,6 +47,9 @@ func InitDB() {
 	}
 
 	sqlDB, err := db.DB()
+	if err != nil {
+		logrus.Panicln(err)
+	}
 	sqlDB.SetMaxIdleConns(10)
 	sqlDB.SetMaxOpenConns(100)
 	sqlDB.SetConnMaxLifetime(time.Hour)
@@ -56,12 +60,17 @@ func InitDB() {
 
 	if err != nil {
 		logrus.Panicln(err)
+		return
 	}
 
-	if err := entClient.Schema.Create(
-		context.Background(),
-		schema.WithForeignKeys(false),
-	); err != nil {
+	err = entClient.
+		Schema.
+		Create(
+			context.Background(),
+			schema.WithForeignKeys(false),
+			schema.WithAtlas(false),
+		)
+	if err != nil {
 		logrus.Panicln(err)
 	}
 

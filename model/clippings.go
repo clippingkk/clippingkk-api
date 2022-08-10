@@ -38,7 +38,7 @@ func (Clipping) TableName() string {
 type ClippingID = int
 
 type ClippingService interface {
-	Create(ctx context.Context, clipping *Clipping) error
+	Create(ctx context.Context, clippings ...*Clipping) error
 	HasCount(ctx context.Context, uid int) (int, error)
 	Load(ctx context.Context, c *Clipping) error
 	// 根据书名，获取对应的 clippings
@@ -86,19 +86,20 @@ func (s *clippingService) HomelessBooks(ctx context.Context, limit, offset int) 
 }
 
 // Create a clipping
-func (s *clippingService) Create(ctx context.Context, c *Clipping) error {
-	if c.Content == "" || c.BookID == "" || c.PageAt == "" || c.CreatedBy == 0 {
-		return errors.New("column should not be empty")
+func (s *clippingService) Create(ctx context.Context, cs ...*Clipping) error {
+	for _, c := range cs {
+		if c.Content == "" || c.BookID == "" || c.PageAt == "" || c.CreatedBy == 0 {
+			return errors.New("column should not be empty")
+		}
+		dataID := utils.Sha256Encode(c.Content + c.PageAt + strconv.Itoa(c.CreatedBy))
+		c.DataID = dataID
+		c.Sequence = -1
 	}
-
-	dataID := utils.Sha256Encode(c.Content + c.PageAt + strconv.Itoa(c.CreatedBy))
-	c.DataID = dataID
-	c.Sequence = -1
 
 	return conn.
 		WithContext(ctx).
 		Clauses(clause.OnConflict{DoNothing: true}).
-		Create(c).
+		Create(&cs).
 		Error
 }
 

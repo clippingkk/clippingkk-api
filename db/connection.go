@@ -2,7 +2,6 @@ package db
 
 import (
 	"context"
-	"os"
 	"time"
 
 	"github.com/bsm/redislock"
@@ -26,7 +25,7 @@ var Limiter *redis_rate.Limiter
 var DistributedLocker *redislock.Client
 
 func InitDB() *sqlx.DB {
-	dburl := os.Getenv("DB_URL")
+	dburl := config.GetRuntimeConfig().DbUrl
 
 	if dburl == "" {
 		dburl = config.DBConnectionURL
@@ -45,7 +44,7 @@ func InitDB() *sqlx.DB {
 }
 
 func InitRedis() *redis.Client {
-	redisUrl := os.Getenv("REDIS_URL")
+	redisUrl := config.GetRuntimeConfig().RedisUrl
 	var opt *redis.Options
 	if redisUrl == "" {
 		opt = &redis.Options{

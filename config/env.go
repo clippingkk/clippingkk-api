@@ -14,6 +14,9 @@ type RuntimeConfig struct {
 	AppleAuthKeyID       string `envconfig:"APPLE_AUTH_KEY_ID" default:"R5P8KKL875"`
 	AppleAuthServiceID   string `envconfig:"APPLE_AUTH_SERVICE_ID" default:"com.annatarhe.clippingkk"`
 	AppleAuthAppPkgName  string `envconfig:"APPLE_AUTH_APP_PKG" default:"com.annatarhe.clippingkk.clippingkk-ios"`
+
+	DbUrl    string `envconfig:"DB_URL"`
+	RedisUrl string `envconfig:"REDIS_URL"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8
@@ -24,7 +27,7 @@ func GetRuntimeConfig() RuntimeConfig {
 	return runtimeConfig
 }
 
-func init() {
+func Init() {
 	var rc RuntimeConfig
 	err := envconfig.Process("clippingkk", &rc)
 	if err != nil {

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
@@ -17,9 +18,11 @@ type clippingsTestSuite struct {
 	suite.Suite
 	c1Content string
 	c2Content string
+	c3Content string
 }
 
-func (suite *clippingsTestSuite) SetupSuite() {
+func (s *clippingsTestSuite) SetupSuite() {
+	config.Init()
 	db.InitRedis()
 	db.Redis.FlushAll(context.Background())
 	go worker.InitWorker()
@@ -27,22 +30,31 @@ func (suite *clippingsTestSuite) SetupSuite() {
 	model.InitDB()
 	InitService("")
 
-	suite.c1Content = randString(92)
-	suite.c2Content = randString(90)
-
-	db.DB.MustExec("delete from clippings where content = $1 OR content = $2", suite.c1Content, suite.c2Content)
+	s.c1Content = randString(92)
+	s.c2Content = randString(90)
+	s.c3Content = randString(91)
 }
 
-func (suite *clippingsTestSuite) TestCreateClipping() {
+func (s *clippingsTestSuite) TestCreateClipping() {
 	q := &QueryResolver{}
 
 	uid := rand.Intn(1 << 10)
 
 	c := clippingInput{
 		Title:     randString(7),
-		Content:   suite.c1Content,
+		Content:   s.c1Content,
 		BookID:    randString(9),
 		PageAt:    randString(5),
+		CreatedAt: time.Now().Format(time.RFC3339),
+	}
+
+	title2 := randString(8)
+
+	c2 := clippingInput{
+		Title:     title2,
+		Content:   s.c3Content,
+		BookID:    randString(10),
+		PageAt:    randString(6),
 		CreatedAt: time.Now().Format(time.RFC3339),
 	}
 
@@ -56,8 +68,8 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 			Offset: 0,
 		},
 	})
-	assert.Nil(suite.T(), err)
-	assert.Len(suite.T(), rbs, 0)
+	assert.Nil(s.T(), err)
+	assert.Len(s.T(), rbs, 0)
 
 	r, err := q.CreateClippings(
 		ctx,
@@ -66,22 +78,26 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 			Visible: &visible,
 		},
 	)
-	assert.Nil(suite.T(), err)
+	assert.Nil(s.T(), err)
 
-	assert.Equal(suite.T(), c.Title, r[0].Title())
-	assert.Equal(suite.T(), c.Content, r[0].Content())
-	assert.True(suite.T(), r[0].Visible())
+	assert.Equal(s.T(), c.Title, r[0].Title())
+	assert.Equal(s.T(), c.Content, r[0].Content())
+	assert.True(s.T(), r[0].Visible())
 	// 默认 kindle
-	assert.Equal(suite.T(), "kindle", r[0].Source())
+	assert.Equal(s.T(), "kindle", r[0].Source())
 
-	_, err = q.CreateClippings(
+	cs2, err := q.CreateClippings(
 		ctx,
 		createClippingsArgs{
-			Payload: []clippingInput{c},
+			Payload: []clippingInput{c, c2},
 			Visible: &visible,
 		},
 	)
-	assert.Nil(suite.T(), err)
+	assert.Nil(s.T(), err)
+	assert.Len(s.T(), cs2, 2)
+
+	assert.EqualValues(s.T(), title2, cs2[1].Title())
+	assert.EqualValues(s.T(), s.c3Content, cs2[1].Content())
 
 	cid := r[0].ID()
 
@@ -91,8 +107,8 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 			IDs: []int32{cid},
 		},
 	)
-	assert.Nil(suite.T(), err)
-	assert.False(suite.T(), cc[0].Visible())
+	assert.Nil(s.T(), err)
+	assert.False(s.T(), cc[0].Visible())
 
 	rbs2, err := q.Books(ctx, booksArgs{
 		Pagination: paginationLegacy{
@@ -100,23 +116,22 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 			Offset: 0,
 		},
 	})
-	assert.Nil(suite.T(), err)
-	assert.Len(suite.T(), rbs2, 1)
+	assert.Nil(s.T(), err)
+	assert.Len(s.T(), rbs2, 2)
 
 	// edit
-
 	nc2, err := q.EditClipping(ctx, editClippingArgs{
 		ID:      cid,
-		Content: suite.c2Content,
+		Content: s.c2Content,
 	})
-	assert.Nil(suite.T(), err)
-	assert.Equal(suite.T(), suite.c2Content, nc2.Content())
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), s.c2Content, nc2.Content())
 
 	// delete
 	_, err = q.DeleteClipping(ctx, deleteClippingArgs{
 		ID: cid,
 	})
-	assert.Nil(suite.T(), err)
+	assert.Nil(s.T(), err)
 
 	rbs3, err := q.Books(ctx, booksArgs{
 		Pagination: paginationLegacy{
@@ -124,19 +139,21 @@ func (suite *clippingsTestSuite) TestCreateClipping() {
 			Offset: 0,
 		},
 	})
-	assert.Nil(suite.T(), err)
-	assert.Len(suite.T(), rbs3, 1)
+	assert.Nil(s.T(), err)
+	assert.Len(s.T(), rbs3, 2)
 
 	rc3, err := rbs3[0].ClippingsCount(ctx)
-	assert.Nil(suite.T(), err)
-	assert.EqualValues(suite.T(), rc3, 0)
+	assert.Nil(s.T(), err)
+	assert.EqualValues(s.T(), rc3, 0)
 
 	rc3l, err := rbs3[0].Clippings(ctx)
-	assert.Nil(suite.T(), err)
-	assert.Len(suite.T(), rc3l, 0)
+	assert.Nil(s.T(), err)
+	assert.Len(s.T(), rc3l, 0)
 }
 
 func (s *clippingsTestSuite) TearDownSuite() {
+	db.DB.MustExec("delete from clippings where content = $1 OR content = $2 OR content = $3", s.c1Content, s.c2Content, s.c3Content)
+	db.Redis.Close()
 	db.Clean()
 }
 

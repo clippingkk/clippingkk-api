@@ -3,7 +3,6 @@ package schema
 import (
 	"context"
 	"errors"
-	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
@@ -172,6 +171,8 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 	// 如果已经有同名的书，这里更新书的 id
 	// and title.length > 3
 
+	var css []*model.Clipping
+
 	// TODO: batch insert
 	for _, item := range args.Payload {
 		t, err := time.Parse(time.RFC3339, item.CreatedAt)
@@ -195,21 +196,24 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 			CreatedAt: t,
 		}
 
-		err = clippingService.Create(ctx, clipping)
-		if err == nil {
-			res = append(res, clippingResponse{
-				Clipping: *clipping,
-			})
-			continue
-		}
-		if strings.Contains(err.Error(), "duplicate key value violates unique constraint") {
-			res = append(res, clippingResponse{
-				Clipping: *clipping,
-			})
-			continue
-		}
+		css = append(css, clipping)
+	}
+	err := clippingService.Create(ctx, css...)
+	if err != nil {
 		return res, err
 	}
+	for _, c := range css {
+		res = append(res, clippingResponse{
+			Clipping: *c,
+		})
+	}
+	// if strings.Contains(err.Error(), "duplicate key value violates unique constraint") {
+	// 	res = append(res, clippingResponse{
+	// 		Clipping: *clipping,
+	// 	})
+	// 	continue
+	// }
+	// return res, err
 
 	// ready for webhook
 	var clippingsDataset []model.Clipping
@@ -220,7 +224,7 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 		clippingsDataset = append(clippingsDataset, c.Clipping)
 	}
 	go onCreateClippingsHook(userID, clippingsDataset)
-	err := db.Redis.Del(ctx, getBooksZSetKey(userID)).Err()
+	err = db.Redis.Del(ctx, getBooksZSetKey(userID)).Err()
 	if err != nil {
 		logrus.Errorln(err)
 		sentry.CaptureException(err)
@@ -234,7 +238,7 @@ type editClippingArgs struct {
 	Content string
 }
 
-//   deleteClipping(id: Int!): Clipping!
+// deleteClipping(id: Int!): Clipping!
 func (QueryResolver) EditClipping(ctx context.Context, args editClippingArgs) (res clippingResponse, err error) {
 	err = ensureLoggedIn(ctx)
 	if err != nil {

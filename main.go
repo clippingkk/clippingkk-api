@@ -25,6 +25,7 @@ import (
 var GitCommit string
 
 func main() {
+	config.Init()
 	uptraceOptions := []uptrace.Option{
 		uptrace.WithDSN("https://f-ObFhdXDOV2KnZUwPBaCw@api.uptrace.dev/120"),
 		uptrace.WithServiceName("clippingkk"),
