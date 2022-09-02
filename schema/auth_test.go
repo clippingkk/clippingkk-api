@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/model"
@@ -19,6 +20,7 @@ type authTestSuite struct {
 }
 
 func (suite *authTestSuite) SetupSuite() {
+	config.Init()
 	db.InitRedis()
 	model.InitDB()
 	db.Redis.FlushAll(context.Background())

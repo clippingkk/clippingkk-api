@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
@@ -27,6 +28,7 @@ type bookTestSuite struct {
 }
 
 func (suite *bookTestSuite) SetupSuite() {
+	config.Init()
 	ctx := context.Background()
 	db.InitRedis()
 	model.InitDB()

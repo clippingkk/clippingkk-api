@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/model"
@@ -21,6 +22,7 @@ type authWechatTestSuite struct {
 }
 
 func (suite *authWechatTestSuite) SetupSuite() {
+	config.Init()
 	db.InitRedis()
 	model.InitDB()
 	db.Redis.FlushAll(context.Background())
