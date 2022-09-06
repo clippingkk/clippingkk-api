@@ -144,11 +144,11 @@ func (s *clippingsTestSuite) TestCreateClipping() {
 
 	rc3, err := rbs3[0].ClippingsCount(ctx)
 	assert.Nil(s.T(), err)
-	assert.EqualValues(s.T(), rc3, 0)
+	assert.EqualValues(s.T(), rc3, 1)
 
 	rc3l, err := rbs3[0].Clippings(ctx)
 	assert.Nil(s.T(), err)
-	assert.Len(s.T(), rc3l, 0)
+	assert.Len(s.T(), rc3l, 1)
 }
 
 func (s *clippingsTestSuite) TearDownSuite() {
