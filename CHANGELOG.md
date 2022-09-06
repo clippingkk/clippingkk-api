@@ -1,4 +1,96 @@
 
+<a name="4.0.3"></a>
+## [4.0.3](https://github.com/clippingkk/clippingkk-api/compare/4.0.2...4.0.3) (2022-09-06)
+
+### Fix
+
+* **apple:** fix apple login issue and update some code
+* **ci:** trying to fix ci
+* **ci:** remove container in github action ci
+* **go:** try to fix ci
+
+### Perf
+
+* **clippings:** improve insert clippings performance
+
+
+<a name="4.0.2"></a>
+## [4.0.2](https://github.com/clippingkk/clippingkk-api/compare/4.0.1...4.0.2) (2022-06-27)
+
+### Fix
+
+* **ci:** disable cgo in ci
+* **ci:** fix file need by ci
+* **public:** skip random index if source dataset less than 4
+
+### Perf
+
+* **http:** add br compression alg support
+
+
+<a name="4.0.1"></a>
+## [4.0.1](https://github.com/clippingkk/clippingkk-api/compare/4.0.0...4.0.1) (2022-05-10)
+
+### Feat
+
+* **auth:** update bind external account flow
+
+
+<a name="4.0.0"></a>
+## [4.0.0](https://github.com/clippingkk/clippingkk-api/compare/3.4.17...4.0.0) (2022-05-09)
+
+### Feat
+
+* **apple:** add sign in with apple support
+* **apple:** add signin with apple
+* **web3:** add web3 support
+
+### Pull Requests
+
+* Merge pull request [#289](https://github.com/clippingkk/clippingkk-api/issues/289) from clippingkk/feat/web3
+
+
+<a name="3.4.17"></a>
+## [3.4.17](https://github.com/clippingkk/clippingkk-api/compare/3.4.16...3.4.17) (2022-04-23)
+
+### Fix
+
+* **ios:** add ios device id column
+* **public:** fix public clippings random getter
+
+
+<a name="3.4.16"></a>
+## [3.4.16](https://github.com/clippingkk/clippingkk-api/compare/3.4.15...3.4.16) (2022-03-25)
+
+### Feat
+
+* **export:** update export ratelimit to 3.minutes
+
+
+<a name="3.4.15"></a>
+## [3.4.15](https://github.com/clippingkk/clippingkk-api/compare/3.4.14...3.4.15) (2022-03-23)
+
+### Feat
+
+* **go:** upgrade to go[@1](https://github.com/1).18
+
+### Fix
+
+* **user:** hide phone number in username
+
+
+<a name="3.4.14"></a>
+## [3.4.14](https://github.com/clippingkk/clippingkk-api/compare/3.4.13...3.4.14) (2022-03-09)
+
+### Chore
+
+* **changelog:** update changelog
+
+### Feat
+
+* **deps:** update deps
+
+
 <a name="3.4.13"></a>
 ## [3.4.13](https://github.com/clippingkk/clippingkk-api/compare/3.4.12...3.4.13) (2022-02-28)
 
@@ -1115,19 +1207,19 @@
 
 
 <a name="1.4.14"></a>
-## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.14) (2020-08-04)
+## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.14) (2020-08-04)
 
 ### Feat
 
 * **douban:** fetch large image in douban book
 
 
-<a name="1.4.13"></a>
-## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.13) (2020-07-28)
-
-
 <a name="1.4.12"></a>
-## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.12) (2020-07-28)
+## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.12) (2020-07-28)
+
+
+<a name="1.4.13"></a>
+## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.13) (2020-07-28)
 
 ### Fix
 
