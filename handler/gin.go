@@ -11,7 +11,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
-	"github.com/getsentry/sentry-go"
 	sentrygin "github.com/getsentry/sentry-go/gin"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -93,6 +92,7 @@ func SetupGinRoutes() *gin.Engine {
 
 	h.GET("/api/v2/graphql", GraphqlPlaygroundHandler)
 	h.POST("/api/v2/graphql", xAuthBasic, func(c *gin.Context) {
+		hub := sentrygin.GetHubFromContext(c)
 		userID := 0
 		authorization := c.Request.Header.Get("Authorization")
 
@@ -136,7 +136,7 @@ func SetupGinRoutes() *gin.Engine {
 		err := c.Bind(&params)
 		span.End()
 		if err != nil {
-			sentry.CaptureException(err)
+			hub.CaptureException(err)
 			c.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{
 				ErrorCode:    http.StatusBadRequest,
 				ErrorMessage: err.Error(),
@@ -153,7 +153,7 @@ func SetupGinRoutes() *gin.Engine {
 		responseJSON, err := json.Marshal(response)
 		if err != nil {
 			execSpan.RecordError(err)
-			sentry.CaptureException(err)
+			hub.CaptureException(err)
 			c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
 				ErrorCode:    http.StatusInternalServerError,
 				ErrorMessage: err.Error(),

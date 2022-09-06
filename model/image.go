@@ -18,12 +18,12 @@ import (
 )
 
 type ImageService interface {
-	getAccessToken() string
+	getAccessToken(ctx context.Context) string
 	getUploader() *storage.FormUploader
 	getBucketManager() *storage.BucketManager
 	downloadImg(url string) (io.ReadCloser, int64, error)
-	Upload(url string, filename string) (string, error)
-	UploadImage(file io.Reader, filename string, size int64) (string, error)
+	Upload(ctx context.Context, url string, filename string) (string, error)
+	UploadImage(ctx context.Context, file io.Reader, filename string, size int64) (string, error)
 	DeleteImage(key string) error
 }
 
@@ -37,8 +37,8 @@ func NewImageService() ImageService {
 	}
 }
 
-func (s imageService) getAccessToken() string {
-	key, err := db.Redis.Get(context.Background(), s.accessTokenKey).Result()
+func (s imageService) getAccessToken(ctx context.Context) string {
+	key, err := db.Redis.Get(ctx, s.accessTokenKey).Result()
 
 	if err == nil {
 		return key
@@ -51,7 +51,7 @@ func (s imageService) getAccessToken() string {
 	mac := qbox.NewMac(config.QiniuAccessKey, config.QiniuSecretKey)
 	upToken := putPolicy.UploadToken(mac)
 
-	if err := db.Redis.SetNX(context.Background(), s.accessTokenKey, upToken, time.Minute*15).Err(); err != nil {
+	if err := db.Redis.SetNX(ctx, s.accessTokenKey, upToken, time.Minute*15).Err(); err != nil {
 		sentry.CaptureException(err)
 		return upToken
 	}
@@ -88,11 +88,11 @@ func (s imageService) downloadImg(url string) (io.ReadCloser, int64, error) {
 	return res.Body, length, nil
 }
 
-func (s imageService) Upload(url string, filename string) (string, error) {
+func (s imageService) Upload(ctx context.Context, url string, filename string) (string, error) {
 	pathName := fmt.Sprintf("clippingkk/book/%s", filename)
 
 	uploader := s.getUploader()
-	token := s.getAccessToken()
+	token := s.getAccessToken(ctx)
 	largeImageURL := strings.Replace(url, "subject/m/public", "subject/l/public", 1)
 	content, length, err := s.downloadImg(largeImageURL)
 	if err != nil {
@@ -118,11 +118,11 @@ func (s imageService) Upload(url string, filename string) (string, error) {
 	return pathName, nil
 }
 
-func (s imageService) UploadImage(file io.Reader, filename string, size int64) (string, error) {
+func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename string, size int64) (string, error) {
 	pathName := fmt.Sprintf("clippingkk/%s", filename)
 
 	uploader := s.getUploader()
-	token := s.getAccessToken()
+	token := s.getAccessToken(ctx)
 
 	ret := storage.PutExtra{}
 	if err := uploader.Put(context.Background(), &ret, token, pathName, file, size, &storage.PutExtra{}); err != nil {

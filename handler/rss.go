@@ -8,7 +8,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/getsentry/sentry-go"
+	sentrygin "github.com/getsentry/sentry-go/gin"
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/feeds"
 	"github.com/sirupsen/logrus"
@@ -16,6 +16,7 @@ import (
 
 // 无鉴权，公开
 func rssUserRecentClippings(c *gin.Context) {
+	hub := sentrygin.GetHubFromContext(c)
 	uidStr, ok := c.Params.Get("uid")
 
 	if !ok {
@@ -88,6 +89,6 @@ func rssUserRecentClippings(c *gin.Context) {
 
 	if err := feed.WriteAtom(c.Writer); err != nil {
 		logrus.Errorln(err)
-		sentry.CaptureException(err)
+		hub.CaptureException(err)
 	}
 }

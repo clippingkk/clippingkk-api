@@ -114,18 +114,27 @@ func (a appleService) GetUserInfo(ctx context.Context, idToken string) (result a
 	emailVerified := (*claim)["email_verified"]
 	isPrivateEmail := (*claim)["is_private_email"]
 
+	if email == nil {
+		err = errors.New("email not found")
+		return
+	}
+
 	emailStr, ok := email.(string)
 
 	if !ok {
 		err = errors.New("parse email failed")
 		return
 	}
-
 	result.Unique = unique
 	result.Email = emailStr
 
-	result.EmailVerified = emailVerified.(string) == "true"
-	result.IsPrivateEmail = isPrivateEmail.(string) == "true"
+	if emailVerified != nil && isPrivateEmail != nil {
+		result.EmailVerified = emailVerified.(string) == "true"
+		result.IsPrivateEmail = isPrivateEmail.(string) == "true"
+	} else {
+		result.EmailVerified = true
+		result.IsPrivateEmail = true
+	}
 	return
 }
 

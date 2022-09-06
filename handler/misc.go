@@ -44,7 +44,7 @@ func postUploadImage(c *gin.Context) {
 
 	defer file.Close()
 
-	filePath, err := imageService.UploadImage(file, filename, q.Image.Size)
+	filePath, err := imageService.UploadImage(c.Request.Context(), file, filename, q.Image.Size)
 
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, errorResponse{

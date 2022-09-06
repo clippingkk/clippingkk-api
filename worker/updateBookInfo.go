@@ -1,6 +1,7 @@
 package worker
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"strings"
@@ -79,7 +80,7 @@ func updateBookInfo(msg *workers.Msg) error {
 
 	bookImageSlice := strings.Split(book.Image, "/")
 
-	filename, err := imageService.Upload(book.Image, bookImageSlice[len(bookImageSlice)-1])
+	filename, err := imageService.Upload(context.Background(), book.Image, bookImageSlice[len(bookImageSlice)-1])
 	if err != nil {
 		sentry.CaptureException(err)
 		return err
