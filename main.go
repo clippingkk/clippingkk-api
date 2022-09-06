@@ -52,14 +52,11 @@ func main() {
 	}
 
 	sentry.Init(sentry.ClientOptions{
-		Dsn:              config.SentryDSN,
+		Dsn:              config.GetRuntimeConfig().SentryDSN,
 		Environment:      sentryEnv,
 		Debug:            config.IsDev,
 		Release:          GitCommit,
 		TracesSampleRate: 0.2,
-		TracesSampler: sentry.TracesSamplerFunc(func(ctx sentry.SamplingContext) sentry.Sampled {
-			return sentry.SampledTrue
-		}),
 	})
 
 	schema.InitService(GitCommit)
@@ -92,12 +89,13 @@ func main() {
 	logrus.Println("server running on :19654")
 	logrus.Println("GraphiQL: http://localhost:19654/api/v2/graphql")
 
-	quit := make(chan os.Signal)
+	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
 	logrus.Println("Shutting down server...")
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
+	sentry.Flush(time.Second * 5)
 	uptrace.Shutdown(ctx)
 	db.Clean()
 	model.Clean()

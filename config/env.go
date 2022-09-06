@@ -15,8 +15,9 @@ type RuntimeConfig struct {
 	AppleAuthServiceID   string `envconfig:"APPLE_AUTH_SERVICE_ID" default:"com.annatarhe.clippingkk"`
 	AppleAuthAppPkgName  string `envconfig:"APPLE_AUTH_APP_PKG" default:"com.annatarhe.clippingkk.clippingkk-ios"`
 
-	DbUrl    string `envconfig:"DB_URL"`
-	RedisUrl string `envconfig:"REDIS_URL"`
+	DbUrl     string `envconfig:"DB_URL"`
+	RedisUrl  string `envconfig:"REDIS_URL"`
+	SentryDSN string `envconfig:"SENTRY_DSN"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8
