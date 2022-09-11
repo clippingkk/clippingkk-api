@@ -14,6 +14,10 @@ type moralisApi struct {
 	httpClient *http.Client
 }
 
+type MoralisApi interface {
+	GetNFTs(ctx context.Context, chain string, tokenFormat MoralisAPIFormat, address string) (resp MoralisAPIGetNFTsResponse, err error)
+}
+
 type MoralisAPIFormat string
 
 const (
@@ -22,7 +26,7 @@ const (
 )
 
 // default endpoint: https://deep-index.moralis.io
-func NewMoralisAPI(endpoint, apiKey string) moralisApi {
+func NewMoralisAPI(endpoint, apiKey string) MoralisApi {
 	return moralisApi{
 		endpoint:   endpoint,
 		apiKey:     apiKey,

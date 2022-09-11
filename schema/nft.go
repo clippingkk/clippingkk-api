@@ -1,0 +1,132 @@
+package schema
+
+import (
+	"context"
+
+	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/schema"
+	"github.com/clippingkk/clippingkk-api/ent/user"
+	"github.com/clippingkk/clippingkk-api/ent/web3address"
+	"github.com/clippingkk/clippingkk-api/model"
+)
+
+type nftListResponse struct {
+	userId int
+	items  []schema.MoralisNftItem
+}
+
+func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err error) {
+	result.userId = u.requestUserID
+
+	tx, err := model.EntClient.Tx(ctx)
+	if err != nil {
+		return
+	}
+
+	nfts, err := tx.Nfts.Get(ctx, u.requestUserID)
+	if err == nil {
+		result.items = *nfts.Nfts
+		tx.Commit()
+		return
+	}
+	if err != nil && !ent.IsNotFound(err) {
+		tx.Rollback()
+		return
+	}
+	err = nil
+
+	web3addr, err := tx.Web3Address.Query().Where(web3address.HasOwnerWith(user.ID(u.requestUserID))).Only(ctx)
+	if err != nil {
+		tx.Rollback()
+		if !ent.IsNotFound(err) {
+			return
+		}
+		err = nil
+		return
+	}
+
+	// load from api
+	resp, err := moralisService.GetNFTs(ctx, "NFT", model.MoralisAPIFormatDecimal, web3addr.Address)
+	if err != nil {
+		tx.Rollback()
+		return
+	}
+
+	// set to data
+	nn, err := tx.
+		Nfts.
+		Create().
+		SetAddress(web3addr.Address).
+		SetOwner(u.requestUserID).
+		SetNfts(&resp.Result).
+		Save(ctx)
+
+	if err != nil {
+		tx.Rollback()
+		return
+	}
+	tx.Commit()
+	result.items = *nn.Nfts
+	return
+}
+
+func (n nftListResponse) Count() int32 {
+	return int32(len(n.items))
+}
+
+func (n nftListResponse) Edges() (result []nftItemResponse) {
+	for _, x := range n.items {
+		result = append(result, nftItemResponse{
+			item: x,
+		})
+	}
+
+	return
+}
+
+type nftItemResponse struct {
+	item schema.MoralisNftItem
+}
+
+func (n nftItemResponse) TokenAddress() string {
+	return n.item.TokenAddress
+}
+func (n nftItemResponse) TokenID() string {
+	return n.item.TokenID
+}
+func (n nftItemResponse) OwnerOf() string {
+	return n.item.OwnerOf
+}
+func (n nftItemResponse) BlockNumber() string {
+	return n.item.BlockNumber
+}
+func (n nftItemResponse) BlockNumberMinted() string {
+	return n.item.BlockNumberMinted
+}
+func (n nftItemResponse) TokenHash() string {
+	return n.item.TokenHash
+}
+func (n nftItemResponse) Amount() string {
+	return n.item.Amount
+}
+func (n nftItemResponse) ContractType() string {
+	return n.item.ContractType
+}
+func (n nftItemResponse) Name() string {
+	return n.item.Name
+}
+func (n nftItemResponse) Symbol() string {
+	return n.item.Symbol
+}
+func (n nftItemResponse) TokenURI() string {
+	return n.item.TokenURI
+}
+func (n nftItemResponse) Metadata() string {
+	return n.item.Metadata
+}
+func (n nftItemResponse) LastTokenURISync() string {
+	return n.item.LastTokenURISync
+}
+func (n nftItemResponse) LastMetadataSync() string {
+	return n.item.LastMetadataSync
+}

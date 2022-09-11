@@ -67,6 +67,29 @@ type User {
 
   webhooks: [WebHookItem!]!
   externalInfo: UserExternalInfo!
+  nfts: NftListResponse!
+}
+
+type NftListResponse {
+  count: Int!
+  edges: [NftItem!]!
+}
+
+type NftItem {
+	tokenAddress: String!
+	tokenID: String!
+	ownerOf: String!
+	blockNumber: String!
+	blockNumberMinted: String!
+	tokenHash: String!
+	amount: String!
+	contractType: String!
+	name: String!
+	symbol: String!
+	tokenURI: String!
+	metadata: String!
+	lastTokenURISync: String!
+	lastMetadataSync: String!
 }
 
 input SignupPayload {

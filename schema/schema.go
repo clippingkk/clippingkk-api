@@ -21,6 +21,7 @@ var imageService model.ImageService
 var lcServcie model.LeancloudService
 var web3Service model.Web3Service
 var gitCommit string
+var moralisService model.MoralisApi
 
 type queryResolverPayload struct {
 	Offset *int32
@@ -70,6 +71,7 @@ func InitService(commitID string) {
 	wechatService = model.NewWechatService()
 	commentService = model.NewCommentService()
 	imageService = model.NewImageService()
+	moralisService = model.NewMoralisAPI("https://deep-index.moralis.io", config.GetRuntimeConfig().MoralisKey)
 	lcServcie = model.NewLeancloudService(
 		model.LeancloudHost,
 		"1.1",
