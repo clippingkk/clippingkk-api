@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/nfts"
 	"github.com/clippingkk/clippingkk-api/ent/schema"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/ent/web3address"
@@ -23,9 +24,11 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 		return
 	}
 
-	nfts, err := tx.Nfts.Get(ctx, u.requestUserID)
+	nftsResult, err := tx.Nfts.Query().Where(nfts.Owner(u.requestUserID)).All(ctx)
 	if err == nil {
-		result.items = *nfts.Nfts
+		for _, x := range nftsResult {
+			result.items = append(result.items, *x.Nfts...)
+		}
 		tx.Commit()
 		return
 	}
@@ -46,7 +49,12 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 	}
 
 	// load from api
-	resp, err := moralisService.GetNFTs(ctx, "NFT", model.MoralisAPIFormatDecimal, web3addr.Address)
+	resp, err := moralisService.GetNFTs(ctx, nfts.ChainEth, model.MoralisAPIFormatDecimal, web3addr.Address)
+	if err != nil {
+		tx.Rollback()
+		return
+	}
+	respPolygon, err := moralisService.GetNFTs(ctx, nfts.ChainPolygon, model.MoralisAPIFormatDecimal, web3addr.Address)
 	if err != nil {
 		tx.Rollback()
 		return
@@ -57,8 +65,22 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 		Nfts.
 		Create().
 		SetAddress(web3addr.Address).
+		SetChain(nfts.ChainEth).
 		SetOwner(u.requestUserID).
 		SetNfts(&resp.Result).
+		Save(ctx)
+	if err != nil {
+		tx.Rollback()
+		return
+	}
+
+	nn2, err := tx.
+		Nfts.
+		Create().
+		SetAddress(web3addr.Address).
+		SetChain(nfts.ChainPolygon).
+		SetOwner(u.requestUserID).
+		SetNfts(&respPolygon.Result).
 		Save(ctx)
 
 	if err != nil {
@@ -66,7 +88,9 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 		return
 	}
 	tx.Commit()
-	result.items = *nn.Nfts
+
+	result.items = append(result.items, *nn.Nfts...)
+	result.items = append(result.items, *nn2.Nfts...)
 	return
 }
 

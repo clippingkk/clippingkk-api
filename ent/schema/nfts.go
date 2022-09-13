@@ -3,6 +3,7 @@ package schema
 import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 type MoralisNftItem struct {
@@ -31,14 +32,17 @@ type Nfts struct {
 // Fields of the WebHook.
 func (Nfts) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("address").Unique(),
+		field.String("address"),
 		field.Int("owner"),
+		field.Enum("chain").Values("eth", "polygon"),
 		field.JSON("nfts", &[]MoralisNftItem{}),
 	}
 }
 
 func (Nfts) Indexes() []ent.Index {
-	return nil
+	return []ent.Index{
+		index.Fields("address", "chain").Unique(),
+	}
 }
 
 // Edges of the WebHook.

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+
+	"github.com/clippingkk/clippingkk-api/ent/nfts"
 )
 
 type moralisApi struct {
@@ -15,7 +17,7 @@ type moralisApi struct {
 }
 
 type MoralisApi interface {
-	GetNFTs(ctx context.Context, chain string, tokenFormat MoralisAPIFormat, address string) (resp MoralisAPIGetNFTsResponse, err error)
+	GetNFTs(ctx context.Context, chain nfts.Chain, tokenFormat MoralisAPIFormat, address string) (resp MoralisAPIGetNFTsResponse, err error)
 }
 
 type MoralisAPIFormat string
@@ -50,11 +52,11 @@ func (m moralisApi) doRequest(req *http.Request, result interface{}) error {
 	return json.Unmarshal(body, result)
 }
 
-func (m moralisApi) GetNFTs(ctx context.Context, chain string, tokenFormat MoralisAPIFormat, address string) (resp MoralisAPIGetNFTsResponse, err error) {
+func (m moralisApi) GetNFTs(ctx context.Context, chain nfts.Chain, tokenFormat MoralisAPIFormat, address string) (resp MoralisAPIGetNFTsResponse, err error) {
 	req, err := http.NewRequestWithContext(
 		ctx,
 		http.MethodGet,
-		fmt.Sprintf("%s/api/v2/%s/nft?chain=%s&format=%s", m.endpoint, address, chain, tokenFormat),
+		fmt.Sprintf("%s/api/v2/%s/nft?chain=%s&format=%s", m.endpoint, address, chain.String(), tokenFormat),
 		nil,
 	)
 
