@@ -1,4 +1,37 @@
 
+<a name="4.0.5"></a>
+## [4.0.5](https://github.com/clippingkk/clippingkk-api/compare/4.0.4...4.0.5) (2022-09-14)
+
+### Feat
+
+* **nft:** add nft
+* **nft:** add nft data struct response for user
+* **nfts:** add ploygon and eth nfts
+
+
+<a name="4.0.4"></a>
+## [4.0.4](https://github.com/clippingkk/clippingkk-api/compare/4.0.3...4.0.4) (2022-09-06)
+
+### Chore
+
+* **changelog:** update changelog
+
+### Feat
+
+* **nft:** add moralis api for nft request
+
+### Fix
+
+* **ci:** fix db init in ci stage
+* **ci:** fix ci file
+* **clippings:** fix testcase in clippings
+* **sentry:** fix sentry dsn
+
+### Pull Requests
+
+* Merge pull request [#290](https://github.com/clippingkk/clippingkk-api/issues/290) from clippingkk/feat/web3-nft
+
+
 <a name="4.0.3"></a>
 ## [4.0.3](https://github.com/clippingkk/clippingkk-api/compare/4.0.2...4.0.3) (2022-09-06)
 
@@ -1207,19 +1240,19 @@
 
 
 <a name="1.4.14"></a>
-## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.14) (2020-08-04)
+## [1.4.14](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.14) (2020-08-04)
 
 ### Feat
 
 * **douban:** fetch large image in douban book
 
 
-<a name="1.4.12"></a>
-## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.13...1.4.12) (2020-07-28)
-
-
 <a name="1.4.13"></a>
-## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.13) (2020-07-28)
+## [1.4.13](https://github.com/clippingkk/clippingkk-api/compare/1.4.12...1.4.13) (2020-07-28)
+
+
+<a name="1.4.12"></a>
+## [1.4.12](https://github.com/clippingkk/clippingkk-api/compare/1.4.11...1.4.12) (2020-07-28)
 
 ### Fix
 
@@ -1404,7 +1437,7 @@
 
 
 <a name="1.3.18"></a>
-## [1.3.18](https://github.com/clippingkk/clippingkk-api/compare/1.3.17...1.3.18) (2020-06-02)
+## [1.3.18](https://github.com/clippingkk/clippingkk-api/compare/1.3.16...1.3.18) (2020-06-02)
 
 ### Chore
 
@@ -1415,12 +1448,12 @@
 * **auth:** add created_at and updated_at in user info
 
 
-<a name="1.3.17"></a>
-## [1.3.17](https://github.com/clippingkk/clippingkk-api/compare/1.3.16...1.3.17) (2020-04-19)
-
-
 <a name="1.3.16"></a>
-## [1.3.16](https://github.com/clippingkk/clippingkk-api/compare/1.3.15...1.3.16) (2020-04-19)
+## [1.3.16](https://github.com/clippingkk/clippingkk-api/compare/1.3.17...1.3.16) (2020-04-19)
+
+
+<a name="1.3.17"></a>
+## [1.3.17](https://github.com/clippingkk/clippingkk-api/compare/1.3.15...1.3.17) (2020-04-19)
 
 ### Fix
 
