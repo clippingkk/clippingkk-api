@@ -27,6 +27,9 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 	nftsResult, err := tx.Nfts.Query().Where(nfts.Owner(u.requestUserID)).All(ctx)
 	if err == nil && len(nftsResult) > 0 {
 		for _, x := range nftsResult {
+			if x == nil || x.Nfts == nil {
+				continue
+			}
 			result.items = append(result.items, *x.Nfts...)
 		}
 		tx.Commit()

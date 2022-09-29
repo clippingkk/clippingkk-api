@@ -4,6 +4,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"entgo.io/ent/schema/mixin"
 )
 
 type MoralisNftItem struct {
@@ -36,6 +37,12 @@ func (Nfts) Fields() []ent.Field {
 		field.Int("owner"),
 		field.Enum("chain").Values("eth", "polygon"),
 		field.JSON("nfts", &[]MoralisNftItem{}),
+	}
+}
+
+func (Nfts) Mixin() []ent.Mixin {
+	return []ent.Mixin{
+		mixin.Time{},
 	}
 }
 
