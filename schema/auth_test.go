@@ -31,15 +31,15 @@ func (suite *authTestSuite) SetupSuite() {
 		struct {
 			Email       string
 			Password    string
-			Name        string
-			AvatarUrl   string
-			FingerPrint string
+			Name        *string
+			AvatarUrl   *string
+			FingerPrint *string
 		}{
 			Email:       randString(8),
 			Password:    randString(7),
-			Name:        randString(9),
-			AvatarUrl:   randString(11),
-			FingerPrint: randString(16),
+			Name:        nil,
+			AvatarUrl:   nil,
+			FingerPrint: nil,
 		},
 	}
 	db.DB.MustExec("delete from users where email = $1", suite.payload.Payload.Email)

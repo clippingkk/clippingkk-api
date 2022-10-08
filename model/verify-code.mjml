@@ -1,0 +1,23 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text font-size="36px" align="center">ClippingKK</mj-text>
+        <mj-text font-size="14px" color="#999999" align="center" >整理，展示，复盘，新知</mj-text>
+        <mj-text font-size="14px" color="#999999" align="center" >Organize, Display, Review, Be Better</mj-text>
+        <mj-divider border-color="#3b82f6"></mj-divider>
+        <mj-text font-size="16px">Hi {{ .To }},</mj-text>
+        <mj-text>点击下面的按钮，开启新的冒险</mj-text>
+        <mj-text>Please click the button below to start a new adventure</mj-text>
+        <mj-button href="">{{.ActivitionURL}}</mj-button>
+      </mj-column>
+    </mj-section>
+    <mj-section>
+      <mj-column>
+        <mj-divider border-color="#999999"></mj-divider>
+        <mj-text font-size="12px" color="#999999" align="left">抱歉，我们尚未实现退订功能，不过放心，我们并不会打扰您，退订功能也将于近期上线</mj-text>
+        <mj-text font-size="12px" color="#999999" align="left">Sorry, we haven't implemented the unsubscribe function yet, but don't worry, we won't disturb you, and the unsubscribe function will also be launched in the near future</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

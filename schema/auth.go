@@ -20,7 +20,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/getsentry/sentry-go"
-	"github.com/go-redis/redis"
 	"github.com/gofrs/uuid"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
@@ -46,9 +45,9 @@ type signupPayload struct {
 	Payload struct {
 		Email       string
 		Password    string
-		Name        string
-		AvatarUrl   string
-		FingerPrint string
+		Name        *string
+		AvatarUrl   *string
+		FingerPrint *string
 	}
 }
 
@@ -60,50 +59,53 @@ func getUserIDBy(code string) string {
 	return fmt.Sprintf("auth:signup:mail:%s", code)
 }
 
-func (QueryResolver) Signup(ctx context.Context, payload signupPayload) (authResponse, error) {
+func (QueryResolver) Signup(ctx context.Context, payload signupPayload) (res authResponse, err error) {
 	args := payload.Payload
-	var fpRequestCount int
-	if err := db.Redis.Get(ctx, getUserRequestLimitRedisKey(args.FingerPrint)).Scan(&fpRequestCount); err == redis.Nil {
-		fpRequestCount = 0
+
+	user, err := model.EntClient.
+		User.
+		Create().
+		SetName(fmt.Sprintf("user-%d", time.Now().Unix())).
+		SetEmail(payload.Payload.Email).
+		SetPwd(utils.Sha256Encode(args.Password)).
+		SetAvatar("").
+		SetChecked(true).
+		Save(ctx)
+
+	if err != nil {
+		return
 	}
 
-	res := authResponse{}
+	// user := &model.User{
+	// 	Name:    args.Name,
+	// 	Email:   args.Email,
+	// 	Pwd:     utils.Sha256Encode(args.Password),
+	// 	Avatar:  args.AvatarUrl,
+	// 	Checked: false,
+	// }
 
-	if fpRequestCount > 3 && !config.IsDev {
-		return res, errors.New("too many request")
-	}
-
-	user := &model.User{
-		Name:    args.Name,
-		Email:   args.Email,
-		Pwd:     utils.Sha256Encode(args.Password),
-		Avatar:  args.AvatarUrl,
-		Checked: false,
-	}
-
-	if err := user.Create(); err != nil {
-		return res, err
-	}
+	// if err := user.Create(); err != nil {
+	// 	return res, err
+	// }
 
 	u, _ := uuid.NewV4()
 	code := u.String()
 
-	go func() {
-		db.Redis.Set(ctx, getUserIDBy(code), user.ID, time.Hour*3*24)
-		if err := mailService.Send(args.Email, code); err != nil {
-			sentry.CaptureException(err)
-			logrus.Println("send mail error with: ", err.Error())
-		}
-	}()
+	db.Redis.Set(ctx, getUserIDBy(code), user.ID, time.Hour*3*24)
+	err = mailService.Send(args.Email, code)
+	if err != nil {
+		sentry.CaptureException(err)
+		logrus.Println("send mail error with: ", err.Error())
+	}
 
-	db.Redis.Incr(ctx, getUserRequestLimitRedisKey(args.FingerPrint))
-	go db.Redis.Expire(ctx, getUserRequestLimitRedisKey(args.FingerPrint), time.Hour*24)
-
-	logrus.Println(user.ID)
 	// 24h 后如果未认证则删除账户
 	jid, err := worker.WorkerProducer.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "Add", time.Now().Add(time.Hour*24), user.ID)
-	logrus.Println("gogogo", jid, err)
-	res.user = *user
+	logrus.Infoln("the user will be deleted if invalid", jid, err)
+
+	u2 := &model.User{}
+	u2.FromEnt(user)
+
+	res.user = *u2
 	res.requestUserID = user.ID
 	return res, nil
 }

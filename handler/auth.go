@@ -13,15 +13,6 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-type profileWithToken struct {
-	Profile model.User `json:"profile"`
-	Token   string     `json:"token"`
-}
-
-func getUserRequestLimitRedisKey(fp string) string {
-	return fmt.Sprintf("auth:signup:count:%s", fp)
-}
-
 func getUserIDBy(code string) string {
 	return fmt.Sprintf("auth:signup:mail:%s", code)
 }
@@ -50,9 +41,9 @@ func signupDoubleCheck(c *gin.Context) {
 	var userID int
 	redisKey := getUserIDBy(q.Code)
 
-	if err := db.Redis.Get(context.Background(), redisKey).Scan(&userID); err != nil {
+	if err := db.Redis.Get(c.Request.Context(), redisKey).Scan(&userID); err != nil {
 		if errors.Is(err, redis.ErrNil) {
-			logrus.Println("nil")
+			logrus.Infoln("nil: ", userID, redisKey)
 		}
 
 		c.JSON(http.StatusForbidden, errorResponse{
