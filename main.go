@@ -86,8 +86,8 @@ func main() {
 			logrus.Fatalf("listen: %s\n", err)
 		}
 	}()
-	logrus.Println("server running on :19654")
-	logrus.Println("GraphiQL: http://localhost:19654/api/v2/graphql")
+	logrus.Infoln("server running on :19654")
+	logrus.Infoln("GraphiQL: http://localhost:19654/api/v2/graphql")
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)

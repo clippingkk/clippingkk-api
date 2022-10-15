@@ -3,12 +3,14 @@ package schema
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/go-redis/cache/v8"
 	"github.com/issue9/assert"
 	"github.com/stretchr/testify/suite"
 )
@@ -27,19 +29,26 @@ func (suite *authTestSuite) SetupSuite() {
 	go worker.InitWorker()
 	db.InitDB()
 	InitService("")
+
+	email := randString(8)
+	otp := model.GenerateRandomDigit(6)
+
+	db.Cache.Set(&cache.Item{
+		Ctx:   context.Background(),
+		Key:   model.GenerateOTPKey(email),
+		Value: otp,
+		TTL:   time.Minute * 3,
+	})
+
 	suite.payload = signupPayload{
 		struct {
-			Email       string
-			Password    string
-			Name        *string
-			AvatarUrl   *string
-			FingerPrint *string
+			Email    string
+			Password string
+			Otp      string
 		}{
-			Email:       randString(8),
-			Password:    randString(7),
-			Name:        nil,
-			AvatarUrl:   nil,
-			FingerPrint: nil,
+			Email:    email,
+			Password: randString(7),
+			Otp:      otp,
 		},
 	}
 	db.DB.MustExec("delete from users where email = $1", suite.payload.Payload.Email)

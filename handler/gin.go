@@ -176,5 +176,8 @@ func SetupGinRoutes() *gin.Engine {
 
 	h.GET("/api/rss/user/:uid/clippings", rssUserRecentClippings)
 
+	h.POST("/api/captcha", captchaHandler)
+	h.GET("/api/captcha/:id/image", captchaImageHandler)
+
 	return h
 }

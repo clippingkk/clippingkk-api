@@ -17,7 +17,6 @@ require (
 	github.com/gin-gonic/gin v1.8.1
 	github.com/go-playground/validator/v10 v10.11.0 // indirect
 	github.com/go-redis/cache/v8 v8.4.3
-	github.com/go-redis/redis v6.15.9+incompatible
 	github.com/go-redis/redis/extra/redisotel/v8 v8.11.5
 	github.com/go-redis/redis/v8 v8.11.5
 	github.com/go-redis/redis_rate/v9 v9.1.2
@@ -59,7 +58,9 @@ require (
 
 require (
 	github.com/anargu/gin-brotli v0.0.0-20220116052358-12bf532d5267
+	github.com/dchest/captcha v1.0.0
 	github.com/ethereum/go-ethereum v1.10.21
+	github.com/joho/godotenv v1.4.0
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/qiniu/go-sdk/v7 v7.13.0
 	github.com/sideshow/apns2 v0.23.0
@@ -99,7 +100,6 @@ require (
 	github.com/jackc/pgtype v1.12.0 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
-	github.com/joho/godotenv v1.4.0 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/leodido/go-urn v1.2.1 // indirect
 	github.com/mattn/go-colorable v0.1.12 // indirect

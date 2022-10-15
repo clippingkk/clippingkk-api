@@ -15,6 +15,7 @@ import (
 type MailService interface {
 	Send(address, code string) error
 	SendPlainTextMessage(address, title, msg string) error
+	SendOneTimePasscode(address, otp string) error
 }
 
 type mailService struct {
@@ -37,7 +38,7 @@ type activitionMailData struct {
 	Now           string
 }
 
-//go:embed verify-code.html
+//go:embed temp/verify-code.html
 var verifyCodeTemplate string
 
 func (m mailService) Send(address, code string) error {
@@ -113,6 +114,54 @@ func (m mailService) SendPlainTextMessage(address, title, msg string) error {
 		Message: msg,
 		To:      address,
 		Now:     time.Now().UTC().Format(time.RFC3339),
+	}
+
+	// templ.Execute(buf, d)
+	if err := templ.Execute(buf, d); err != nil {
+		return err
+	}
+
+	req.HtmlBody = buf.String()
+
+	if _, err := m.AliDM.SingleSendMail(req); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+//go:embed temp/one-time-passcode.html
+var oneTimePasscodeTemplate string
+
+type oneTimePasscodePayload struct {
+	Text string
+	To   string
+	Now  string
+}
+
+func (m mailService) SendOneTimePasscode(address, otp string) error {
+	// if config.IsDev {
+	// 	return nil
+	// }
+	req := dm.CreateSingleSendMailRequest()
+
+	req.AccountName = "clippingkk@no-reply.annatarhe.com"
+	req.ReplyAddress = "iamhele1994@gmail.com"
+	req.ReplyToAddress = "true"
+	req.AddressType = "1"
+	req.ToAddress = address
+	req.Subject = "[ClippingKK] One Time Passcode"
+
+	templ, err := template.New("one-time-passcode").Parse(oneTimePasscodeTemplate)
+	if err != nil {
+		return err
+	}
+
+	buf := new(bytes.Buffer)
+	d := oneTimePasscodePayload{
+		Text: otp,
+		To:   address,
+		Now:  time.Now().UTC().Format(time.RFC3339),
 	}
 
 	// templ.Execute(buf, d)

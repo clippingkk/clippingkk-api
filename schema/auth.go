@@ -43,11 +43,9 @@ type authResponse struct {
 
 type signupPayload struct {
 	Payload struct {
-		Email       string
-		Password    string
-		Name        *string
-		AvatarUrl   *string
-		FingerPrint *string
+		Email    string
+		Password string
+		Otp      string
 	}
 }
 
@@ -61,6 +59,16 @@ func getUserIDBy(code string) string {
 
 func (QueryResolver) Signup(ctx context.Context, payload signupPayload) (res authResponse, err error) {
 	args := payload.Payload
+
+	var otpVal string
+	err = db.Cache.Get(ctx, model.GenerateOTPKey(payload.Payload.Email), &otpVal)
+	if err != nil {
+		return
+	}
+	if otpVal != payload.Payload.Otp {
+		err = errors.New("One Time Passcode is invalid, please check your email box(maybe in spam box 😂)")
+		return
+	}
 
 	user, err := model.EntClient.
 		User.

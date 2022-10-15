@@ -135,4 +135,10 @@ type Mutation {
   claimAPIKey(token: String!): String!
 
   removeMyAccount(): Boolean!
+
+  sendOneTimePasscode(
+    channel: OTPChannel!
+    address: String!
+    cfTurnstileToken: String!
+  ): Boolean!
 }

@@ -1,0 +1,25 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text font-size="36px" align="center">ClippingKK</mj-text>
+        <mj-text font-size="14px" color="#999999" align="center" >整理，展示，复盘，新知</mj-text>
+        <mj-text font-size="18px" color="#999999" align="center" >Organize, Display, Review, Be Better</mj-text>
+        <mj-divider border-color="#3b82f6"></mj-divider>
+        <mj-text font-size="20px">Hi {{ .To }},</mj-text>
+        <mj-text>复制下面的验证码以开启阅读记录 😁</mj-text>
+        <mj-text>Please copy the text below to start a new adventure</mj-text>
+        <mj-text color="#000000" font-size="48px" align="center" font-weight="bold" >{{.Text}}</mj-text>
+        <mj-text padding-top="40px">请在 10 分钟内使用此验证码 / please use the text within 10 minutes </mj-text>
+        <mj-text>{{ .Now }}</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section>
+      <mj-column>
+        <mj-divider border-color="#999999"></mj-divider>
+        <mj-text font-size="14px" color="#999999" align="left">抱歉，我们尚未实现退订功能，不过放心，我们并不会打扰您，退订功能也将于近期上线</mj-text>
+        <mj-text font-size="14px" color="#999999" align="left">Sorry, we haven't implemented the unsubscribe function yet, but don't worry, we won't disturb you, and the unsubscribe function will also be launched in the near future</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

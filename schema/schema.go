@@ -22,6 +22,7 @@ var lcServcie model.LeancloudService
 var web3Service model.Web3Service
 var gitCommit string
 var moralisService model.MoralisApi
+var cfTurnstile model.CfTurnstileService
 
 type queryResolverPayload struct {
 	Offset *int32
@@ -71,6 +72,7 @@ func InitService(commitID string) {
 	wechatService = model.NewWechatService()
 	commentService = model.NewCommentService()
 	imageService = model.NewImageService()
+	cfTurnstile = model.NewCfTurnstileService(config.GetRuntimeConfig().CfTurnstileSecret)
 	moralisService = model.NewMoralisAPI("https://deep-index.moralis.io", config.GetRuntimeConfig().MoralisKey)
 	lcServcie = model.NewLeancloudService(
 		model.LeancloudHost,

@@ -26,7 +26,7 @@ func (User) Annotations() []schema.Annotation {
 func (User) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name"),
-		field.String("email"),
+		field.String("email").Unique(),
 		field.String("phone").Default(""),
 		field.String("pwd"),
 		field.String("avatar").Default(""),

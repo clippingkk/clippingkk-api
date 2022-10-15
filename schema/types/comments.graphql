@@ -14,3 +14,7 @@ type Comment {
     updatedAt: String!
     deletedAt: String!
 }
+
+enum OTPChannel {
+  Email
+}

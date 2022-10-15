@@ -95,7 +95,5 @@ type NftItem {
 input SignupPayload {
   email: String!
   password: String!
-  name: String
-  avatarUrl: String
-  fingerPrint: String
+  otp: String!
 }

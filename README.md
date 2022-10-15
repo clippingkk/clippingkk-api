@@ -2,12 +2,10 @@
 
 clippingkk 的后端服务。
 
-## db migration
 
-```bash
-$ curl -L https://github.com/golang-migrate/migrate/releases/download/$version/migrate.$platform-amd64.tar.gz | tar xvz
-$ go-db-migrate create -ext sql -dir db/migrations/ FILE_NAME
-```
+## 开发历程
+
+please see the `/docs` folder
 
 ## 使用
 
