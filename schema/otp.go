@@ -38,7 +38,7 @@ func (QueryResolver) SendOneTimePasscode(ctx context.Context, args sendOneTimePa
 	otp := model.GenerateRandomDigit(6)
 	err = db.Cache.Set(&cache.Item{
 		Ctx:   ctx,
-		Key:   args.Address,
+		Key:   model.GenerateOTPKey(args.Address),
 		Value: otp,
 		TTL:   time.Minute * 10,
 	})
