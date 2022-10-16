@@ -92,6 +92,8 @@ func SetupGinRoutes() *gin.Engine {
 
 	h.GET("/api/v2/graphql", GraphqlPlaygroundHandler)
 	h.POST("/api/v2/graphql", xAuthBasic, func(c *gin.Context) {
+		realIP := c.Request.Header.Get("X-Forwarded-For")
+		logrus.Println("real IP: ", realIP)
 		hub := sentrygin.GetHubFromContext(c)
 		userID := 0
 		authorization := c.Request.Header.Get("Authorization")
@@ -128,7 +130,12 @@ func SetupGinRoutes() *gin.Engine {
 		}
 
 		ctxx := context.WithValue(c.Request.Context(), model.OtelTracerKey, t)
+		// legacy
 		ctx := context.WithValue(ctxx, "userId", userID)
+		ctx = context.WithValue(ctx, model.GinGraphQLContextKey, model.GinGraphQLContextType{
+			IP:     realIP,
+			UserID: userID,
+		})
 		tracer, _ := ctx.Value(model.OtelTracerKey).(oteltrace.Tracer)
 		var params graphqlRequestPayload
 
@@ -175,9 +182,5 @@ func SetupGinRoutes() *gin.Engine {
 	h.POST("/api/v2/weread/login", normalAuthMiddleware, WereadGetLoginInfo)
 
 	h.GET("/api/rss/user/:uid/clippings", rssUserRecentClippings)
-
-	h.POST("/api/captcha", captchaHandler)
-	h.GET("/api/captcha/:id/image", captchaImageHandler)
-
 	return h
 }

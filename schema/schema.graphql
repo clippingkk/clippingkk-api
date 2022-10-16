@@ -97,6 +97,7 @@ type Mutation {
     code: String,
     payload: web3VerifyPayload!
   ): AuthResponse!
+  authByPhone(phone: String!, code: String!): AuthResponse!
   createClippings(payload: [ClippingInput!]!, visible: Boolean): [Clipping!]!
   editClipping(id:Int!, content: String!): Clipping!
   deleteClipping(id: Int!): Clipping!
@@ -128,7 +129,6 @@ type Mutation {
   resetPassword(email: String!, password: String!, code: String!): AuthResponse!
   bindPhone(phone: String!, code: String!): User!
 
-  authByPhone(phone: String!, code: String!): AuthResponse!
   createWebHook(step: WebHookStep!, hookUrl: String!): WebHookItem!
   deleteWebHook(id: Int!): Boolean!
 

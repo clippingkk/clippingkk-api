@@ -28,7 +28,9 @@ type sendOneTimePasscodeArgs struct {
 }
 
 func (QueryResolver) SendOneTimePasscode(ctx context.Context, args sendOneTimePasscodeArgs) (result bool, err error) {
-	_, err = cfTurnstile.Verify(ctx, args.CfTurnstileToken, nil)
+	ctxVals := ctx.Value(model.GinGraphQLContextKey).(model.GinGraphQLContextType)
+
+	_, err = cfTurnstile.Verify(ctx, args.CfTurnstileToken, &ctxVals.IP)
 	if err != nil {
 		err = errors.New("captcha verify failed")
 		return

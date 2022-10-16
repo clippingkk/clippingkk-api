@@ -20,6 +20,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/getsentry/sentry-go"
+	"github.com/go-redis/cache/v8"
 	"github.com/gofrs/uuid"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
@@ -70,9 +71,17 @@ type loginV3Payload struct {
 // 2. if has account - login
 // 3. if not - signup, and client should do signup process
 func (QueryResolver) LoginV3(ctx context.Context, payload loginV3Payload) (res authResponse, err error) {
+	if len(payload.Payload.Email) < 3 {
+		err = errors.New("email invalid")
+		return
+	}
+
 	var otpVal string
 	err = db.Cache.Get(ctx, model.GenerateOTPKey(payload.Payload.Email), &otpVal)
 	if err != nil {
+		if errors.Is(err, cache.ErrCacheMiss) {
+			err = errors.New("One Time Passcode not found")
+		}
 		return res, err
 	}
 	if otpVal != payload.Payload.Otp {
@@ -98,8 +107,8 @@ func (QueryResolver) LoginV3(ctx context.Context, payload loginV3Payload) (res a
 			return res, err
 		}
 		u2.FromEnt(u)
-		res.isNewUser = true
 	} else {
+		res.isNewUser = true
 		u, err := tx.
 			User.
 			Create().

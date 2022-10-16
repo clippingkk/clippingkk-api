@@ -20,8 +20,14 @@ var conn *gorm.DB
 var EntClient *ent.Client
 
 const (
-	OtelTracerKey = "otel-go-contrib-tracer"
+	OtelTracerKey        = "otel-go-contrib-tracer"
+	GinGraphQLContextKey = "gin-gql-ctx-key"
 )
+
+type GinGraphQLContextType struct {
+	IP     string
+	UserID int
+}
 
 type Tabler interface {
 	TableName() string
