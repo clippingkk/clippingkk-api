@@ -39,6 +39,7 @@ type authResponse struct {
 	user          model.User
 	requestUserID int
 	isFrom3rdPart bool
+	isNewUser     bool
 }
 
 type signupPayload struct {
@@ -55,6 +56,69 @@ func getUserRequestLimitRedisKey(fp string) string {
 
 func getUserIDBy(code string) string {
 	return fmt.Sprintf("auth:signup:mail:%s", code)
+}
+
+type loginV3Payload struct {
+	Payload struct {
+		Email string
+		Otp   string
+	}
+}
+
+// LoginV3 is the latest login flow
+// 1. check emailed otp
+// 2. if has account - login
+// 3. if not - signup, and client should do signup process
+func (QueryResolver) LoginV3(ctx context.Context, payload loginV3Payload) (res authResponse, err error) {
+	var otpVal string
+	err = db.Cache.Get(ctx, model.GenerateOTPKey(payload.Payload.Email), &otpVal)
+	if err != nil {
+		return res, err
+	}
+	if otpVal != payload.Payload.Otp {
+		err = errors.New("One Time Passcode is invalid, please check your email box(maybe in spam box 😂)")
+		return
+	}
+
+	tx, err := model.EntClient.Tx(ctx)
+	if err != nil {
+		return res, err
+	}
+
+	exist, err := tx.User.Query().Where(user.Email(payload.Payload.Email)).Exist(ctx)
+	if err != nil {
+		tx.Rollback()
+		return
+	}
+	u2 := &model.User{}
+	if exist {
+		u, err := tx.User.Query().Where(user.Email(payload.Payload.Email)).Only(ctx)
+		if err != nil {
+			tx.Rollback()
+			return res, err
+		}
+		u2.FromEnt(u)
+		res.isNewUser = true
+	} else {
+		u, err := tx.
+			User.
+			Create().
+			SetName(fmt.Sprintf("user-%d", time.Now().Unix())).
+			SetEmail(payload.Payload.Email).
+			SetPwd(utils.Sha256Encode(randString(32))).
+			SetAvatar("").
+			SetChecked(true).
+			Save(ctx)
+		if err != nil {
+			tx.Rollback()
+			return res, err
+		}
+		u2.FromEnt(u)
+	}
+	err = tx.Commit()
+	res.user = *u2
+	res.requestUserID = u2.ID
+	return
 }
 
 func (QueryResolver) Signup(ctx context.Context, payload signupPayload) (res authResponse, err error) {
@@ -83,18 +147,6 @@ func (QueryResolver) Signup(ctx context.Context, payload signupPayload) (res aut
 	if err != nil {
 		return
 	}
-
-	// user := &model.User{
-	// 	Name:    args.Name,
-	// 	Email:   args.Email,
-	// 	Pwd:     utils.Sha256Encode(args.Password),
-	// 	Avatar:  args.AvatarUrl,
-	// 	Checked: false,
-	// }
-
-	// if err := user.Create(); err != nil {
-	// 	return res, err
-	// }
 
 	u, _ := uuid.NewV4()
 	code := u.String()
@@ -312,6 +364,9 @@ func (a authResponse) User() userResponse {
 
 func (a authResponse) NoAccountFrom3rdPart() bool {
 	return a.user.ID == 0 && a.isFrom3rdPart
+}
+func (a authResponse) IsNewUser() bool {
+	return a.isNewUser
 }
 
 func (u userResponse) ID() int32 {

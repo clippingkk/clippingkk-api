@@ -84,6 +84,7 @@ input appleVerifyPayload {
 
 type Mutation {
   signup(payload: SignupPayload!): AuthResponse!
+  loginV3(payload: LoginV3Payload!): AuthResponse!
   # 绑定或者创建
   bindAppleUnique(
     phone: String,

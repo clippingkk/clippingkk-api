@@ -6,6 +6,7 @@ type AuthResponse {
   user: User!
   token: String!
   noAccountFrom3rdPart: Boolean!
+  isNewUser: Boolean!
 }
 
 input web3VerifyPayload {
@@ -95,5 +96,10 @@ type NftItem {
 input SignupPayload {
   email: String!
   password: String!
+  otp: String!
+}
+
+input LoginV3Payload {
+  email: String!
   otp: String!
 }
