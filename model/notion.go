@@ -39,46 +39,36 @@ func (n notionService) Write(pageID string, clippings []Clipping) error {
 
 	for k, g := range clippingsGrouped {
 		var blocks []notion.Block
-
 		// group by clippings
 		for _, c := range g {
 			blocks = append(
 				blocks,
-				notion.Block{
-					Type: notion.BlockTypeParagraph,
-					Paragraph: &notion.RichTextBlock{
-						Text: []notion.RichText{
-							{
-								Text: &notion.Text{
-									Content: c.Content + "\n",
+				notion.ParagraphBlock{
+					RichText: []notion.RichText{
+						{
+							Text: &notion.Text{
+								Content: c.Content + "\n",
+							},
+						},
+					},
+				},
+				notion.ParagraphBlock{
+					RichText: []notion.RichText{
+						{
+							Text: &notion.Text{
+								Content: "摘录于： " + c.CreatedAt.Format(time.RFC3339),
+								Link: &notion.Link{
+									URL: fmt.Sprintf("https://clippingkk.annatarhe.com/dash/%d/clippings/%d", c.CreatedBy, c.ID),
 								},
 							},
 						},
 					},
 				},
-				notion.Block{
-					Type: notion.BlockTypeParagraph,
-					Paragraph: &notion.RichTextBlock{
-						Text: []notion.RichText{
-							{
-								Text: &notion.Text{
-									Content: "摘录于： " + c.CreatedAt.Format(time.RFC3339),
-									Link: &notion.Link{
-										URL: fmt.Sprintf("https://clippingkk.annatarhe.com/dash/%d/clippings/%d", c.CreatedBy, c.ID),
-									},
-								},
-							},
-						},
-					},
-				},
-				notion.Block{
-					Type: notion.BlockTypeParagraph,
-					Paragraph: &notion.RichTextBlock{
-						Text: []notion.RichText{
-							{
-								Text: &notion.Text{
-									Content: "\n",
-								},
+				notion.ParagraphBlock{
+					RichText: []notion.RichText{
+						{
+							Text: &notion.Text{
+								Content: "\n",
 							},
 						},
 					},

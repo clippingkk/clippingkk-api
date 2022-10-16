@@ -20,7 +20,7 @@ type RuntimeConfig struct {
 	RedisUrl          string `envconfig:"REDIS_URL"`
 	SentryDSN         string `envconfig:"SENTRY_DSN"`
 	MoralisKey        string `envconfig:"MORALIS_KEY"`
-	CfTurnstileSecret string `envconfig:"CF_TURNSTILE_SECRET"`
+	CfTurnstileSecret string `envconfig:"CF_TURNSTILE_SECRET" required:"true"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8
