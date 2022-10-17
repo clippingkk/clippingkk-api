@@ -16,11 +16,12 @@ type RuntimeConfig struct {
 	AppleAuthServiceID   string `envconfig:"APPLE_AUTH_SERVICE_ID"`
 	AppleAuthAppPkgName  string `envconfig:"APPLE_AUTH_APP_PKG"`
 
-	DbUrl             string `envconfig:"DB_URL"`
-	RedisUrl          string `envconfig:"REDIS_URL"`
-	SentryDSN         string `envconfig:"SENTRY_DSN"`
-	MoralisKey        string `envconfig:"MORALIS_KEY"`
-	CfTurnstileSecret string `envconfig:"CF_TURNSTILE_SECRET" required:"true"`
+	DbUrl             string   `envconfig:"DB_URL"`
+	RedisUrl          string   `envconfig:"REDIS_URL"`
+	SentryDSN         string   `envconfig:"SENTRY_DSN"`
+	MoralisKey        string   `envconfig:"MORALIS_KEY"`
+	CfTurnstileSecret string   `envconfig:"CF_TURNSTILE_SECRET" required:"true"`
+	RootUsers         []string `envconfig:"ROOT_USERS"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8

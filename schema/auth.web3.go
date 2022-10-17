@@ -42,6 +42,7 @@ func (QueryResolver) LoginByWeb3(ctx context.Context, args loginByWeb3Args) (res
 				),
 			),
 		).
+		Where(user.DeletedAtIsNil()).
 		Only(ctx)
 
 	if ent.IsNotFound(err) {

@@ -27,8 +27,9 @@ import (
 )
 
 type authArgs struct {
-	Email string
-	Pwd   string
+	Email            string
+	Pwd              string
+	CfTurnstileToken string
 }
 
 type userResponse struct {
@@ -94,7 +95,12 @@ func (QueryResolver) LoginV3(ctx context.Context, payload loginV3Payload) (res a
 		return res, err
 	}
 
-	exist, err := tx.User.Query().Where(user.Email(payload.Payload.Email)).Exist(ctx)
+	exist, err := tx.
+		User.
+		Query().
+		Where(user.Email(payload.Payload.Email)).
+		Where(user.DeletedAtIsNil()).
+		Exist(ctx)
 	if err != nil {
 		tx.Rollback()
 		return
@@ -184,20 +190,28 @@ func cancelDeleteAccount(ctx context.Context, id int) error {
 	return db.Cache.Delete(ctx, worker.GetCancelJobIDKey(id))
 }
 
-func (QueryResolver) Auth(ctx context.Context, args authArgs) (authResponse, error) {
+func (QueryResolver) Auth(ctx context.Context, args authArgs) (resp authResponse, err error) {
+	ctxVals := ctx.Value(model.GinGraphQLContextKey).(model.GinGraphQLContextType)
+
+	_, err = cfTurnstile.Verify(ctx, args.CfTurnstileToken, &ctxVals.IP)
+	if err != nil {
+		err = errors.New("cloudflare turnstile verify failed")
+		return
+	}
+
 	u := &model.User{
 		Email: args.Email,
 		Pwd:   args.Pwd,
 	}
 
-	resp := authResponse{}
-
-	if err := userService.Auth(u); err != nil {
-		return resp, err
+	err = userService.Auth(u)
+	if err != nil {
+		return
 	}
 
 	if !u.Checked {
-		return resp, errors.New("please check email to finish signup")
+		err = errors.New("please check email to finish signup")
+		return
 	}
 
 	go cancelDeleteAccount(ctx, u.ID)

@@ -246,7 +246,13 @@ func (QueryResolver) RemoveMyAccount(ctx context.Context) (bool, error) {
 	}
 	userid := ctx.Value("userId").(int)
 
-	jid, err := worker.WorkerProducer.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "Add", time.Now().Add(time.Hour*24), user.ID)
+	jid, err := worker.WorkerProducer.EnqueueAt(
+		worker.DESTORY_USER_ACCOUNT,
+		"Add",
+		// time.Now().Add(time.Second*3),
+		time.Now().Add(time.Hour*24),
+		userid,
+	)
 
 	if err != nil {
 		return false, err

@@ -51,6 +51,7 @@ func (QueryResolver) LoginByApple(ctx context.Context, args appleAuthArgs) (resu
 		return result, err
 	}
 
+	// FIXME: check `deleted_at` field
 	theUser, err := model.EntClient.User.Get(ctx, ea.UserId)
 	if err != nil {
 		return

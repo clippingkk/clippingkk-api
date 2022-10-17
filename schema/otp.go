@@ -32,7 +32,7 @@ func (QueryResolver) SendOneTimePasscode(ctx context.Context, args sendOneTimePa
 
 	_, err = cfTurnstile.Verify(ctx, args.CfTurnstileToken, &ctxVals.IP)
 	if err != nil {
-		err = errors.New("captcha verify failed")
+		err = errors.New("cloudflare turnstile verify failed")
 		return
 	}
 	otp := model.GenerateRandomDigit(6)

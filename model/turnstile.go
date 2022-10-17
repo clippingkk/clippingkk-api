@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/clippingkk/clippingkk-api/config"
 )
 
 type CfTurnstileVerifyResponse struct {
@@ -38,6 +40,11 @@ func NewCfTurnstileService(secret string) CfTurnstileService {
 }
 
 func (c cfTurnstileService) Verify(ctx context.Context, token string, remoteIP *string) (resp CfTurnstileVerifyResponse, err error) {
+	// 开发环境直接放过
+	if config.IsDev && remoteIP != nil && *remoteIP == "" {
+		return
+	}
+
 	d := url.Values{}
 	d.Add("secret", c.secret)
 	d.Add("response", token)

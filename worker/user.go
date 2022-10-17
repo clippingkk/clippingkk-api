@@ -9,7 +9,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	workers "github.com/digitalocean/go-workers2"
 	"github.com/getsentry/sentry-go"
-	"github.com/sirupsen/logrus"
 )
 
 func GetCancelJobIDKey(uid int) string {
@@ -33,8 +32,6 @@ func destroyUserAccount(msg *workers.Msg) error {
 	u := &model.User{
 		ID: id,
 	}
-
-	logrus.Info("destroy user", id)
 
 	if err := u.FetchByID(); err != nil {
 		sentry.CaptureException(err)

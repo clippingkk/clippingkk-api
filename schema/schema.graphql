@@ -50,7 +50,11 @@ type SearchResult {
 }
 
 type Query {
-  auth(email: String!, pwd: String!): AuthResponse!
+  auth(
+    email: String!
+    pwd: String!
+    cfTurnstileToken: String!
+  ): AuthResponse!
   mpAuth(code: String!): AuthResponse!
   loginByApple(
     payload: appleVerifyPayload!
