@@ -617,10 +617,12 @@ func (QueryResolver) ClaimAPIKey(ctx context.Context, args claimAPIKeyArgs) (str
 }
 
 type externalInfoResponse struct {
+	userId   int
 	external ent.ExternalAccount
 }
 
 func (u userResponse) ExternalInfo(ctx context.Context) (res externalInfoResponse, err error) {
+	res.userId = u.user.ID
 	if !isRequesterMe(ctx, u.user.ID) {
 		err = errors.New("permission deny")
 		return
@@ -631,6 +633,11 @@ func (u userResponse) ExternalInfo(ctx context.Context) (res externalInfoRespons
 		Query().
 		Where(externalaccount.UserId(u.user.ID)).
 		Only(ctx)
+
+	if err != nil && ent.IsNotFound(err) {
+		err = nil
+		return
+	}
 
 	if err != nil {
 		return
@@ -654,7 +661,7 @@ func (e externalInfoResponse) Address(ctx context.Context) (result []string, err
 		EntClient.
 		Web3Address.
 		Query().
-		Where(web3address.HasOwnerWith(user.ID(e.external.UserId))).
+		Where(web3address.HasOwnerWith(user.ID(e.userId))).
 		All(ctx)
 	if err != nil {
 		return

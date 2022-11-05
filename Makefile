@@ -15,7 +15,7 @@ do-mock:
 .PHONY: db
 db:
 	# docker run -v pgdata:/var/lib/postgresql/data -e POSTGRES_PASSWORD=admin -p 5432:5432 -d postgres:9.6
-	docker run --rm -it -p 5432:5432 -e POSTGRES_PASSWORD='admin' -e POSTGRES_DB='clippingkk' -v ~/pgdata:/var/lib/postgresql/data postgres:13
+	docker run --rm -it -p 5432:5432 -e POSTGRES_PASSWORD='admin' -e POSTGRES_DB='clippingkk' -e PG_TRUST_LOCALNET=true -v pgdata:/var/lib/postgresql/data postgres:13
 
 redis:
 	docker run --rm -p 6379:6379 redis
