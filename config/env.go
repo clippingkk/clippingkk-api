@@ -26,6 +26,13 @@ type RuntimeConfig struct {
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8
 var AppleAuthP8Secret string
+
+//go:embed ck.encrypt.priv
+var CKEncryptPrivKey []byte
+
+//go:embed ck.encrypt.pub
+var CKEncryptPubKey []byte
+
 var runtimeConfig RuntimeConfig
 
 func GetRuntimeConfig() RuntimeConfig {
