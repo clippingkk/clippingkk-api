@@ -22,6 +22,9 @@ type RuntimeConfig struct {
 	MoralisKey        string   `envconfig:"MORALIS_KEY"`
 	CfTurnstileSecret string   `envconfig:"CF_TURNSTILE_SECRET" required:"true"`
 	RootUsers         []string `envconfig:"ROOT_USERS"`
+
+	LCAppID  string `envconfig:"LC_APP_ID"`
+	LCAppKey string `envconfig:"LC_APP_KEY"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8
@@ -44,6 +47,13 @@ func Init() {
 	err := envconfig.Process("clippingkk", &rc)
 	if err != nil {
 		logrus.Panicln(err)
+	}
+
+	if rc.LCAppID == "" {
+		rc.LCAppID = LC_APP_ID
+	}
+	if rc.LCAppKey == "" {
+		rc.LCAppKey = LC_APP_KEY
 	}
 
 	runtimeConfig = rc

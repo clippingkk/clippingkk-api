@@ -352,3 +352,22 @@ func FetchUserClippingsCountMonthly(userID int) (result []clippingsCountByMonth,
 		Error
 	return
 }
+
+type clippingsCountByDay struct {
+	Date  string `gorm:"column:year_month_day"`
+	Count int    `gorm:"column:count"`
+}
+
+func FetchUserClippingsCountDaily(userID int) (result []clippingsCountByDay, err error) {
+	// select count(*) as count,to_char(created_at, 'YYYY-MM') as year_month from clippings where created_by = 1 and created_at between now() - interval '1 year' and now() group by year_month order by year_month;
+	err = conn.Model(&Clipping{}).
+		Select("count(*) as count, to_char(created_at, 'YYYY-MM-DD') as year_month_day").
+		Where("created_by = ?", userID).
+		Where("deleted_at IS NULL").
+		Where("created_at BETWEEN now() - interval '1 year' AND now()").
+		Group("year_month_day").
+		Order("year_month_day").
+		Find(&result).
+		Error
+	return
+}

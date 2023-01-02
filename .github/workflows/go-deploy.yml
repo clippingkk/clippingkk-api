@@ -33,12 +33,10 @@ jobs:
         echo "GH_TAG=$(echo $GITHUB_REF | awk -F / '{print $3}')" >> $GITHUB_ENV
         echo $CONFIG_RELEASE | base64 -d > config/config.release.go
         echo $IOS_AUTH_KEY_P8 | base64 -d > config/clippingkk.ios.AuthKey_R5P8KKL875.p8
+        echo $CK_ENCRYPT_PRIV | base64 -d > config/ck.encrypt.priv
+        echo "pubkey" > config/ck.encrypt.pub
         go generate ./...
         go get -v -t -d ./...
-        if [ -f Gopkg.toml ]; then
-            curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
-            dep ensure
-        fi
 
     - name: Build
       env:
@@ -58,4 +56,3 @@ jobs:
           docker login registry.cn-shanghai.aliyuncs.com -u ${ALIYUN_USERNAME} -p ${ALIYUN_PWD}
           docker build -t registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk:v${GITHUB_REF/refs\/tags\//} .
           docker push registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk:v${GITHUB_REF/refs\/tags\//}
-          

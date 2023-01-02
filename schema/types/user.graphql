@@ -37,6 +37,7 @@ type UserExternalInfo {
 type UserAnalysis {
   # 最近一年的数据
   monthly: [AnalysisDataItem!]!
+  daily: [AnalysisDataItem!]!
   timelineLastYear: [UserAnalysisTimelineRow!]!
 }
 

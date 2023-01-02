@@ -6,7 +6,6 @@ import (
 	"crypto/cipher"
 	"crypto/rand"
 	"errors"
-	"fmt"
 	"io"
 	"strings"
 )
@@ -67,6 +66,5 @@ func Decrypt(key, text []byte) ([]byte, error) {
 	stream := cipher.NewCFBDecrypter(block, iv)
 
 	stream.XORKeyStream(ciphertext, ciphertext)
-	fmt.Printf("%s", ciphertext)
 	return ciphertext, nil
 }

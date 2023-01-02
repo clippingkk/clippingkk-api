@@ -135,6 +135,22 @@ func (a userAnalysis) Monthly() ([]analysisDataItem, error) {
 	}
 	return result, nil
 }
+func (a userAnalysis) Daily() ([]analysisDataItem, error) {
+	result := make([]analysisDataItem, 0)
+	resp, err := model.FetchUserClippingsCountDaily(a.user.ID)
+
+	if err != nil {
+		return result, err
+	}
+
+	for _, v := range resp {
+		result = append(result, analysisDataItem{
+			date:  v.Date,
+			count: v.Count,
+		})
+	}
+	return result, nil
+}
 
 func (a analysisDataItem) Date() string {
 	return a.date

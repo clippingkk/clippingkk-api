@@ -77,8 +77,8 @@ func InitService(commitID string) {
 	lcServcie = model.NewLeancloudService(
 		model.LeancloudHost,
 		"1.1",
-		getEnv("LC_APP_ID", config.LC_APP_ID),
-		getEnv("LC_APP_KEY", config.LC_APP_KEY),
+		getEnv("LC_APP_ID", config.GetRuntimeConfig().LCAppID),
+		getEnv("LC_APP_KEY", config.GetRuntimeConfig().LCAppKey),
 	)
 	w3s, err := model.NewWeb3Service(
 		getEnv("ETH_GATEWAY", ""),

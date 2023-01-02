@@ -93,7 +93,6 @@ func SetupGinRoutes() *gin.Engine {
 	h.GET("/api/v2/graphql", GraphqlPlaygroundHandler)
 	h.POST("/api/v2/graphql", xAuthBasic, func(c *gin.Context) {
 		realIP := c.Request.Header.Get("X-Forwarded-For")
-		logrus.Println("real IP: ", realIP)
 		hub := sentrygin.GetHubFromContext(c)
 		userID := 0
 		authorization := c.Request.Header.Get("Authorization")
