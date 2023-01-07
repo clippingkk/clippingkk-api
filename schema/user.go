@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 	"time"
@@ -47,25 +48,27 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 	}
 
 	if err := u.LoadByID(u.ID); err != nil {
-		return response, err
+		return response, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	// 域名职能改一次
 	if args.Domain != nil && u.Domain != "" {
-		return response, errors.New("domain already changed")
+		return response, NewGraphQLHttpError(http.StatusTooManyRequests, errors.New("domain already changed"))
 	}
+
+	hub := sentry.GetHubFromContext(ctx)
 
 	if args.Avatar != nil {
 		if err := imageService.DeleteImage(u.Avatar); err != nil {
 			logrus.Errorln(err)
-			sentry.WithScope(func(scope *sentry.Scope) {
+			hub.WithScope(func(scope *sentry.Scope) {
 				scope.SetUser(sentry.User{
 					Email:    u.Email,
 					ID:       strconv.Itoa(u.ID),
 					Username: u.Name,
 				})
 				scope.SetExtra("avatar", u.Avatar)
-				sentry.CaptureException(err)
+				hub.CaptureException(err)
 			})
 		}
 	}
@@ -74,27 +77,27 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 	newName := ""
 	if args.Name != nil && strings.HasPrefix(u.Name, "user.") {
 		if strings.HasPrefix(*args.Name, "user.") {
-			return response, fmt.Errorf("name: %s is invalid", *args.Name)
+			return response, NewGraphQLHttpError(http.StatusBadRequest, fmt.Errorf("name: %s is invalid", *args.Name))
 		}
 		newName = *args.Name
 	}
 
 	if args.Domain != nil {
 		if err := isDomainValid(*args.Domain); err != nil {
-			return response, err
+			return response, NewGraphQLHttpError(http.StatusBadRequest, err)
 		}
 		exist, err := model.EntClient.User.Query().Where(user.Domain(*args.Domain)).Exist(ctx)
 		if err != nil {
-			return response, err
+			return response, NewGraphQLHttpError(http.StatusInternalServerError, err)
 		}
 		if exist {
-			return response, errors.New("domain exist, change another one")
+			return response, NewGraphQLHttpError(http.StatusConflict, errors.New("domain exist, change another one"))
 		}
 	}
 
 	err := u.Update(newName, args.Avatar, args.Bio, nil, args.Domain)
 	if err != nil {
-		return response, err
+		return response, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	err = db.Cache.Delete(ctx, getUserProfileCacheKey(u.ID))
@@ -124,7 +127,7 @@ func (a userAnalysis) Monthly() ([]analysisDataItem, error) {
 	resp, err := model.FetchUserClippingsCountMonthly(a.user.ID)
 
 	if err != nil {
-		return result, err
+		return result, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	for _, v := range resp {
@@ -140,7 +143,7 @@ func (a userAnalysis) Daily() ([]analysisDataItem, error) {
 	resp, err := model.FetchUserClippingsCountDaily(a.user.ID)
 
 	if err != nil {
-		return result, err
+		return result, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	for _, v := range resp {
@@ -185,7 +188,7 @@ func (QueryResolver) SendResetTempCode(ctx context.Context, args sendResetTempCo
 	}
 
 	if res.Remaining <= 0 {
-		return false, errors.New("too many request")
+		return false, NewGraphQLHttpError(http.StatusTooManyRequests, errors.New("too many request"))
 	}
 
 	code := randString(6)
@@ -258,7 +261,7 @@ func (QueryResolver) ResetPassword(ctx context.Context, args resetPasswordArgs) 
 
 func (QueryResolver) RemoveMyAccount(ctx context.Context) (bool, error) {
 	if err := ensureLoggedIn(ctx); err != nil {
-		return false, err
+		return false, NewGraphQLHttpError(http.StatusUnauthorized, err)
 	}
 	userid := ctx.Value("userId").(int)
 

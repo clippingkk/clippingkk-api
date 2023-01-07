@@ -156,6 +156,19 @@ func SetupGinRoutes() *gin.Engine {
 		execSpan.SetAttributes(attribute.String("operationName", params.OperationName))
 		execSpan.SetAttributes(attribute.Int("userId", userID))
 		defer execSpan.End()
+		// set error code from resolver error
+		if len(response.Errors) > 0 {
+			firstErr := response.Errors[0]
+			hub.CaptureException(firstErr)
+			execSpan.RecordError(firstErr)
+			code := firstErr.Extensions["code"]
+			if code != nil {
+				cd, ok := code.(int)
+				if ok {
+					c.Status(cd)
+				}
+			}
+		}
 		responseJSON, err := json.Marshal(response)
 		if err != nil {
 			execSpan.RecordError(err)

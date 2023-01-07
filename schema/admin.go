@@ -3,6 +3,7 @@ package schema
 import (
 	"context"
 	"errors"
+	"net/http"
 )
 
 type adminDashboardArgs struct {
@@ -17,15 +18,15 @@ type uncheckedBook struct {
 	title string
 }
 
-func (QueryResolver) AdminDashboard(ctx context.Context, args adminDashboardArgs) (adminDashboardResponse, error) {
+func (QueryResolver) AdminDashboard(ctx context.Context, args adminDashboardArgs) (result adminDashboardResponse, err error) {
 
 	if !isAdmin(ctx) {
-		return adminDashboardResponse{}, errors.New("not admin")
+		err = NewGraphQLHttpError(http.StatusForbidden, errors.New("not admin"))
+		return
 	}
 
-	return adminDashboardResponse{
-		pagination: args.Pagination,
-	}, nil
+	result.pagination = args.Pagination
+	return
 }
 
 func (a adminDashboardResponse) UncheckedBooks(ctx context.Context) ([]uncheckedBook, error) {
@@ -33,7 +34,7 @@ func (a adminDashboardResponse) UncheckedBooks(ctx context.Context) ([]unchecked
 	books, err := clippingService.HomelessBooks(ctx, 50, int(a.pagination.Offset))
 
 	if err != nil {
-		return result, err
+		return result, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	for _, b := range books {

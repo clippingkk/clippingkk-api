@@ -2,6 +2,7 @@ package schema
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/nfts"
@@ -21,6 +22,7 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 
 	tx, err := model.EntClient.Tx(ctx)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 
@@ -37,6 +39,7 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 	}
 	if err != nil && !ent.IsNotFound(err) {
 		tx.Rollback()
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 	err = nil
@@ -45,6 +48,7 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 	if err != nil {
 		tx.Rollback()
 		if !ent.IsNotFound(err) {
+			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 			return
 		}
 		err = nil
@@ -55,11 +59,13 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 	resp, err := moralisService.GetNFTs(ctx, nfts.ChainEth, model.MoralisAPIFormatDecimal, web3addr.Address)
 	if err != nil {
 		tx.Rollback()
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 	respPolygon, err := moralisService.GetNFTs(ctx, nfts.ChainPolygon, model.MoralisAPIFormatDecimal, web3addr.Address)
 	if err != nil {
 		tx.Rollback()
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 
@@ -74,6 +80,7 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 		Save(ctx)
 	if err != nil {
 		tx.Rollback()
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 
@@ -88,6 +95,7 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 
 	if err != nil {
 		tx.Rollback()
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 	tx.Commit()

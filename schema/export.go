@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
@@ -32,11 +33,11 @@ func getExportDataLimitKey(uid int) string {
 func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool, error) {
 	userID := ctx.Value("userId").(int)
 	if userID <= 0 {
-		return false, errors.New("Unauthorized")
+		return false, NewGraphQLHttpError(http.StatusUnauthorized, errors.New("Unauthorized"))
 	}
 
 	if exist := db.Cache.Exists(ctx, getExportDataLimitKey(userID)); exist {
-		return false, errors.New("only avaliable for one download within 3 minutes")
+		return false, NewGraphQLHttpError(http.StatusTooManyRequests, errors.New("only avaliable for one download every 3 minutes"))
 	}
 
 	db.Cache.Set(&cache.Item{
@@ -61,15 +62,16 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 		workerType = worker.EXPORT_TO_NOTION
 	}
 	if workerType == "" {
-		return false, errors.New("not support yet")
+		return false, NewGraphQLHttpError(http.StatusNotImplemented, errors.New("not support yet"))
 	}
 
 	jid, err := worker.WorkerProducer.Enqueue(workerType, "Add", string(buf))
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return false, err
 	}
 
-	logrus.Println("export to ", args.Destination, userID, args.Destination, jid)
+	logrus.Infoln("export to ", args.Destination, userID, args.Destination, jid)
 	return true, nil
 
 }

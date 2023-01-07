@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"net/http"
 	"sort"
 	"strconv"
 	"time"
@@ -27,7 +28,7 @@ var bookService = model.NewBookService()
 
 func (b book) Homeless(ctx context.Context) (*[]string, error) {
 	if !isAdmin(ctx) {
-		return nil, errors.New("not admin")
+		return nil, NewGraphQLHttpError(http.StatusForbidden, errors.New("not admin"))
 	}
 
 	result, err := clippingService.HomelessBooks(ctx, 50, b.offset)
@@ -73,7 +74,7 @@ func (QueryResolver) Book(ctx context.Context, args bookArgs) (bookResponse, err
 	res := bookResponse{}
 	userID := ctx.Value("userId").(int)
 	if args.Pagination == nil {
-		return res, errors.New("params must be setted")
+		return res, NewGraphQLHttpError(http.StatusBadRequest, errors.New("params must be setted"))
 	}
 
 	id := strconv.Itoa(int(args.ID))
@@ -106,6 +107,7 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 	cachedKey := getBooksZSetKey(userID)
 	allDoubanIDs, err = db.Redis.ZRevRange(ctx, cachedKey, 0, -1).Result()
 	if err != nil && !errors.Is(err, redis.Nil) {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 	if len(allDoubanIDs) == 0 {
@@ -115,6 +117,7 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 			time.Time{},
 		)
 		if err != nil {
+			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 			return result, err
 		}
 		// early return
@@ -135,6 +138,7 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 
 		err = db.Redis.ZAdd(ctx, cachedKey, zset...).Err()
 		if err != nil {
+			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 			return result, err
 		}
 	}
@@ -173,7 +177,7 @@ func (b bookResponse) ClippingsCount(ctx context.Context) (int32, error) {
 	count, err := model.FetchClippingsCountByBook(ctx, b.userID, b.doubanID, b.visible)
 
 	if err != nil {
-		return 0, err
+		return 0, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	return int32(count), nil
@@ -190,7 +194,7 @@ func (b bookResponse) StartReadingAt(ctx context.Context) (string, error) {
 		First(ctx)
 
 	if err != nil && !ent.IsNotFound(err) {
-		return "", err
+		return "", NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	if err != nil {
@@ -210,7 +214,7 @@ func (b bookResponse) LastReadingAt(ctx context.Context) (string, error) {
 		First(ctx)
 
 	if err != nil && !ent.IsNotFound(err) {
-		return "", err
+		return "", NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	if err != nil {
@@ -228,6 +232,7 @@ func (b bookResponse) IsLastReadingBook(ctx context.Context) (bool, error) {
 		Strings(ctx)
 
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return false, err
 	}
 
@@ -244,6 +249,7 @@ func (b bookResponse) Clippings(ctx context.Context) ([]clippingResponse, error)
 	clippings, err := model.FetchClippingsByBook(ctx, b.userID, b.doubanID, b.limit, b.offset, b.visible)
 
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return res, err
 	}
 
@@ -260,6 +266,7 @@ func (b bookResponse) Randoms(ctx context.Context) ([]clippingResponse, error) {
 	resp, err := b.Clippings(ctx)
 
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return resp, err
 	}
 
@@ -280,9 +287,9 @@ func (b bookResponse) Randoms(ctx context.Context) ([]clippingResponse, error) {
 	return result, nil
 }
 
-func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutationPayload) (bool, error) {
+func (QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutationPayload) (bool, error) {
 	if !isAdmin(ctx) {
-		return false, errors.New("not admin")
+		return false, NewGraphQLHttpError(http.StatusForbidden, errors.New("not admin"))
 	}
 
 	err := clippingService.AssocClippingsWithBook(ctx, args.DoubanID, args.Title, int(-1))
@@ -291,9 +298,9 @@ func (_ *QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutat
 
 // SyncBooksImage
 // 更新书籍首页图片
-func (_ *QueryResolver) SyncBooksImage(ctx context.Context) (*[]string, error) {
+func (QueryResolver) SyncBooksImage(ctx context.Context) (*[]string, error) {
 	if !isAdmin(ctx) {
-		return nil, errors.New("not admin")
+		return nil, NewGraphQLHttpError(http.StatusForbidden, errors.New("not admin"))
 	}
 
 	books, err := bookService.GetNoImages()
@@ -304,6 +311,7 @@ func (_ *QueryResolver) SyncBooksImage(ctx context.Context) (*[]string, error) {
 
 	for _, b := range books {
 		if _, err := worker.WorkerProducer.Enqueue(worker.UPDATE_BOOK_INFO, "Add", b); err != nil {
+			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 			return nil, err
 		}
 	}

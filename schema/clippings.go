@@ -3,6 +3,7 @@ package schema
 import (
 	"context"
 	"errors"
+	"net/http"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
@@ -69,7 +70,7 @@ func (QueryResolver) Clipping(ctx context.Context, args clippingArgs) (clippingR
 
 	c := model.Clipping{ID: int(args.ID)}
 	if err := c.Load(); err != nil {
-		return resp, err
+		return resp, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	resp.Clipping = c
@@ -90,7 +91,7 @@ func (QueryResolver) Clippings(ctx context.Context, args clippingsArgs) ([]clipp
 
 	cs, err := (&model.Clipping{}).Loads(ctx, ids)
 	if err != nil {
-		return resp, err
+		return resp, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	for _, c := range cs {
@@ -115,7 +116,7 @@ type toggleClippingVisibleArgs struct {
 func (QueryResolver) ToggleClippingVisible(ctx context.Context, args toggleClippingVisibleArgs) ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)
 	if err := ensureLoggedIn(ctx); err != nil {
-		return res, err
+		return res, NewGraphQLHttpError(http.StatusForbidden, err)
 	}
 	userID := ctx.Value("userId").(int)
 
@@ -124,13 +125,13 @@ func (QueryResolver) ToggleClippingVisible(ctx context.Context, args toggleClipp
 			ID: int(id),
 		}
 		if err := c.LoadByID(c.ID); err != nil {
-			return res, err
+			return res, NewGraphQLHttpError(http.StatusInternalServerError, err)
 		}
 		if c.CreatedBy != userID {
-			return res, errors.New("403, not the owner")
+			return res, NewGraphQLHttpError(http.StatusForbidden, errors.New("403, not the owner"))
 		}
 		if err := c.ToggleVisible(); err != nil {
-			return res, err
+			return res, NewGraphQLHttpError(http.StatusInternalServerError, err)
 		}
 		res = append(res, clippingResponse{
 			Clipping: *c,
@@ -150,7 +151,7 @@ func getPerviousBookID(ctx context.Context, item clippingInput) (string, error) 
 
 	c, err := model.EntClient.Clipping.Query().Where(clipping.Title(item.Title)).First(ctx)
 	if err != nil {
-		return item.BookID, err
+		return item.BookID, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	return c.BookId, nil
@@ -160,7 +161,7 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 	res := make([]clippingResponse, 0)
 	userID := ctx.Value("userId").(int)
 	if err := ensureLoggedIn(ctx); err != nil {
-		return res, err
+		return res, NewGraphQLHttpError(http.StatusForbidden, err)
 	}
 
 	visible := true
@@ -200,7 +201,7 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 	}
 	err := clippingService.Create(ctx, css...)
 	if err != nil {
-		return res, err
+		return res, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 	for _, c := range css {
 		res = append(res, clippingResponse{
@@ -242,6 +243,7 @@ type editClippingArgs struct {
 func (QueryResolver) EditClipping(ctx context.Context, args editClippingArgs) (res clippingResponse, err error) {
 	err = ensureLoggedIn(ctx)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusForbidden, err)
 		return
 	}
 
@@ -249,16 +251,18 @@ func (QueryResolver) EditClipping(ctx context.Context, args editClippingArgs) (r
 
 	c, err := model.EntClient.Clipping.Get(ctx, int(args.ID))
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 
 	if c.CreatedBy != userID {
-		err = errors.New("the clipping not belongs to you~")
+		err = NewGraphQLHttpError(http.StatusForbidden, errors.New("the clipping not belongs to you~"))
 		return
 	}
 
 	nc, err := model.EntClient.Clipping.UpdateOne(c).SetContent(args.Content).Save(ctx)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 
@@ -278,6 +282,7 @@ type deleteClippingArgs struct {
 func (QueryResolver) DeleteClipping(ctx context.Context, args deleteClippingArgs) (res clippingResponse, err error) {
 	err = ensureLoggedIn(ctx)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusForbidden, err)
 		return
 	}
 
@@ -285,16 +290,17 @@ func (QueryResolver) DeleteClipping(ctx context.Context, args deleteClippingArgs
 
 	c, err := model.EntClient.Clipping.Get(ctx, int(args.ID))
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 
 	if c.CreatedBy != userID {
-		err = errors.New("the clipping not belongs to you~")
+		err = NewGraphQLHttpError(http.StatusForbidden, errors.New("the clipping not belongs to you~"))
 		return
 	}
 
 	if c.DeletedAt != nil {
-		err = errors.New("already deleted")
+		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("already deleted"))
 		return
 	}
 
@@ -305,6 +311,7 @@ func (QueryResolver) DeleteClipping(ctx context.Context, args deleteClippingArgs
 		SetDeletedAt(time.Now()).
 		Save(ctx)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 
@@ -325,6 +332,7 @@ type updateClippingBookId struct {
 func (QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippingBookId) (clippingResponse, error) {
 	res := clippingResponse{}
 	if err := ensureLoggedIn(ctx); err != nil {
+		err = NewGraphQLHttpError(http.StatusForbidden, err)
 		return res, err
 	}
 	userID := ctx.Value("userId").(int)
@@ -332,15 +340,16 @@ func (QueryResolver) UpdateClippingBookId(ctx context.Context, args updateClippi
 		ID: int(args.ClippingID),
 	}
 	if err := c.Load(); err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return res, err
 	}
 
 	if c.CreatedBy != userID {
-		return res, errors.New("not your clipping")
+		return res, NewGraphQLHttpError(http.StatusForbidden, errors.New("not your clipping"))
 	}
 
 	if err := c.UpdateBookID(int(args.DoubanID)); err != nil {
-		return res, err
+		return res, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	err := db.Redis.Del(ctx, getBooksZSetKey(userID)).Err()

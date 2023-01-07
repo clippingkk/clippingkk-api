@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 	"time"
 
@@ -73,7 +74,7 @@ type loginV3Payload struct {
 // 3. if not - signup, and client should do signup process
 func (QueryResolver) LoginV3(ctx context.Context, payload loginV3Payload) (res authResponse, err error) {
 	if len(payload.Payload.Email) < 3 {
-		err = errors.New("email invalid")
+		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("email invalid"))
 		return
 	}
 
@@ -81,17 +82,18 @@ func (QueryResolver) LoginV3(ctx context.Context, payload loginV3Payload) (res a
 	err = db.Cache.Get(ctx, model.GenerateOTPKey(payload.Payload.Email), &otpVal)
 	if err != nil {
 		if errors.Is(err, cache.ErrCacheMiss) {
-			err = errors.New("One Time Passcode not found")
+			err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("One Time Passcode not found"))
 		}
 		return res, err
 	}
 	if otpVal != payload.Payload.Otp {
-		err = errors.New("One Time Passcode is invalid, please check your email box(maybe in spam box 😂)")
+		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("One Time Passcode is invalid, please check your email box(maybe in spam box 😂)"))
 		return
 	}
 
 	tx, err := model.EntClient.Tx(ctx)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return res, err
 	}
 
@@ -103,6 +105,7 @@ func (QueryResolver) LoginV3(ctx context.Context, payload loginV3Payload) (res a
 		Exist(ctx)
 	if err != nil {
 		tx.Rollback()
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 	u2 := &model.User{}
@@ -110,6 +113,7 @@ func (QueryResolver) LoginV3(ctx context.Context, payload loginV3Payload) (res a
 		u, err := tx.User.Query().Where(user.Email(payload.Payload.Email)).Only(ctx)
 		if err != nil {
 			tx.Rollback()
+			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 			return res, err
 		}
 		u2.FromEnt(u)
@@ -126,6 +130,7 @@ func (QueryResolver) LoginV3(ctx context.Context, payload loginV3Payload) (res a
 			Save(ctx)
 		if err != nil {
 			tx.Rollback()
+			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 			return res, err
 		}
 		u2.FromEnt(u)
@@ -195,7 +200,7 @@ func (QueryResolver) Auth(ctx context.Context, args authArgs) (resp authResponse
 
 	_, err = cfTurnstile.Verify(ctx, args.CfTurnstileToken, &ctxVals.IP)
 	if err != nil {
-		err = errors.New("cloudflare turnstile verify failed")
+		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("cloudflare turnstile verify failed"))
 		return
 	}
 
@@ -206,11 +211,12 @@ func (QueryResolver) Auth(ctx context.Context, args authArgs) (resp authResponse
 
 	err = userService.Auth(u)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusBadRequest, err)
 		return
 	}
 
 	if !u.Checked {
-		err = errors.New("please check email to finish signup")
+		err = NewGraphQLHttpError(http.StatusForbidden, errors.New("please check email to finish signup"))
 		return
 	}
 
@@ -351,25 +357,27 @@ func isRequesterMe(ctx context.Context, id int) bool {
 }
 
 func (QueryResolver) Me(ctx context.Context, args meArgs) (resp userResponse, err error) {
-	u := model.User{}
+	stat := model.EntClient.User.Query()
 	if args.Domain != nil {
-		u.Domain = *args.Domain
-		err = u.FetchByDomain()
+		stat.Where(user.Domain(*args.Domain))
 	} else {
-		u.ID = int(args.ID)
-		err = u.FetchByID()
+		stat.Where(user.ID(int(args.ID)))
 	}
+	uu, err := stat.Only(ctx)
 
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusNotFound, err)
 		return
 	}
-	if !u.Checked {
-		err = errors.New("please check email to finish signup")
+	if !uu.Checked {
+		err = NewGraphQLHttpError(http.StatusForbidden, errors.New("please check email to finish signup"))
 		return
 	}
 
+	resp.requestUserID = uu.ID
+	u := model.User{}
+	u.FromEnt(uu)
 	resp.user = u
-	resp.requestUserID = u.ID
 	return resp, nil
 }
 
@@ -599,7 +607,7 @@ func (QueryResolver) ClaimAPIKey(ctx context.Context, args claimAPIKeyArgs) (str
 
 	userID := ctx.Value("userId").(int)
 	if userID != content.ID {
-		return "", errors.New("Not your token")
+		return "", NewGraphQLHttpError(http.StatusForbidden, errors.New("Not your token"))
 	}
 
 	key := utils.GetKeyFromUserEmail(config.WECHAT_SECRET)
@@ -664,6 +672,7 @@ func (e externalInfoResponse) Address(ctx context.Context) (result []string, err
 		Where(web3address.HasOwnerWith(user.ID(e.userId))).
 		All(ctx)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 	if len(addrs) == 0 {
