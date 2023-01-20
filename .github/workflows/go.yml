@@ -58,6 +58,7 @@ jobs:
     - name: Test
       env:
         DB_URL: host=localhost user=postgres password=admin dbname=clippingkkci sslmode=disable
+        CF_TURNSTILE_SECRET: CI_TESTING
         REDIS_URL: redis://localhost:6379/1
       run: |
         mv config/ck.encrypt.priv.example config/ck.encrypt.priv
