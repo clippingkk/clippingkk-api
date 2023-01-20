@@ -12,6 +12,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/ent/comment"
 	"github.com/clippingkk/clippingkk-api/ent/externalaccount"
 	"github.com/clippingkk/clippingkk-api/ent/user"
@@ -34,8 +35,9 @@ type authArgs struct {
 }
 
 type userResponse struct {
-	user          model.User
-	requestUserID int
+	user              model.User
+	requestUserID     int
+	recentsPagination pagination
 }
 
 type authResponse struct {
@@ -346,9 +348,14 @@ type mpAuthArgs struct {
 	Code string
 }
 
+type inputMeQueryPagination struct {
+	Recents *pagination
+}
+
 type meArgs struct {
-	ID     int32
-	Domain *string
+	ID         int32
+	Domain     *string
+	Pagination *inputMeQueryPagination
 }
 
 func isRequesterMe(ctx context.Context, id int) bool {
@@ -374,10 +381,19 @@ func (QueryResolver) Me(ctx context.Context, args meArgs) (resp userResponse, er
 		return
 	}
 
+	recentsPagination := pagination{
+		Limit: 10,
+	}
+
+	if args.Pagination != nil && args.Pagination.Recents != nil {
+		recentsPagination = *args.Pagination.Recents
+	}
+
 	resp.requestUserID = uu.ID
 	u := model.User{}
 	u.FromEnt(uu)
 	resp.user = u
+	resp.recentsPagination = recentsPagination
 	return resp, nil
 }
 
@@ -540,15 +556,39 @@ func (u userResponse) Recents(ctx context.Context) ([]clippingResponse, error) {
 		visible = &v
 	}
 
+	lastID := 1 << 30
+
+	if u.recentsPagination.LastID != nil {
+		lastID = int(*u.recentsPagination.LastID)
+	}
+
 	// 自己可以看到所有的摘录，别人只能看到公开的
-	cs, err := model.FetchClippings(ctx, u.user.ID, 10, 0, visible)
+	stat := model.
+		EntClient.
+		Clipping.
+		Query().
+		Where(clipping.IDLT(lastID)).
+		Where(clipping.CreatedBy(u.user.ID)).
+		Where(clipping.DeletedAtIsNil())
+
+	if visible != nil {
+		stat = stat.Where(clipping.Visible(*visible))
+	}
+
+	cs, err := stat.
+		Limit(int(u.recentsPagination.Limit)).
+		Order(ent.Desc(clipping.FieldCreatedAt)).
+		All(ctx)
+
 	if err != nil {
 		return resp, err
 	}
 
 	for _, c := range cs {
+		mc := &model.Clipping{}
+		mc.From(c)
 		resp = append(resp, clippingResponse{
-			Clipping: c,
+			Clipping: *mc,
 			Limit:    20,
 			LastID:   1 << 30,
 		})

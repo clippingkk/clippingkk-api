@@ -49,6 +49,10 @@ type SearchResult {
   users: [User!]!
 }
 
+input MeQueryPagination {
+  recents: Pagination
+}
+
 type Query {
   auth(
     email: String!
@@ -66,7 +70,7 @@ type Query {
   books(uid: Int, pagination: PaginationLegacy!): [Book!]!
   book(id: Int!, pagination: PaginationLegacy, uid: Int): Book!
   public(limit: Int): PublicData!
-  me(id: Int!, domain: String): User!
+  me(id: Int!, domain: String, pagination: MeQueryPagination): User!
   clipping(id: Int!, pagination: Pagination): Clipping!
   clippings(ids: [Int!]!): [Clipping!]!
 
