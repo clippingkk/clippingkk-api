@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/stretchr/testify/assert"
@@ -23,6 +24,9 @@ func (suite *userTestSuite) SetupSuite() {
 	db.InitDB()
 	model.InitDB()
 	InitService("")
+	// TODO: fixme
+	is := mocks.NewImageService(suite.T())
+	imageService = is
 
 	user := &model.User{
 		Name:    randString(1 << 2),

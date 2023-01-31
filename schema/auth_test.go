@@ -75,7 +75,12 @@ func (suite *authTestSuite) TestSignup() {
 	// result := r.FindStringSubmatch(ks[0])
 	// code := result[1]
 
-	_, err = q.Auth(context.Background(), authArgs{
+	ctx := context.WithValue(context.Background(), model.GinGraphQLContextKey, model.GinGraphQLContextType{
+		IP:     "",
+		UserID: 1,
+	})
+
+	_, err = q.Auth(ctx, authArgs{
 		Email: payload.Payload.Email,
 		Pwd:   payload.Payload.Password,
 	})

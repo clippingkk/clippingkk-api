@@ -18,10 +18,10 @@ import (
 )
 
 type ImageService interface {
-	getAccessToken(ctx context.Context) string
-	getUploader() *storage.FormUploader
-	getBucketManager() *storage.BucketManager
-	downloadImg(url string) (io.ReadCloser, int64, error)
+	// getAccessToken(ctx context.Context) string
+	// getUploader() *storage.FormUploader
+	// getBucketManager() *storage.BucketManager
+	// downloadImg(url string) (io.ReadCloser, int64, error)
 	Upload(ctx context.Context, url string, filename string) (string, error)
 	UploadImage(ctx context.Context, file io.Reader, filename string, size int64) (string, error)
 	DeleteImage(key string) error
