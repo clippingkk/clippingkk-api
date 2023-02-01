@@ -9,6 +9,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -26,7 +27,7 @@ func (suite *userTestSuite) SetupSuite() {
 	InitService("")
 	// TODO: fixme
 	is := mocks.NewImageService(suite.T())
-	is.On("DeleteImage").Return(nil)
+	is.On("DeleteImage", mock.AnythingOfType("string")).Return(nil)
 	imageService = is
 
 	user := &model.User{
