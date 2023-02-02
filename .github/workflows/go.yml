@@ -37,14 +37,13 @@ jobs:
         ports:
           - 6379:6379
     steps:
+    - name: Check out code into the Go module directory
+      uses: actions/checkout@v3
     - name: Set up Go 1.x
       uses: actions/setup-go@v3
       with:
         go-version: ^1.19
         cache: true
-    - name: Check out code into the Go module directory
-      uses: actions/checkout@v3
-
     - name: Get dependencies
       env:
         CONFIG_CI: ${{ secrets.CONFIG_CI }}
@@ -54,7 +53,6 @@ jobs:
         go generate ./...
         touch config/clippingkk.ios.AuthKey_R5P8KKL875.p8
         go get -v -t -d ./...
-
     - name: Test
       env:
         DB_URL: host=localhost user=postgres password=admin dbname=clippingkkci sslmode=disable
