@@ -3,9 +3,9 @@ package schema
 import (
 	"context"
 	"errors"
+	"net/http"
 	"strings"
 
-	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/externalaccount"
 	"github.com/clippingkk/clippingkk-api/ent/user"
@@ -23,8 +23,6 @@ type appleAuthArgs struct {
 	Payload appleVerifyPayloadArgs
 }
 
-var appleService = model.NewAppleService(config.AppleAuthP8Secret)
-
 func (QueryResolver) LoginByApple(ctx context.Context, args appleAuthArgs) (result authResponse, err error) {
 	isWeb := false
 	result.isFrom3rdPart = true
@@ -36,6 +34,7 @@ func (QueryResolver) LoginByApple(ctx context.Context, args appleAuthArgs) (resu
 	logrus.Println(isWeb)
 	resp, err := appleService.DoWebAuth(ctx, args.Payload.Code)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return result, err
 	}
 
@@ -48,6 +47,7 @@ func (QueryResolver) LoginByApple(ctx context.Context, args appleAuthArgs) (resu
 		if ent.IsNotFound(err) {
 			err = nil
 		}
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return result, err
 	}
 

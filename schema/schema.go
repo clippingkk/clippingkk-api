@@ -24,6 +24,8 @@ var gitCommit string
 var moralisService model.MoralisApi
 var cfTurnstile model.CfTurnstileService
 
+var appleService model.AppleService
+
 type queryResolverPayload struct {
 	Offset *int32
 }
@@ -74,6 +76,7 @@ func InitService(commitID string) {
 	imageService = model.NewImageService()
 	cfTurnstile = model.NewCfTurnstileService(config.GetRuntimeConfig().CfTurnstileSecret)
 	moralisService = model.NewMoralisAPI("https://deep-index.moralis.io", config.GetRuntimeConfig().MoralisKey)
+	appleService = model.NewAppleService(config.AppleAuthP8Secret)
 	lcServcie = model.NewLeancloudService(
 		model.LeancloudHost,
 		"1.1",

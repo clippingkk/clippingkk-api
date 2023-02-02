@@ -90,7 +90,7 @@ func (a appleService) DoWebAuth(ctx context.Context, code string) (result appleA
 	}
 
 	if resp.Error != "" {
-		err = errors.New(resp.Error)
+		err = errors.New(resp.Error + " " + resp.ErrorDescription)
 		return
 	}
 
