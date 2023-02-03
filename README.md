@@ -1,4 +1,5 @@
-## clippingkk api [![Build Status](https://travis-ci.org/clippingkk/clippingkk-api.svg?branch=master)](https://travis-ci.org/clippingkk/clippingkk-api)
+## clippingkk api [![codecov](https://codecov.io/gh/clippingkk/clippingkk-api/branch/master/graph/badge.svg?token=TJRG6EG1HZ)](https://codecov.io/gh/clippingkk/clippingkk-api)
+
 
 clippingkk 的后端服务。
 
