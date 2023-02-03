@@ -310,7 +310,7 @@ func (QueryResolver) BindPhone(ctx context.Context, args authByPhoneArgs) (res u
 		return res, err
 	}
 	if exist {
-		return res, errors.New("手机号已被绑定，如有问题请联系 iamhele1994@gmail.com")
+		return res, NewGraphQLHttpError(http.StatusConflict, errors.New("手机号已被绑定，如有问题请联系 iamhele1994@gmail.com"))
 	}
 
 	u, err := model.
@@ -325,9 +325,10 @@ func (QueryResolver) BindPhone(ctx context.Context, args authByPhoneArgs) (res u
 
 	// 已经绑定了手机号
 	if len(u.Phone) > 5 {
-		return res, errors.New("binded already")
+		return res, NewGraphQLHttpError(http.StatusConflict, errors.New("binded already"))
 	}
 
+	// FIXME: there should be use the previous account and remove current one.
 	u, err = model.EntClient.
 		User.
 		UpdateOne(u).
