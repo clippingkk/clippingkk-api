@@ -62,5 +62,5 @@ jobs:
         mv config/ck.encrypt.priv.example config/ck.encrypt.priv
         mv config/ck.encrypt.pub.example config/ck.encrypt.pub
         go test -race -coverprofile=coverage.txt -covermode=atomic
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v3
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
