@@ -197,14 +197,18 @@ func (QueryResolver) BindAppleUnique(ctx context.Context, args bindAppleUniqueAr
 		err = nil
 		return
 	}
-	// 这里肯定没有 ea 了，那么创建并绑定就好
+
 	err = nil
-	_, err = tx.
-		ExternalAccount.
-		Create().
+
+	// 这里没有 appleUniqueId 的 ea 了，但是可能有其他渠道绑定的 ea. 查一下
+	// 有 uid 名下的 ea，所以只要更新 apple unique id 进去就好了
+	// 没有对应 uid 的 ea 账户则需要新建一个 ea
+	err = tx.ExternalAccount.Create().
 		SetUserId(authedUser.ID).
 		SetAppleUnique(appleResp.Unique).
-		Save(ctx)
+		OnConflictColumns(externalaccount.FieldUserId).
+		UpdateNewValues().
+		Exec(ctx)
 
 	if err != nil {
 		tx.Rollback()
