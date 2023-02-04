@@ -21,7 +21,7 @@ func (ExternalAccount) Annotations() []schema.Annotation {
 func (ExternalAccount) Fields() []ent.Field {
 	// var s string
 	return []ent.Field{
-		field.Int("userId").StorageKey("user_id"),
+		field.Int("userId").StorageKey("user_id").Unique(),
 		field.String("wechatOpenId").Default("").StorageKey("wechat_openid"),
 		field.String("wechatUnionId").Default("").StorageKey("wechat_unionid"),
 		field.String("githubAccessToken").Default("").StorageKey("github_access_token"),
