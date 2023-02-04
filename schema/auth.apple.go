@@ -10,14 +10,21 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent/externalaccount"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/sirupsen/logrus"
+)
+
+type appleLoginPlatforms string
+
+const (
+	appleLoginPlatformWeb     appleLoginPlatforms = "web"
+	appleLoginPlatformIOS     appleLoginPlatforms = "iOS"
+	appleLoginPlatformAndroid appleLoginPlatforms = "android"
 )
 
 type appleVerifyPayloadArgs struct {
 	Code     string
 	IdToken  string
 	State    string
-	Platform string // web
+	Platform appleLoginPlatforms
 }
 type appleAuthArgs struct {
 	Payload appleVerifyPayloadArgs
@@ -27,12 +34,17 @@ func (QueryResolver) LoginByApple(ctx context.Context, args appleAuthArgs) (resu
 	isWeb := false
 	result.isFrom3rdPart = true
 
-	if args.Payload.Platform == "web" {
+	if args.Payload.Platform == appleLoginPlatformWeb {
 		isWeb = true
 	}
 
-	logrus.Println(isWeb)
-	resp, err := appleService.DoWebAuth(ctx, args.Payload.Code)
+	var authResp model.AppleAuthResponse
+	if isWeb {
+		authResp, err = appleService.DoWebAuth(ctx, args.Payload.Code)
+	} else {
+		authResp, err = appleService.DoAppAuth(ctx, args.Payload.Code)
+	}
+
 	if err != nil {
 		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return result, err
@@ -41,14 +53,15 @@ func (QueryResolver) LoginByApple(ctx context.Context, args appleAuthArgs) (resu
 	ea, err := model.EntClient.
 		ExternalAccount.
 		Query().
-		Where(externalaccount.AppleUnique(resp.Unique)).
+		Where(externalaccount.AppleUnique(authResp.Unique)).
 		Only(ctx)
 	if err != nil {
-		if ent.IsNotFound(err) {
-			err = nil
+		if !ent.IsNotFound(err) {
+			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+			return result, err
 		}
-		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
-		return result, err
+		err = nil
+		return
 	}
 
 	// FIXME: check `deleted_at` field

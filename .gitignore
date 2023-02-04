@@ -24,3 +24,4 @@ config/clippingkk.ios.AuthKey_R5P8KKL875.p8
 .env
 config/ck.encrypt.pub
 config/ck.encrypt.priv
+.env.testing

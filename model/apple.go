@@ -15,8 +15,9 @@ import (
 )
 
 type AppleService interface {
-	DoWebAuth(ctx context.Context, code string) (result appleAuthResponse, err error)
-	GetUserInfo(ctx context.Context, idToken string) (result appleAuthResponse, err error)
+	DoWebAuth(ctx context.Context, code string) (result AppleAuthResponse, err error)
+	DoAppAuth(ctx context.Context, code string) (result AppleAuthResponse, err error)
+	GetUserInfo(ctx context.Context, idToken string) (result AppleAuthResponse, err error)
 	PushUserUpdatedClippings(ctx context.Context, u ent.User) error
 }
 
@@ -62,14 +63,14 @@ func NewAppleService(appleAuthP8Secret string) AppleService {
 	return s
 }
 
-type appleAuthResponse struct {
+type AppleAuthResponse struct {
 	Unique         string
 	Email          string
 	EmailVerified  bool
 	IsPrivateEmail bool
 }
 
-func (a appleService) DoWebAuth(ctx context.Context, code string) (result appleAuthResponse, err error) {
+func (a appleService) DoWebAuth(ctx context.Context, code string) (result AppleAuthResponse, err error) {
 	secret, err := apple.GenerateClientSecret(a.secret, a.teamID, a.serviceID, a.keyID)
 
 	if err != nil {
@@ -98,7 +99,35 @@ func (a appleService) DoWebAuth(ctx context.Context, code string) (result appleA
 	return
 }
 
-func (a appleService) GetUserInfo(ctx context.Context, idToken string) (result appleAuthResponse, err error) {
+func (a appleService) DoAppAuth(ctx context.Context, code string) (result AppleAuthResponse, err error) {
+	secret, err := apple.GenerateClientSecret(a.secret, a.teamID, a.clientID, a.keyID)
+
+	if err != nil {
+		return
+	}
+
+	vReq := apple.AppValidationTokenRequest{
+		ClientID:     a.serviceID,
+		ClientSecret: secret,
+		Code:         code,
+	}
+
+	var resp apple.ValidationResponse
+	err = a.client.VerifyAppToken(ctx, vReq, &resp)
+	if err != nil {
+		return
+	}
+
+	if resp.Error != "" {
+		err = errors.New(resp.Error + " " + resp.ErrorDescription)
+		return
+	}
+
+	result, err = a.GetUserInfo(ctx, resp.IDToken)
+	return
+}
+
+func (a appleService) GetUserInfo(ctx context.Context, idToken string) (result AppleAuthResponse, err error) {
 	unique, err := apple.GetUniqueID(idToken)
 	if err != nil {
 		return

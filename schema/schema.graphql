@@ -83,11 +83,17 @@ type Query {
   domainAvailable(q: String!): Boolean!
 }
 
+enum appleLoginPlatforms {
+  web
+  iOS
+  android
+}
+
 input appleVerifyPayload {
   code: String!
   idToken: String!
   state: String!
-  platform: String!
+  platform: appleLoginPlatforms!
 }
 
 type Mutation {
