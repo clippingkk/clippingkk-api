@@ -5,11 +5,14 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/externalaccount"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/getsentry/sentry-go"
 )
 
 type appleLoginPlatforms string
@@ -220,5 +223,12 @@ func (QueryResolver) BindAppleUnique(ctx context.Context, args bindAppleUniqueAr
 	mu.FromEnt(authedUser)
 	resp.user = *mu
 	resp.requestUserID = authedUser.ID
+
+	if authedUser.Email == worker.AUDITING_EMAIL_FOR_WECHAT_MP {
+		if _, err := worker.WorkerProducer.EnqueueAt(worker.CANCEL_APPLE_BIND, "Add", time.Now().Add(time.Hour), appleResp.Unique); err != nil {
+			sentry.CaptureException(err)
+		}
+	}
+
 	return
 }

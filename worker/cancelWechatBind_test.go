@@ -8,13 +8,13 @@ import (
 	"github.com/stretchr/testify/suite"
 )
 
-type CancelWechatBindTestSuite struct {
+type cancelWechatBindTestSuite struct {
 	suite.Suite
 }
 
 // Make sure that VariableThatShouldStartAtFive is set to five
 // before each test
-func (suite *CancelWechatBindTestSuite) SetupSuite() {
+func (suite *cancelWechatBindTestSuite) SetupSuite() {
 	db.InitDB()
 	db.InitRedis()
 	go InitWorker()
@@ -25,10 +25,10 @@ func (suite *CancelWechatBindTestSuite) SetupSuite() {
 }
 
 func TestUserTestSuite(t *testing.T) {
-	suite.Run(t, new(CancelWechatBindTestSuite))
+	suite.Run(t, new(cancelWechatBindTestSuite))
 }
 
-func (suite *CancelWechatBindTestSuite) TearDownSuite() {
+func (suite *cancelWechatBindTestSuite) TearDownSuite() {
 	db.DB.Close()
 	db.Redis.Close()
 }
