@@ -43,6 +43,7 @@ func NewAppleService(appleAuthP8Secret string) AppleService {
 		teamID:            config.GetRuntimeConfig().AppleAuthTeamID,
 		secret:            appleAuthP8Secret,
 		keyID:             config.GetRuntimeConfig().AppleAuthKeyID,
+		clientID:          config.GetRuntimeConfig().AppleAuthAppPkgName,
 		serviceID:         config.GetRuntimeConfig().AppleAuthServiceID,
 		redirectURI:       redirectUri,
 		client:            client,
