@@ -108,7 +108,7 @@ func (a appleService) DoAppAuth(ctx context.Context, code string) (result AppleA
 	}
 
 	vReq := apple.AppValidationTokenRequest{
-		ClientID:     a.serviceID,
+		ClientID:     a.clientID,
 		ClientSecret: secret,
 		Code:         code,
 	}
