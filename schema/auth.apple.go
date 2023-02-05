@@ -232,3 +232,44 @@ func (QueryResolver) BindAppleUnique(ctx context.Context, args bindAppleUniqueAr
 
 	return
 }
+
+type bindDeviceTokenArgs struct {
+	IosDeviceToken string
+}
+
+func (QueryResolver) BindDeviceToken(ctx context.Context, args bindDeviceTokenArgs) (userResponse, error) {
+	var resp userResponse
+	if err := ensureLoggedIn(ctx); err != nil {
+		return resp, NewGraphQLHttpError(http.StatusForbidden, err)
+	}
+	userID := ctx.Value("userId").(int)
+
+	err := model.
+		EntClient.
+		ExternalAccount.
+		Create().
+		SetIosDeviceId(args.IosDeviceToken).
+		SetUserId(userID).
+		OnConflictColumns(externalaccount.FieldUserId).
+		UpdateNewValues().
+		Exec(ctx)
+	if err != nil {
+		return resp, NewGraphQLHttpError(http.StatusInternalServerError, err)
+	}
+
+	u, err := model.EntClient.User.Get(ctx, userID)
+	if err != nil {
+		return resp, NewGraphQLHttpError(http.StatusInternalServerError, err)
+	}
+
+	uu := &model.User{}
+	uu.FromEnt(u)
+
+	resp.user = *uu
+	resp.requestUserID = userID
+	resp.recentsPagination = pagination{
+		Limit:  10,
+		LastID: nil,
+	}
+	return resp, nil
+}

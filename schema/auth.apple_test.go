@@ -14,8 +14,8 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/go-redis/cache/v8"
-	"github.com/issue9/assert"
 	"github.com/joho/godotenv"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
@@ -134,13 +134,23 @@ func (s *authAppleTestSuite) TestLoginByAppleAndBind() {
 	assert.Nil(s.T(), err)
 	assert.NotEmpty(s.T(), bindResp.Token())
 
+	dt := randString(11)
+
+	ut, err := q.BindDeviceToken(ctx, bindDeviceTokenArgs{
+		IosDeviceToken: dt,
+	})
+	assert.Nil(s.T(), err)
+
+	assert.EqualValues(s.T(), uu.ID, ut.ID())
+
 	meRes, err := q.Me(ctx, meArgs{
 		ID: int32(uu.ID),
 	})
 	assert.Nil(s.T(), err)
 	exts, err := meRes.ExternalInfo(ctx)
 	assert.Nil(s.T(), err)
-	assert.Equal(s.T(), mockedAAResp.Unique, exts.AppleUnique())
+	assert.EqualValues(s.T(), mockedAAResp.Unique, exts.AppleUnique())
+	assert.EqualValues(s.T(), dt, exts.IosDeviceId())
 }
 
 func (s *authAppleTestSuite) TearDownSuite() {
