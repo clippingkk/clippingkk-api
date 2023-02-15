@@ -15,6 +15,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/go-redis/cache/v8"
 	"github.com/joho/godotenv"
+	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -22,8 +23,9 @@ import (
 
 type authAppleTestSuite struct {
 	suite.Suite
-	phone   string
-	payload signupPayload
+	phone       string
+	appleUnique string
+	payload     signupPayload
 }
 
 func (s *authAppleTestSuite) SetupSuite() {
@@ -57,6 +59,9 @@ func (s *authAppleTestSuite) SetupSuite() {
 			Otp:      otp,
 		},
 	}
+
+	s.appleUnique = randString(1 << 3)
+	db.DB.MustExec("delete from external_accounts where apple_unique = $1", s.appleUnique)
 	db.DB.MustExec("delete from users where email = $1", s.payload.Payload.Email)
 	db.DB.MustExec("delete from users where email LIKE $1", "phone.%@annatarhe.com")
 	s.phone = "+86137000" + randString(5)
@@ -77,7 +82,7 @@ func (s *authAppleTestSuite) TestLoginByAppleAndBind() {
 	appleService = as
 	lcServcie = lcs
 	mockedAAResp := model.AppleAuthResponse{
-		Unique:         randString(1 << 3),
+		Unique:         s.appleUnique,
 		Email:          randString(7),
 		EmailVerified:  true,
 		IsPrivateEmail: true,
@@ -149,11 +154,16 @@ func (s *authAppleTestSuite) TestLoginByAppleAndBind() {
 	assert.Nil(s.T(), err)
 	exts, err := meRes.ExternalInfo(ctx)
 	assert.Nil(s.T(), err)
+	logrus.Println("app unique", meRes.ID(), exts.AppleUnique())
 	assert.EqualValues(s.T(), mockedAAResp.Unique, exts.AppleUnique())
 	assert.EqualValues(s.T(), dt, exts.IosDeviceId())
 }
 
 func (s *authAppleTestSuite) TearDownSuite() {
+	db.DB.MustExec("delete from external_accounts where apple_unique = $1", s.appleUnique)
+	db.DB.MustExec("delete from users where email = $1", s.payload.Payload.Email)
+	db.DB.MustExec("delete from users where email LIKE $1", "phone.%@annatarhe.com")
+	model.Clean()
 	db.Clean()
 }
 

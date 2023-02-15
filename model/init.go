@@ -74,7 +74,7 @@ func InitDB() {
 		Create(
 			context.Background(),
 			schema.WithForeignKeys(false),
-			schema.WithAtlas(false),
+			schema.WithAtlas(true),
 		)
 	if err != nil {
 		logrus.Panicln(err)

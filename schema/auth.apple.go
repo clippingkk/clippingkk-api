@@ -251,7 +251,7 @@ func (QueryResolver) BindDeviceToken(ctx context.Context, args bindDeviceTokenAr
 		SetIosDeviceId(args.IosDeviceToken).
 		SetUserId(userID).
 		OnConflictColumns(externalaccount.FieldUserId).
-		UpdateNewValues().
+		UpdateIosDeviceId().
 		Exec(ctx)
 	if err != nil {
 		return resp, NewGraphQLHttpError(http.StatusInternalServerError, err)
