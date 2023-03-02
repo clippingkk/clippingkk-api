@@ -58,6 +58,9 @@ jobs:
         DB_URL: host=localhost user=postgres password=admin dbname=clippingkkci sslmode=disable
         CF_TURNSTILE_SECRET: CI_TESTING
         REDIS_URL: redis://localhost:6379/1
+        STRIPE_SECRET: xxx
+        OPENAI_KEY: https://platform.openai.com/account/api-keys
+        WENQU_TOKEN: email_to_annatar.he+ck@gmail.com
       run: |
         mv config/ck.encrypt.priv.example config/ck.encrypt.priv
         mv config/ck.encrypt.pub.example config/ck.encrypt.pub
