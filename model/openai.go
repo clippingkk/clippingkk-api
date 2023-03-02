@@ -18,12 +18,15 @@ type OpenAIService interface {
 	GetClippingSummary(ctx context.Context, ck Clipping, bookTitle, bookAuthor string, lang string) (string, error)
 }
 
+const openaiBaseUrl = "https://openai-api.fanyijing.love/v1"
+
 type openAIService struct {
 	client *openaigo.Client
 }
 
 func NewOpenAIService(apiKey string) OpenAIService {
 	client := openaigo.NewClient(apiKey)
+	client.BaseURL = openaiBaseUrl
 	return openAIService{
 		client: client,
 	}
