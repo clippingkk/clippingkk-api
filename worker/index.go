@@ -38,8 +38,8 @@ func InitWorker() {
 		return
 	}
 
-	m.AddWorker(UPDATE_CLIPPINGS_BOOKS, 1, updateClippingsBookProcessor)
-	m.AddWorker(UPDATE_BOOK_INFO, 1, updateBookInfo)
+	// m.AddWorker(UPDATE_CLIPPINGS_BOOKS, 1, updateClippingsBookProcessor)
+	// m.AddWorker(UPDATE_BOOK_INFO, 1, updateBookInfo)
 	m.AddWorker(CANCEL_WECHAT_BIND, 1, cancelWechatBind)
 	m.AddWorker(CANCEL_APPLE_BIND, 1, cancelAppleBind)
 	m.AddWorker(DESTROY_USER_IF_NOT_VALID, 1, destroyUserIfNotValid)

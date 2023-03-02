@@ -1,16 +1,10 @@
 package worker
 
 import (
-	"context"
 	"database/sql"
 	"errors"
-	"strings"
 
 	"github.com/clippingkk/clippingkk-api/db"
-	"github.com/clippingkk/clippingkk-api/model"
-	workers "github.com/digitalocean/go-workers2"
-	"github.com/getsentry/sentry-go"
-	"github.com/sirupsen/logrus"
 )
 
 type dbDataCount struct {
@@ -33,62 +27,62 @@ func isBookFetched(doubanID string) (bool, error) {
 	return count.Count > 0, nil
 }
 
-func updateBookInfo(msg *workers.Msg) error {
-	doubanID := msg.Args().MustString()
+// func updateBookInfo(msg *workers.Msg) error {
+// doubanID := msg.Args().MustString()
 
-	var book model.Book
+// var book model.Book
 
-	if err := db.DB.Get(&book, "SELECT * FROM books WHERE douban_id=$1 AND image NOT LIKE $2 limit 1", doubanID, "clippingkk%"); err != nil {
-		sentry.CaptureException(err)
-		return err
-	}
+// if err := db.DB.Get(&book, "SELECT * FROM books WHERE douban_id=$1 AND image NOT LIKE $2 limit 1", doubanID, "clippingkk%"); err != nil {
+// 	sentry.CaptureException(err)
+// 	return err
+// }
 
-	var count dbDataCount
+// var count dbDataCount
 
-	if err := db.DB.Get(&count, "SELECT count(*) as count FROM books where douban_id = $1", doubanID); err != nil {
-		logrus.Errorln(err)
-		sentry.CaptureException(err)
-		return err
-	}
+// if err := db.DB.Get(&count, "SELECT count(*) as count FROM books where douban_id = $1", doubanID); err != nil {
+// 	logrus.Errorln(err)
+// 	sentry.CaptureException(err)
+// 	return err
+// }
 
-	if count.Count > 1 {
-		// delete
-		fetched, err := isBookFetched(doubanID)
+// if count.Count > 1 {
+// 	// delete
+// 	fetched, err := isBookFetched(doubanID)
 
-		if err != nil {
-			logrus.Errorln(err)
-			sentry.CaptureException(err)
-			return err
-		}
+// 	if err != nil {
+// 		logrus.Errorln(err)
+// 		sentry.CaptureException(err)
+// 		return err
+// 	}
 
-		deleteCount := count.Count
+// 	deleteCount := count.Count
 
-		if !fetched {
-			deleteCount--
-		}
+// 	if !fetched {
+// 		deleteCount--
+// 	}
 
-		if _, err := db.DB.Exec("delete from books where id IN (select id from books where douban_id = $1 and image not like $2 limit $3)", doubanID, "clippingkk%", deleteCount); err != nil {
-			logrus.Errorln(err)
-			sentry.CaptureException(err)
-			return err
-		}
+// 	if _, err := db.DB.Exec("delete from books where id IN (select id from books where douban_id = $1 and image not like $2 limit $3)", doubanID, "clippingkk%", deleteCount); err != nil {
+// 		logrus.Errorln(err)
+// 		sentry.CaptureException(err)
+// 		return err
+// 	}
 
-		logrus.Infoln("delete duplicated count: ", deleteCount)
-	}
+// 	logrus.Infoln("delete duplicated count: ", deleteCount)
+// }
 
-	imageService := model.NewImageService()
+// imageService := model.NewImageService()
 
-	bookImageSlice := strings.Split(book.Image, "/")
+// bookImageSlice := strings.Split(book.Image, "/")
 
-	filename, err := imageService.Upload(context.Background(), book.Image, bookImageSlice[len(bookImageSlice)-1])
-	if err != nil {
-		sentry.CaptureException(err)
-		return err
-	}
+// filename, err := imageService.Upload(context.Background(), book.Image, bookImageSlice[len(bookImageSlice)-1])
+// if err != nil {
+// 	sentry.CaptureException(err)
+// 	return err
+// }
 
-	if _, err := db.DB.Exec("UPDATE books SET image = $1 WHERE douban_id = $2", filename, doubanID); err != nil {
-		sentry.CaptureException(err)
-		return err
-	}
-	return nil
-}
+// if _, err := db.DB.Exec("UPDATE books SET image = $1 WHERE douban_id = $2", filename, doubanID); err != nil {
+// 	sentry.CaptureException(err)
+// 	return err
+// }
+// return nil
+// }

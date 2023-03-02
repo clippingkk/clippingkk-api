@@ -15,7 +15,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/go-redis/redis/v8"
 )
 
@@ -294,27 +293,4 @@ func (QueryResolver) SyncHomelessBook(ctx context.Context, args bookSyncMutation
 
 	err := clippingService.AssocClippingsWithBook(ctx, args.DoubanID, args.Title, int(-1))
 	return true, err
-}
-
-// SyncBooksImage
-// 更新书籍首页图片
-func (QueryResolver) SyncBooksImage(ctx context.Context) (*[]string, error) {
-	if !isAdmin(ctx) {
-		return nil, NewGraphQLHttpError(http.StatusForbidden, errors.New("not admin"))
-	}
-
-	books, err := bookService.GetNoImages()
-
-	if err != nil {
-		return nil, err
-	}
-
-	for _, b := range books {
-		if _, err := worker.WorkerProducer.Enqueue(worker.UPDATE_BOOK_INFO, "Add", b); err != nil {
-			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
-			return nil, err
-		}
-	}
-
-	return &books, nil
 }

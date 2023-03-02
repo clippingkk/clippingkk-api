@@ -52,6 +52,10 @@ func InitDB() {
 		logrus.Panicln(err)
 	}
 
+	if config.GetRuntimeConfig().Debug {
+		db = db.Debug()
+	}
+
 	sqlDB, err := db.DB()
 	if err != nil {
 		logrus.Panicln(err)
@@ -67,6 +71,9 @@ func InitDB() {
 	if err != nil {
 		logrus.Panicln(err)
 		return
+	}
+	if config.GetRuntimeConfig().Debug {
+		entClient = entClient.Debug()
 	}
 
 	err = entClient.

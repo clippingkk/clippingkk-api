@@ -117,7 +117,6 @@ type Mutation {
   deleteClipping(id: Int!): Clipping!
 
   syncHomelessBook(title: String!, doubanID: String!): Boolean!
-  syncBooksImage: [String!]
   wechatBindByKey(key: String!): AuthResponse!
   updateClippingBookId(clippingId: Int!, doubanId: Int!): Clipping!
   createComment(cid: Int!, content: String!): Comment!

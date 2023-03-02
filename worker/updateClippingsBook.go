@@ -1,73 +1,61 @@
 package worker
 
-import (
-	"database/sql"
-	"time"
+// func updateClippingsBookProcessor(msg *workers.Msg) error {
+// 	titles := msg.Args().MustStringArray()
+// 	bookService := model.NewBookService()
 
-	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/sirupsen/logrus"
+// 	for _, title := range titles {
+// 		var bookID string
+// 		logrus.Println("do title", title)
+// 		err := db.DB.Get(&bookID, "SELECT book_id FROM clippings WHERE title = $1", title)
+// 		logrus.Println("do title done", err, bookID)
+// 		if err != nil && err != sql.ErrNoRows {
+// 			sentry.CaptureException(err)
+// 			continue
+// 		}
 
-	"github.com/clippingkk/clippingkk-api/db"
-	workers "github.com/digitalocean/go-workers2"
-	"github.com/getsentry/sentry-go"
-)
+// 		// 数据库没找到，从 douban api 里找
+// 		if err != nil || bookID == "0" {
+// 			logrus.Println("fetch book from db", err)
+// 			if err != nil && err != sql.ErrNoRows {
+// 				sentry.CaptureException(err)
+// 				continue
+// 			}
 
-func updateClippingsBookProcessor(msg *workers.Msg) error {
-	titles := msg.Args().MustStringArray()
-	bookService := model.NewBookService()
+// 			// 从 douban api 拉数据
+// 			book, raw, err := bookService.Fetch(title)
+// 			logrus.Println("fetch book done", err)
 
-	for _, title := range titles {
-		var bookID string
-		logrus.Println("do title", title)
-		err := db.DB.Get(&bookID, "SELECT book_id FROM clippings WHERE title = $1", title)
-		logrus.Println("do title done", err, bookID)
-		if err != nil && err != sql.ErrNoRows {
-			sentry.CaptureException(err)
-			continue
-		}
+// 			if err != nil {
+// 				logrus.Println(raw)
+// 				sentry.CaptureException(err)
+// 				continue
+// 			}
 
-		// 数据库没找到，从 douban api 里找
-		if err != nil || bookID == "0" {
-			logrus.Println("fetch book from db", err)
-			if err != nil && err != sql.ErrNoRows {
-				sentry.CaptureException(err)
-				continue
-			}
+// 			bookID = book.ID
 
-			// 从 douban api 拉数据
-			book, raw, err := bookService.Fetch(title)
-			logrus.Println("fetch book done", err)
+// 			// 避免触发 rate limit
+// 			time.Sleep(time.Second)
 
-			if err != nil {
-				logrus.Println(raw)
-				sentry.CaptureException(err)
-				continue
-			}
+// 			// 保存图书信息
+// 			if _, err := bookService.Save(book, raw); err != nil {
+// 				sentry.CaptureException(err)
+// 				continue
+// 			}
 
-			bookID = book.ID
+// 			logrus.Println("book id will update", bookID)
+// 			if _, err := WorkerProducer.Enqueue(UPDATE_BOOK_INFO, "Add", bookID); err != nil {
+// 				sentry.CaptureException(err)
+// 				continue
+// 			}
+// 		}
 
-			// 避免触发 rate limit
-			time.Sleep(time.Second)
+// 		// 保存到这个 clipping id 的 book_id 里
+// 		if _, err := db.DB.Exec("UPDATE clippings SET book_id = $1 WHERE title = $2", bookID, title); err != nil {
+// 			sentry.CaptureException(err)
+// 			continue
+// 		}
+// 	}
 
-			// 保存图书信息
-			if _, err := bookService.Save(book, raw); err != nil {
-				sentry.CaptureException(err)
-				continue
-			}
-
-			logrus.Println("book id will update", bookID)
-			if _, err := WorkerProducer.Enqueue(UPDATE_BOOK_INFO, "Add", bookID); err != nil {
-				sentry.CaptureException(err)
-				continue
-			}
-		}
-
-		// 保存到这个 clipping id 的 book_id 里
-		if _, err := db.DB.Exec("UPDATE clippings SET book_id = $1 WHERE title = $2", bookID, title); err != nil {
-			sentry.CaptureException(err)
-			continue
-		}
-	}
-
-	return nil
-}
+// 	return nil
+// }
