@@ -63,6 +63,7 @@ require (
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/qiniu/go-sdk/v7 v7.13.0
 	github.com/sideshow/apns2 v0.23.0
+	github.com/stripe/stripe-go/v74 v74.8.0
 )
 
 require (
@@ -151,4 +152,4 @@ require (
 	go.opentelemetry.io/proto/otlp v0.19.0 // indirect
 )
 
-go 1.19
+go 1.20
