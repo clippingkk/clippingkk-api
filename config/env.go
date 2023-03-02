@@ -25,6 +25,8 @@ type RuntimeConfig struct {
 
 	LCAppID  string `envconfig:"LC_APP_ID"`
 	LCAppKey string `envconfig:"LC_APP_KEY"`
+
+	StripeSecret string `envconfig:"STRIPE_SECRET" required:"true"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8

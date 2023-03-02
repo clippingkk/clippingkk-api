@@ -46,6 +46,9 @@ func main() {
 	model.InitDB()
 	logrus.SetReportCaller(true)
 
+	ss := model.NewStripeService(config.GetRuntimeConfig().StripeSecret)
+	handler.Init(ss)
+
 	sentryEnv := "debug"
 	if !config.IsDev {
 		sentryEnv = "production"

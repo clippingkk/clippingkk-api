@@ -25,6 +25,7 @@ import (
 )
 
 var appleService = model.NewAppleService(config.AppleAuthP8Secret)
+var stripeService model.StripeService
 
 type plainResponse struct {
 	Msg string `json:"msg"`
@@ -193,6 +194,12 @@ func SetupGinRoutes() *gin.Engine {
 	h.GET("/api/v2/weread/login", normalAuthMiddleware, WereadLogin)
 	h.POST("/api/v2/weread/login", normalAuthMiddleware, WereadGetLoginInfo)
 
+	h.POST("/api/v2/payment-sheet", normalAuthMiddleware, paymentSheetHandler)
+
 	h.GET("/api/rss/user/:uid/clippings", rssUserRecentClippings)
 	return h
+}
+
+func Init(ss model.StripeService) {
+	stripeService = ss
 }
