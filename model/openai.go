@@ -15,7 +15,7 @@ import (
 )
 
 type OpenAIService interface {
-	GetClippingSummary(ctx context.Context, ck Clipping, bookTitle, bookAuthor string) (string, error)
+	GetClippingSummary(ctx context.Context, ck Clipping, bookTitle, bookAuthor string, lang string) (string, error)
 }
 
 type openAIService struct {
@@ -29,7 +29,7 @@ func NewOpenAIService(apiKey string) OpenAIService {
 	}
 }
 
-func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, bookTitle, bookAuthor string) (reply string, err error) {
+func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, bookTitle, bookAuthor string, lang string) (reply string, err error) {
 	tracer, ok := ctx.Value(OtelTracerKey).(oteltrace.Tracer)
 	if ok {
 		_, span := tracer.Start(ctx, "openai.summary.clipping")
@@ -51,6 +51,7 @@ func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, book
 		Model: "gpt-3.5-turbo",
 		Messages: []openaigo.ChatMessage{
 			{Role: "system", Content: "You are very knowledgeable, educated, have read many books, and can help me explain passages in the book"},
+			{Role: "system", Content: fmt.Sprintf("You have to translate all your answer to %s", lang)},
 			{Role: "user", Content: fmt.Sprintf("Please help me explain what %s meant by this passage in the book 「%s」\n\n %s", bookAuthor, bookTitle, ck.Content)},
 		},
 	}

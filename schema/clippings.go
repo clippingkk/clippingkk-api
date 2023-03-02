@@ -15,6 +15,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
 	"github.com/go-redis/cache/v8"
+	"github.com/pemistahl/lingua-go"
 	"github.com/sirupsen/logrus"
 )
 
@@ -518,6 +519,21 @@ func (c clippingResponse) AiSummary(ctx context.Context) (result string, err err
 		return
 	}
 
-	result, err = openAIService.GetClippingSummary(ctx, c.Clipping, b.Title, b.Author)
+	if len(c.Clipping.Content) < 4 {
+		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("AI can only work that content more than 4 charactors"))
+		return
+	}
+
+	if len(c.Clipping.Content) > 2048 {
+		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("AI can only work that content less than 4 charactors"))
+		return
+	}
+
+	lang, exists := langDetector.DetectLanguageOf(c.Clipping.Content)
+	if !exists {
+		lang = lingua.Chinese
+	}
+
+	result, err = openAIService.GetClippingSummary(ctx, c.Clipping, b.Title, b.Author, lang.String())
 	return
 }
