@@ -27,6 +27,8 @@ type RuntimeConfig struct {
 	LCAppKey string `envconfig:"LC_APP_KEY"`
 
 	StripeSecret string `envconfig:"STRIPE_SECRET" required:"true"`
+	OpenAIAPIKey string `envconfig:"OPENAI_KEY" required:"true"`
+	WenquToken   string `envconfig:"WENQU_TOKEN" required:"true"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8

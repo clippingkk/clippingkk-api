@@ -48,6 +48,8 @@ func main() {
 
 	ss := model.NewStripeService(config.GetRuntimeConfig().StripeSecret)
 	handler.Init(ss)
+	wq := model.NewWenquService(config.GetRuntimeConfig().WenquToken)
+	oai := model.NewOpenAIService(config.GetRuntimeConfig().OpenAIAPIKey)
 
 	sentryEnv := "debug"
 	if !config.IsDev {
@@ -63,6 +65,7 @@ func main() {
 	})
 
 	schema.InitService(GitCommit)
+	schema.InjectService(oai, wq)
 	go worker.InitWorker()
 
 	hook, err := logrus_sentry.NewSentryHook(config.SentryDSN, []logrus.Level{

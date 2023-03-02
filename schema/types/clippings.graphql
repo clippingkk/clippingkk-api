@@ -38,4 +38,6 @@ type Clipping {
 
   prevClipping: siblingClippingObject!
   nextClipping: siblingClippingObject!
+
+  aiSummary: String!
 }

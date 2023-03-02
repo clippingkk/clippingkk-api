@@ -3,6 +3,7 @@ package schema
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -495,4 +496,28 @@ func (s siblingClippingObjectResponse) BookClippingID(ctx context.Context) (int3
 		return 0, err
 	}
 	return int32(cid), nil
+}
+
+func (c clippingResponse) AiSummary(ctx context.Context) (result string, err error) {
+	userID := ctx.Value("userId").(int)
+
+	// only 10 request for 1 user
+	// TODO: check with payment
+	reqCount, err := db.Redis.Incr(ctx, fmt.Sprintf("openai:%d:req:count", userID)).Result()
+	if err != nil {
+		return
+	}
+
+	if reqCount > 10 {
+		err = NewGraphQLHttpError(http.StatusPaymentRequired, errors.New("payment required"))
+		return
+	}
+
+	b, err := wenquService.GetBook(ctx, c.Clipping.BookID)
+	if err != nil {
+		return
+	}
+
+	result, err = openAIService.GetClippingSummary(ctx, c.Clipping, b.Title, b.Author)
+	return
 }

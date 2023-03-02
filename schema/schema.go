@@ -23,6 +23,9 @@ var web3Service model.Web3Service
 var gitCommit string
 var moralisService model.MoralisApi
 var cfTurnstile model.CfTurnstileService
+var stripeService model.StripeService
+var openAIService model.OpenAIService
+var wenquService model.WenquService
 
 var appleService model.AppleService
 
@@ -66,7 +69,9 @@ func getEnv(key, fallback string) string {
 	return fallback
 }
 
-func InitService(commitID string) {
+func InitService(
+	commitID string,
+) {
 	gitCommit = commitID
 	userService = model.NewUserService(db.DB)
 	mailService = model.NewMailService()
@@ -90,4 +95,12 @@ func InitService(commitID string) {
 		logrus.Panicln(err)
 	}
 	web3Service = w3s
+}
+
+func InjectService(
+	oai model.OpenAIService,
+	wq model.WenquService,
+) {
+	openAIService = oai
+	wenquService = wq
 }
