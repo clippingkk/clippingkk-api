@@ -42,7 +42,12 @@ func (User) Fields() []ent.Field {
 			Default(time.Now).
 			UpdateDefault(time.Now).
 			Immutable(),
-		field.Time("deletedAt").Optional().Nillable().StorageKey("deleted_at"),
+		field.Time("deletedAt").
+			Optional().
+			Nillable().
+			StorageKey("deleted_at"),
+		field.String("stripe_customer_id").
+			Default(""),
 	}
 }
 
@@ -50,5 +55,6 @@ func (User) Fields() []ent.Field {
 func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("address", Web3Address.Type),
+		edge.To("orders", Order.Type),
 	}
 }

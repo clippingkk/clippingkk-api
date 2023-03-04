@@ -1,22 +1,22 @@
 package model
 
 import (
-	"strconv"
+	"context"
 
+	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/stripe/stripe-go/v74"
-	"github.com/stripe/stripe-go/v74/client"
+	"github.com/stripe/stripe-go/v74/customer"
 	"github.com/stripe/stripe-go/v74/ephemeralkey"
 	"github.com/stripe/stripe-go/v74/paymentintent"
 )
 
 type StripeService interface {
-	GetPaymentIntent(uid int) (reply GetPaymentIntentReply, err error)
+	GetPaymentIntent(ctx context.Context, u ent.User) (reply GetPaymentIntentReply, err error)
 }
 
 type stripeService struct {
 	// BaseURL string
 	// Secret  string
-	client        *client.API
 	stripeVersion string
 }
 
@@ -32,18 +32,40 @@ func NewStripeService(secret string) StripeService {
 type GetPaymentIntentReply struct {
 	PaymentIntent string `json:"paymentIntent"`
 	EphemeralKey  string `json:"ephemeralKey"`
-	Customer      int    `json:"customer"`
+	Customer      string `json:"customer"`
 }
 
-func (s stripeService) GetPaymentIntent(uid int) (reply GetPaymentIntentReply, err error) {
+func (s stripeService) GetPaymentIntent(ctx context.Context, u ent.User) (reply GetPaymentIntentReply, err error) {
 	clippingKKPeriumPrice := int64(999)
 	// params := &stripe.CustomerParams{
 	// }
-	uidStr := strconv.Itoa(uid)
+	cid := u.StripeCustomerID
+	if cid == "" {
+		// 没有
+		params := &stripe.CustomerParams{
+			Phone: stripe.String(u.Phone),
+			Email: stripe.String(u.Email),
+			// PaymentMethod: stripe.String("pm_card_visa"),
+			// InvoiceSettings: &stripe.CustomerInvoiceSettingsParams{
+			// 	DefaultPaymentMethod: stripe.String("pm_card_visa"),
+			// },
+		}
+		result, err := customer.New(params)
+		if err != nil {
+			return reply, err
+		}
+
+		err = EntClient.User.UpdateOne(&u).SetStripeCustomerID(result.ID).Exec(ctx)
+		if err != nil {
+			return reply, err
+		}
+
+		cid = result.ID
+	}
 	truthy := true
 
 	ephemeralKey := &stripe.EphemeralKeyParams{
-		Customer:      &uidStr,
+		Customer:      &cid,
 		StripeVersion: &s.stripeVersion,
 	}
 	ek, err := ephemeralkey.New(ephemeralKey)
@@ -52,7 +74,7 @@ func (s stripeService) GetPaymentIntent(uid int) (reply GetPaymentIntentReply, e
 	}
 	paymentIntent := &stripe.PaymentIntentParams{
 		Amount:   &clippingKKPeriumPrice,
-		Customer: &uidStr,
+		Customer: &cid,
 		AutomaticPaymentMethods: &stripe.PaymentIntentAutomaticPaymentMethodsParams{
 			Enabled: &truthy,
 		},
@@ -62,7 +84,7 @@ func (s stripeService) GetPaymentIntent(uid int) (reply GetPaymentIntentReply, e
 		return
 	}
 
-	reply.Customer = uid
+	reply.Customer = cid
 	reply.EphemeralKey = ek.Secret
 	reply.PaymentIntent = pi.ClientSecret
 	return
