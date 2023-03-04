@@ -75,7 +75,7 @@ func InitWorker() {
 
 	logrus.Println("worker running")
 	if err := srv.Run(mux); err != nil {
-		logrus.Panicln("could not run server: %v", err)
+		logrus.Panicln("could not run server: ", err)
 	}
 
 }
