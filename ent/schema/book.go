@@ -64,7 +64,6 @@ type DoubanBook struct {
 
 // Fields of the Book.
 func (Book) Fields() []ent.Field {
-	return nil
 	return []ent.Field{
 		field.Float("rating").Default(0.0),
 		field.String("author").Default(""),

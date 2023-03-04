@@ -6,12 +6,12 @@ import (
 
 	"github.com/bsm/redislock"
 	"github.com/clippingkk/clippingkk-api/config"
-	"github.com/go-redis/cache/v8"
-	"github.com/go-redis/redis/extra/redisotel/v8"
-	"github.com/go-redis/redis/v8"
-	"github.com/go-redis/redis_rate/v9"
+	"github.com/go-redis/cache/v9"
+	"github.com/go-redis/redis_rate/v10"
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
+	"github.com/redis/go-redis/extra/redisotel/v9"
+	"github.com/redis/go-redis/v9"
 	"github.com/sirupsen/logrus"
 )
 
@@ -61,11 +61,16 @@ func InitRedis() *redis.Client {
 	}
 
 	client := redis.NewClient(opt)
-	client.AddHook(redisotel.NewTracingHook())
+	if err := redisotel.InstrumentTracing(client); err != nil {
+		logrus.Panicln(err)
+	}
+	if err := redisotel.InstrumentMetrics(client); err != nil {
+		logrus.Panicln(err)
+	}
 
 	_, err := client.Ping(context.Background()).Result()
 	if err != nil {
-		logrus.Println(err)
+		logrus.Panicln(err)
 	}
 
 	Cache = cache.New(&cache.Options{

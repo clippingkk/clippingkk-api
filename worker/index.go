@@ -1,9 +1,11 @@
 package worker
 
 import (
-	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
-	workers "github.com/digitalocean/go-workers2"
+	"github.com/clippingkk/clippingkk-api/utils"
+	"github.com/hibiken/asynq"
+	"github.com/redis/go-redis/v9"
 	"github.com/sirupsen/logrus"
 )
 
@@ -20,42 +22,83 @@ const (
 	EXPORT_TO_EMAIL  = "EXPORT_TO_EMAIL"
 )
 
-var WorkerManager *workers.Manager
-var WorkerProducer *workers.Producer
+// var WorkerManager *workers.Manager
+var WorkerProducer *asynq.Client
 var mailService model.MailService
 
 func InitWorker() {
 	mailService = model.NewMailService()
 
-	m, err := workers.NewManagerWithRedisClient(workers.Options{
-		Database:  2,
-		PoolSize:  10,
-		ProcessID: "1",
-	}, db.Redis)
-
-	if err != nil {
-		logrus.Panicln(err)
-		return
+	redisUrl := config.GetRuntimeConfig().RedisUrl
+	var opt asynq.RedisClientOpt
+	if redisUrl == "" {
+		opt = asynq.RedisClientOpt{
+			Addr:     config.RedisHost,
+			Password: config.RedisPass,
+			DB:       config.RedisDB,
+		}
+	} else {
+		redisOpts, err := redis.ParseURL(redisUrl)
+		if err != nil {
+			logrus.Panicln(err)
+		}
+		opt = asynq.RedisClientOpt{
+			Addr:     redisOpts.Addr,
+			Password: redisOpts.Password,
+			DB:       redisOpts.DB,
+		}
 	}
+	opt.DB = 2
 
-	// m.AddWorker(UPDATE_CLIPPINGS_BOOKS, 1, updateClippingsBookProcessor)
-	// m.AddWorker(UPDATE_BOOK_INFO, 1, updateBookInfo)
-	m.AddWorker(CANCEL_WECHAT_BIND, 1, cancelWechatBind)
-	m.AddWorker(CANCEL_APPLE_BIND, 1, cancelAppleBind)
-	m.AddWorker(DESTROY_USER_IF_NOT_VALID, 1, destroyUserIfNotValid)
-	m.AddWorker(DESTORY_USER_ACCOUNT, 1, destroyUserAccount)
-	m.AddWorker(EXPORT_TO_EMAIL, 1, exportToEmail, notSupportYet)
-	m.AddWorker(EXPORT_TO_FLOMO, 1, exportToFlomo)
-	m.AddWorker(EXPORT_TO_NOTION, 1, exportToNotion)
+	WorkerProducer = asynq.NewClient(opt)
 
-	WorkerManager = m
+	srv := asynq.NewServer(
+		opt,
+		asynq.Config{
+			Concurrency: 1,
+			// Optionally specify multiple queues with different priority.
+			Queues: map[string]int{
+				"critical": 6,
+				"default":  3,
+				"low":      1,
+			},
+		},
+	)
 
-	// if flag.Lookup("test.v") != nil {
-	// 	return
-	// }
-
-	WorkerProducer = m.Producer()
+	mux := asynq.NewServeMux()
+	mux.HandleFunc(CANCEL_WECHAT_BIND, cancelWechatBind)
+	mux.HandleFunc(CANCEL_APPLE_BIND, cancelAppleBind)
+	mux.HandleFunc(DESTROY_USER_IF_NOT_VALID, destroyUserIfNotValid)
+	mux.HandleFunc(DESTORY_USER_ACCOUNT, destroyUserAccount)
+	mux.HandleFunc(EXPORT_TO_EMAIL, exportToEmail)
+	mux.HandleFunc(EXPORT_TO_FLOMO, exportToFlomo)
+	mux.HandleFunc(EXPORT_TO_NOTION, exportToNotion)
 
 	logrus.Println("worker running")
-	WorkerManager.Run()
+	if err := srv.Run(mux); err != nil {
+		logrus.Panicln("could not run server: %v", err)
+	}
+
+}
+
+func NewTaskCancelWechatBind(email string) *asynq.Task {
+	return asynq.NewTask(CANCEL_WECHAT_BIND, []byte(email))
+}
+func NewTaskCancelAppleBind(email string) *asynq.Task {
+	return asynq.NewTask(CANCEL_APPLE_BIND, []byte(email))
+}
+func NewTaskDestroyUserIfNotValid(uid int) *asynq.Task {
+	return asynq.NewTask(DESTROY_USER_IF_NOT_VALID, utils.IntToByteArray(uid))
+}
+func NewTaskDestroyUserAccount(uid int) *asynq.Task {
+	return asynq.NewTask(DESTORY_USER_ACCOUNT, utils.IntToByteArray(uid))
+}
+func NewTaskExportToEmail(uid int) *asynq.Task {
+	return asynq.NewTask(EXPORT_TO_EMAIL, utils.IntToByteArray(uid))
+}
+func NewTaskExportToFlomo(payload []byte) *asynq.Task {
+	return asynq.NewTask(EXPORT_TO_FLOMO, payload)
+}
+func NewTaskExportToNotion(payload []byte) *asynq.Task {
+	return asynq.NewTask(EXPORT_TO_NOTION, payload)
 }

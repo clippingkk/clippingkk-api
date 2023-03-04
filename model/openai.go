@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
-	"github.com/go-redis/cache/v8"
+	"github.com/go-redis/cache/v9"
 	"github.com/otiai10/openaigo"
 	"github.com/sirupsen/logrus"
 	"go.opentelemetry.io/otel/attribute"

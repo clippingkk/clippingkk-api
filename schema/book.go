@@ -15,7 +15,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/go-redis/redis/v8"
+	"github.com/redis/go-redis/v9"
 )
 
 type book struct {
@@ -126,10 +126,10 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 		sort.Slice(bookIdsWithLastTime, func(i, j int) bool {
 			return bookIdsWithLastTime[i].LastAt.After(bookIdsWithLastTime[j].LastAt)
 		})
-		var zset []*redis.Z
+		var zset []redis.Z
 		for _, x := range bookIdsWithLastTime {
 			allDoubanIDs = append(allDoubanIDs, x.BookID)
-			zset = append(zset, &redis.Z{
+			zset = append(zset, redis.Z{
 				Score:  float64(x.LastAt.Unix()),
 				Member: x.BookID,
 			})

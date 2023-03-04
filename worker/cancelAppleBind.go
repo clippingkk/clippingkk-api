@@ -7,13 +7,11 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent/externalaccount"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
-	workers "github.com/digitalocean/go-workers2"
+	"github.com/hibiken/asynq"
 )
 
-func cancelAppleBind(msg *workers.Msg) error {
-	appleUniqueID := msg.Args().MustString()
-
-	ctx := context.Background()
+func cancelAppleBind(ctx context.Context, t *asynq.Task) error {
+	appleUniqueID := string(t.Payload())
 
 	ea, err := model.
 		EntClient.

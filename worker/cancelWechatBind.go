@@ -1,18 +1,20 @@
 package worker
 
 import (
+	"context"
 	"errors"
 
 	"github.com/clippingkk/clippingkk-api/model"
-	workers "github.com/digitalocean/go-workers2"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
+	"github.com/hibiken/asynq"
 	"github.com/sirupsen/logrus"
 )
 
 const AUDITING_EMAIL_FOR_WECHAT_MP = "wechat.mp.aduiting@annatarhe.com"
 
-func cancelWechatBind(msg *workers.Msg) error {
-	email := msg.Args().MustString()
+func cancelWechatBind(ctx context.Context, t *asynq.Task) error {
+	email := string(t.Payload())
 
 	// 目前暂不支持非审核情况解绑账户
 	if email != AUDITING_EMAIL_FOR_WECHAT_MP {
@@ -44,8 +46,8 @@ func cancelWechatBind(msg *workers.Msg) error {
 	return nil
 }
 
-func destroyUserIfNotValid(msg *workers.Msg) error {
-	id := msg.Args().MustInt()
+func destroyUserIfNotValid(ctx context.Context, t *asynq.Task) error {
+	id := utils.ByteArrayToInt(t.Payload())
 
 	u := &model.User{
 		ID: id,

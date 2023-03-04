@@ -10,7 +10,8 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/worker"
-	"github.com/go-redis/cache/v8"
+	"github.com/go-redis/cache/v9"
+	"github.com/hibiken/asynq"
 	"github.com/sirupsen/logrus"
 )
 
@@ -53,25 +54,26 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 	}
 	buf, _ := json.Marshal(payload)
 
-	workerType := ""
+	var taskReq *asynq.Task
 
 	if args.Destination == ExportDestinationFlomo {
-		workerType = worker.EXPORT_TO_FLOMO
+		taskReq = worker.NewTaskExportToFlomo(buf)
 	}
 	if args.Destination == ExportDestinationNotion {
-		workerType = worker.EXPORT_TO_NOTION
+		taskReq = worker.NewTaskExportToNotion(buf)
 	}
-	if workerType == "" {
+	if taskReq == nil {
 		return false, NewGraphQLHttpError(http.StatusNotImplemented, errors.New("not support yet"))
 	}
 
-	jid, err := worker.WorkerProducer.Enqueue(workerType, "Add", string(buf))
+	jb, err := worker.WorkerProducer.EnqueueContext(ctx, taskReq)
+
 	if err != nil {
 		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return false, err
 	}
 
-	logrus.Infoln("export to ", args.Destination, userID, args.Destination, jid)
+	logrus.Infoln("export to ", args.Destination, userID, args.Destination, jb.ID)
 	return true, nil
 
 }

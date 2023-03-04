@@ -11,13 +11,14 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/model"
-	workers "github.com/digitalocean/go-workers2"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
+	"github.com/hibiken/asynq"
 	"github.com/sirupsen/logrus"
 )
 
-func exportToNotion(msg *workers.Msg) error {
-	payloadStr := msg.Args().MustString()
+func exportToNotion(ctx context.Context, t *asynq.Task) error {
+	payloadStr := string(t.Payload())
 
 	var payload ExportToFlomoPayload
 
@@ -69,8 +70,8 @@ type flomoPayload struct {
 	Content string `json:"content"`
 }
 
-func exportToFlomo(msg *workers.Msg) error {
-	payloadStr := msg.Args().MustString()
+func exportToFlomo(ctx context.Context, t *asynq.Task) error {
+	payloadStr := string(t.Payload())
 
 	var payload ExportToFlomoPayload
 
@@ -117,8 +118,8 @@ func exportToFlomo(msg *workers.Msg) error {
 	return nil
 }
 
-func exportToEmail(msg *workers.Msg) error {
-	uid := msg.Args().MustInt()
+func exportToEmail(ctx context.Context, t *asynq.Task) error {
+	uid := utils.ByteArrayToInt(t.Payload())
 
 	u := model.User{
 		ID: uid,

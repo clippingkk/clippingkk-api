@@ -7,10 +7,10 @@ import (
 )
 
 func paymentSheetHandler(c *gin.Context) {
-	c.AbortWithStatusJSON(http.StatusNotImplemented, errorResponse{
-		ErrorCode:    http.StatusNotImplemented,
-		ErrorMessage: "still in progress",
-	})
+	// c.AbortWithStatusJSON(http.StatusNotImplemented, errorResponse{
+	// 	ErrorCode:    http.StatusNotImplemented,
+	// 	ErrorMessage: "still in progress",
+	// })
 	uid := c.GetInt("userId")
 
 	reply, err := stripeService.GetPaymentIntent(uid)

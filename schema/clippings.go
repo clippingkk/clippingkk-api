@@ -14,7 +14,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
-	"github.com/go-redis/cache/v8"
+	"github.com/go-redis/cache/v9"
 	"github.com/pemistahl/lingua-go"
 	"github.com/sirupsen/logrus"
 )

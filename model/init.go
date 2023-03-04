@@ -73,8 +73,14 @@ func InitDB() {
 		return
 	}
 	if config.GetRuntimeConfig().Debug {
-		entClient = entClient.Debug()
+		// entClient = entClient.Debug()
 	}
+	// logrus.Errorln("------------------------------------")
+
+	// err = entClient.Schema.WriteTo(context.Background(), os.Stdout, schema.WithForeignKeys(false))
+
+	// logrus.Errorln("------------------------------------")
+	// logrus.Panicln(err)
 
 	err = entClient.
 		Schema.

@@ -2,8 +2,11 @@ package config
 
 import (
 	_ "embed"
+	"flag"
+	"os"
+	"path"
 
-	_ "github.com/joho/godotenv/autoload"
+	"github.com/joho/godotenv"
 	"github.com/kelseyhightower/envconfig"
 	"github.com/sirupsen/logrus"
 )
@@ -48,8 +51,22 @@ func GetRuntimeConfig() RuntimeConfig {
 }
 
 func Init() {
+	var err error
+	// load prod env in prod
+	// loading testing env in testing
+	if flag.Lookup("test.v") == nil {
+		err = godotenv.Load()
+	} else {
+		wd, _ := os.Getwd()
+		rt := path.Join(wd, "..")
+		err = godotenv.Load(rt + "/.env.testing")
+	}
+	if err != nil {
+		logrus.Panicln(err)
+	}
+
 	var rc RuntimeConfig
-	err := envconfig.Process("clippingkk", &rc)
+	err = envconfig.Process("clippingkk", &rc)
 	if err != nil {
 		logrus.Panicln(err)
 	}

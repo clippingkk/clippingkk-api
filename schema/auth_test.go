@@ -10,7 +10,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
-	"github.com/go-redis/cache/v8"
+	"github.com/go-redis/cache/v9"
 	"github.com/issue9/assert"
 	"github.com/stretchr/testify/suite"
 )

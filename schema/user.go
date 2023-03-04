@@ -15,8 +15,9 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/getsentry/sentry-go"
-	"github.com/go-redis/cache/v8"
-	"github.com/go-redis/redis_rate/v9"
+	"github.com/go-redis/cache/v9"
+	"github.com/go-redis/redis_rate/v10"
+	"github.com/hibiken/asynq"
 	"github.com/sirupsen/logrus"
 )
 
@@ -265,13 +266,7 @@ func (QueryResolver) RemoveMyAccount(ctx context.Context) (bool, error) {
 	}
 	userid := ctx.Value("userId").(int)
 
-	jid, err := worker.WorkerProducer.EnqueueAt(
-		worker.DESTORY_USER_ACCOUNT,
-		"Add",
-		// time.Now().Add(time.Second*3),
-		time.Now().Add(time.Hour*24),
-		userid,
-	)
+	jb, err := worker.WorkerProducer.EnqueueContext(ctx, worker.NewTaskDestroyUserAccount(userid), asynq.ProcessIn(time.Hour*24))
 
 	if err != nil {
 		return false, err
@@ -280,7 +275,7 @@ func (QueryResolver) RemoveMyAccount(ctx context.Context) (bool, error) {
 	err = db.Cache.Set(&cache.Item{
 		Ctx:   ctx,
 		Key:   worker.GetCancelJobIDKey(userid),
-		Value: jid,
+		Value: jb.ID,
 		TTL:   time.Hour * 24,
 	})
 	if err != nil {

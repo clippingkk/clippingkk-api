@@ -68,6 +68,7 @@ func (s *clippingsTestSuite) TestCreateClipping() {
 			Offset: 0,
 		},
 	})
+
 	assert.Nil(s.T(), err)
 	assert.Len(s.T(), rbs, 0)
 

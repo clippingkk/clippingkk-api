@@ -7,20 +7,21 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
-	workers "github.com/digitalocean/go-workers2"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
+	"github.com/hibiken/asynq"
 )
 
 func GetCancelJobIDKey(uid int) string {
 	return fmt.Sprintf("worker:user:%d:del:cancel", uid)
 }
 
-func destroyUserAccount(msg *workers.Msg) error {
-	id := msg.Args().MustInt()
-	jid := msg.Jid()
+func destroyUserAccount(ctx context.Context, t *asynq.Task) error {
+	id := utils.ByteArrayToInt(t.Payload())
+	jid := t.ResultWriter().TaskID()
 
 	var targetJid string
-	err := db.Cache.Get(context.Background(), GetCancelJobIDKey(id), &targetJid)
+	err := db.Cache.Get(ctx, GetCancelJobIDKey(id), &targetJid)
 	if err != nil {
 		return err
 	}

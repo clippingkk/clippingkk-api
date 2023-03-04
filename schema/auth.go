@@ -22,8 +22,9 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/getsentry/sentry-go"
-	"github.com/go-redis/cache/v8"
+	"github.com/go-redis/cache/v9"
 	"github.com/gofrs/uuid"
+	"github.com/hibiken/asynq"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
@@ -181,8 +182,8 @@ func (QueryResolver) Signup(ctx context.Context, payload signupPayload) (res aut
 	}
 
 	// 24h 后如果未认证则删除账户
-	jid, err := worker.WorkerProducer.EnqueueAt(worker.DESTROY_USER_IF_NOT_VALID, "Add", time.Now().Add(time.Hour*24), user.ID)
-	logrus.Infoln("the user will be deleted if invalid", jid, err)
+	jb, err := worker.WorkerProducer.EnqueueContext(ctx, worker.NewTaskDestroyUserIfNotValid(user.ID), asynq.ProcessIn(time.Hour*24))
+	logrus.Infoln("the user will be deleted if invalid", jb.ID, err)
 
 	u2 := &model.User{}
 	u2.FromEnt(user)
