@@ -23,7 +23,6 @@ type book struct {
 }
 
 var clippingService = model.NewClippingService()
-var bookService = model.NewBookService()
 
 func (b book) Homeless(ctx context.Context) (*[]string, error) {
 	if !isAdmin(ctx) {

@@ -22,7 +22,6 @@ const (
 	EXPORT_TO_EMAIL  = "EXPORT_TO_EMAIL"
 )
 
-// var WorkerManager *workers.Manager
 var WorkerProducer *asynq.Client
 var mailService model.MailService
 

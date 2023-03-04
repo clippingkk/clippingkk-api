@@ -75,12 +75,6 @@ func InitDB() {
 	if config.GetRuntimeConfig().Debug {
 		// entClient = entClient.Debug()
 	}
-	// logrus.Errorln("------------------------------------")
-
-	// err = entClient.Schema.WriteTo(context.Background(), os.Stdout, schema.WithForeignKeys(false))
-
-	// logrus.Errorln("------------------------------------")
-	// logrus.Panicln(err)
 
 	err = entClient.
 		Schema.
@@ -94,7 +88,7 @@ func InitDB() {
 	}
 
 	EntClient = entClient
-	logrus.Infoln("ent clientconnected")
+	logrus.Infoln("ent client connected")
 }
 
 func Clean() {
