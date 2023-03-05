@@ -10,6 +10,10 @@ import (
 	"github.com/stripe/stripe-go/v74/paymentintent"
 )
 
+const (
+	ClippingKKPeriumPrice int64 = int64(999)
+)
+
 type StripeService interface {
 	GetPaymentIntent(ctx context.Context, u ent.User) (reply GetPaymentIntentReply, err error)
 }
@@ -36,7 +40,6 @@ type GetPaymentIntentReply struct {
 }
 
 func (s stripeService) GetPaymentIntent(ctx context.Context, u ent.User) (reply GetPaymentIntentReply, err error) {
-	clippingKKPeriumPrice := int64(999)
 	// params := &stripe.CustomerParams{
 	// }
 	cid := u.StripeCustomerID
@@ -62,7 +65,6 @@ func (s stripeService) GetPaymentIntent(ctx context.Context, u ent.User) (reply 
 
 		cid = result.ID
 	}
-	truthy := true
 
 	ephemeralKey := &stripe.EphemeralKeyParams{
 		Customer:      &cid,
@@ -73,10 +75,11 @@ func (s stripeService) GetPaymentIntent(ctx context.Context, u ent.User) (reply 
 		return
 	}
 	paymentIntent := &stripe.PaymentIntentParams{
-		Amount:   &clippingKKPeriumPrice,
-		Customer: &cid,
+		Amount:   stripe.Int64(ClippingKKPeriumPrice),
+		Customer: stripe.String(cid),
+		Currency: stripe.String("SGD"),
 		AutomaticPaymentMethods: &stripe.PaymentIntentAutomaticPaymentMethodsParams{
-			Enabled: &truthy,
+			Enabled: stripe.Bool(true),
 		},
 	}
 	pi, err := paymentintent.New(paymentIntent)
