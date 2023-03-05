@@ -77,7 +77,7 @@ func (s stripeService) GetPaymentIntent(ctx context.Context, u ent.User) (reply 
 	paymentIntent := &stripe.PaymentIntentParams{
 		Amount:   stripe.Int64(ClippingKKPeriumPrice),
 		Customer: stripe.String(cid),
-		Currency: stripe.String("SGD"),
+		Currency: stripe.String("HKD"),
 		AutomaticPaymentMethods: &stripe.PaymentIntentAutomaticPaymentMethodsParams{
 			Enabled: stripe.Bool(true),
 		},
