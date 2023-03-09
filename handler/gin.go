@@ -192,7 +192,7 @@ func SetupGinRoutes() *gin.Engine {
 
 	h.POST("/api/v2/payment-sheet", normalAuthMiddleware, paymentSheetHandler)
 	h.POST("/api/v2/payment-subscription", normalAuthMiddleware, paymentSubscriptionHandler)
-	h.POST("/api/v2/payment-order-info", normalAuthMiddleware, paymentOrderInfo)
+	h.GET("/api/v2/payment-order-info", normalAuthMiddleware, paymentOrderInfo)
 
 	h.POST("/api/v2/stripe/webhooks", stripeWebhookHandler)
 
