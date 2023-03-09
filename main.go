@@ -46,10 +46,12 @@ func main() {
 	model.InitDB()
 	logrus.SetReportCaller(true)
 
-	ss := model.NewStripeService(config.GetRuntimeConfig().StripeSecret)
+	rc := config.GetRuntimeConfig()
+
+	ss := model.NewStripeService(rc.StripeSecret, rc.FeHost)
 	handler.Init(ss)
-	wq := model.NewWenquService(config.GetRuntimeConfig().WenquToken)
-	oai := model.NewOpenAIService(config.GetRuntimeConfig().OpenAIAPIKey)
+	wq := model.NewWenquService(rc.WenquToken)
+	oai := model.NewOpenAIService(rc.OpenAIAPIKey)
 
 	sentryEnv := "debug"
 	if !config.IsDev {
@@ -57,7 +59,7 @@ func main() {
 	}
 
 	sentry.Init(sentry.ClientOptions{
-		Dsn:              config.GetRuntimeConfig().SentryDSN,
+		Dsn:              rc.SentryDSN,
 		Environment:      sentryEnv,
 		Debug:            config.IsDev,
 		Release:          GitCommit,

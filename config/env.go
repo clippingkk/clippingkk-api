@@ -34,6 +34,7 @@ type RuntimeConfig struct {
 	OpenAIAPIKey                string `envconfig:"OPENAI_KEY" required:"true"`
 	WenquToken                  string `envconfig:"WENQU_TOKEN" required:"true"`
 	Debug                       bool   `envconfig:"DEBUG" default:"false"`
+	FeHost                      string `envconfig:"FE_HOST" default:"https://clippingkk.annatarhe.com"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8
