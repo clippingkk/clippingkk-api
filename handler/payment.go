@@ -4,14 +4,17 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/clippingkk/clippingkk-api/ent/order"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
 	"github.com/stripe/stripe-go/v74"
 	"github.com/stripe/stripe-go/v74/checkout/session"
+	"github.com/stripe/stripe-go/v74/subscription"
 	"github.com/stripe/stripe-go/v74/webhook"
 )
 
@@ -43,6 +46,63 @@ func paymentSheetHandler(c *gin.Context) {
 		Msg:    "",
 		Data:   reply,
 	})
+}
+
+type subscriptionCancelArgs struct {
+	SubscriptionID string `json:"subscriptionId"`
+}
+
+func paymentSubscriptionCancelHandler(c *gin.Context) {
+	uid := c.GetInt("userId")
+
+	var args subscriptionCancelArgs
+	if err := c.Bind(&args); err != nil {
+		c.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{
+			ErrorCode:    http.StatusBadRequest,
+			ErrorMessage: err.Error(),
+		})
+		return
+	}
+
+	count, err := model.
+		EntClient.
+		Order.
+		Query().
+		Where(order.SubscriptionID(args.SubscriptionID)).
+		Where(order.HasUserWith(user.ID(uid))).
+		Count(c.Request.Context())
+
+	if err != nil {
+		c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
+			ErrorCode:    http.StatusInternalServerError,
+			ErrorMessage: err.Error(),
+		})
+		return
+	}
+
+	if count == 0 {
+		c.AbortWithStatusJSON(http.StatusForbidden, errorResponse{
+			ErrorCode:    http.StatusForbidden,
+			ErrorMessage: "subscription may not belongs to you",
+		})
+		return
+	}
+
+	sub, err := subscription.Cancel(args.SubscriptionID, nil)
+	if err != nil {
+		c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
+			ErrorCode:    http.StatusInternalServerError,
+			ErrorMessage: err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, commentResponse{
+		Status: http.StatusOK,
+		Msg:    "",
+		Data:   sub,
+	})
+
 }
 
 type paymentSubscriptionArgs struct {
@@ -183,46 +243,21 @@ func stripeWebhookHandler(c *gin.Context) {
 			return
 		}
 
-		u, err := model.EntClient.
-			User.
-			Query().
-			Where(user.StripeCustomerID(orderCustomer.ID)).
-			Only(c)
-		if err != nil {
+		if pi.Invoice == nil {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
 				ErrorCode:    http.StatusInternalServerError,
-				ErrorMessage: err.Error(),
+				ErrorMessage: "invoice not found",
 			})
-			return
 		}
+		handled := onPaymentSucceeeded(c, orderCustomer, *pi.Invoice)
 
-		o, err := model.EntClient.Order.Create().
-			SetOrderID(pi.ID).
-			SetSku("premier").
-			SetStripeCustomerID(orderCustomer.ID).
-			SetAmount(float32(pi.Amount)).
-			SetCurrency(string(pi.Currency)).
-			SetUser(u).
-			Save(c)
-		if err != nil {
-			c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
-				ErrorCode:    http.StatusInternalServerError,
-				ErrorMessage: err.Error(),
+		if !handled {
+			c.JSON(http.StatusOK, commentResponse{
+				Status: http.StatusOK,
+				Msg:    "",
+				Data:   "success",
 			})
-			return
 		}
-
-		// TODO:
-		// change the user states of premier
-		// TODO:
-		// send an confirm email
-		logrus.Infoln(o)
-
-		c.JSON(http.StatusOK, commentResponse{
-			Status: http.StatusOK,
-			Msg:    "",
-			Data:   "success",
-		})
 		return
 	}
 
@@ -281,6 +316,9 @@ func stripeWebhookHandler(c *gin.Context) {
 			})
 			return
 		}
+
+		onPaymentSucceeeded(c, orderCustomer, pi)
+
 		u, err := model.EntClient.
 			User.
 			Query().
@@ -296,7 +334,7 @@ func stripeWebhookHandler(c *gin.Context) {
 
 		o, err := model.EntClient.Order.Create().
 			SetOrderID(pi.ID).
-			SetSku("premier").
+			SetSku("premium").
 			SetStripeCustomerID(orderCustomer.ID).
 			SetAmount(float32(pi.AmountPaid)).
 			SetCurrency(string(pi.Currency)).
@@ -324,4 +362,86 @@ func stripeWebhookHandler(c *gin.Context) {
 		ErrorCode:    http.StatusNotImplemented,
 		ErrorMessage: "Unhandled event type: " + event.Type,
 	})
+}
+
+// the result means `handled or not`
+func onPaymentSucceeeded(c *gin.Context, orderCustomer *stripe.Customer, pi stripe.Invoice) bool {
+	tx, err := model.EntClient.Tx(c.Request.Context())
+	if err != nil {
+		c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
+			ErrorCode:    http.StatusInternalServerError,
+			ErrorMessage: err.Error(),
+		})
+		return true
+	}
+
+	u, err := tx.
+		User.
+		Query().
+		Where(user.StripeCustomerID(orderCustomer.ID)).
+		Only(c)
+	if err != nil {
+		tx.Rollback()
+		c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
+			ErrorCode:    http.StatusInternalServerError,
+			ErrorMessage: err.Error(),
+		})
+		return true
+	}
+
+	orderCreator := tx.Order.Create().
+		SetOrderID(pi.ID).
+		SetSku("premium").
+		SetStripeCustomerID(orderCustomer.ID).
+		SetAmount(float32(pi.AmountPaid)).
+		SetCurrency(string(pi.Currency)).
+		SetOrderCreatedAt(time.Unix(int64(pi.Created), 0)).
+		SetUser(u)
+
+	if pi.Subscription != nil {
+		orderCreator = orderCreator.SetSubscriptionID(pi.Subscription.ID)
+	}
+
+	o, err := orderCreator.
+		Save(c)
+	if err != nil {
+		tx.Rollback()
+		c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
+			ErrorCode:    http.StatusInternalServerError,
+			ErrorMessage: err.Error(),
+		})
+		return true
+	}
+
+	// if payment succeeeded, update premium end date
+	prevPremiumEndDate := time.Now()
+	if u.PremiumEndAt != nil {
+		prevPremiumEndDate = *u.PremiumEndAt
+	}
+	err = tx.User.
+		UpdateOne(u).
+		SetPremiumEndAt(prevPremiumEndDate.Add(time.Hour * 24 * 31)).
+		Exec(c)
+
+	if err != nil {
+		tx.Rollback()
+		c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
+			ErrorCode:    http.StatusInternalServerError,
+			ErrorMessage: err.Error(),
+		})
+		return true
+	}
+
+	// TODO:
+	// send an confirm email
+	logrus.Infoln(o)
+
+	if err := tx.Commit(); err != nil {
+		c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
+			ErrorCode:    http.StatusInternalServerError,
+			ErrorMessage: err.Error(),
+		})
+		return true
+	}
+	return false
 }

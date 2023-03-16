@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"time"
+
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -17,7 +19,9 @@ func (Order) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("order_id"),
 		field.String("sku"),
+		field.String("subscription_id").Default(""),
 		field.String("stripe_customer_id"),
+		field.Time("order_created_at").Optional().Nillable().Default(time.Now),
 		field.Float32("amount"),
 		field.String("currency"),
 	}

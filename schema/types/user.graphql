@@ -2,6 +2,17 @@
 # import * from './comments.graphql'
 # import * from './webhook.graphql'
 
+enum SubscriptionStatus {
+  active
+  canceled
+  incomplete
+  incomplete_expired
+  past_due
+  paused
+  trialing
+  unpaid
+}
+
 type AuthResponse {
   user: User!
   token: String!
@@ -41,6 +52,23 @@ type UserAnalysis {
   timelineLastYear: [UserAnalysisTimelineRow!]!
 }
 
+type Order {
+  id: Int!
+  orderID: String!
+  sku: String!
+  subscriptionId: String!
+  orderCreatedAt: String!
+  amount: Float!
+  currency: String!
+}
+
+type OrderCategory {
+  id: String!
+  subscriptionId: String!
+  status: SubscriptionStatus!
+  orders: [Order!]!
+}
+
 type User {
   id: Int!
   name: String!
@@ -55,6 +83,9 @@ type User {
   appleUnique: String!
   domain: String!
   bio: String!
+
+  orderList: [OrderCategory!]!
+  premiumEndAt: String!
 
   recents: [Clipping!]!
   comments: [Comment!]!
@@ -78,20 +109,20 @@ type NftListResponse {
 }
 
 type NftItem {
-	tokenAddress: String!
-	tokenID: String!
-	ownerOf: String!
-	blockNumber: String!
-	blockNumberMinted: String!
-	tokenHash: String!
-	amount: String!
-	contractType: String!
-	name: String!
-	symbol: String!
-	tokenURI: String!
-	metadata: String!
-	lastTokenURISync: String!
-	lastMetadataSync: String!
+  tokenAddress: String!
+  tokenID: String!
+  ownerOf: String!
+  blockNumber: String!
+  blockNumberMinted: String!
+  tokenHash: String!
+  amount: String!
+  contractType: String!
+  name: String!
+  symbol: String!
+  tokenURI: String!
+  metadata: String!
+  lastTokenURISync: String!
+  lastMetadataSync: String!
 }
 
 input SignupPayload {

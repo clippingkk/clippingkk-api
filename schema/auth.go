@@ -449,6 +449,13 @@ func (u userResponse) Domain() string {
 func (u userResponse) Checked() bool {
 	return u.user.Checked
 }
+
+func (u userResponse) PremiumEndAt() string {
+	if u.user.PremiumEndAt == nil {
+		return time.Time{}.Format(time.RFC3339)
+	}
+	return u.user.PremiumEndAt.Format(time.RFC3339)
+}
 func (u userResponse) CreatedAt() string {
 	return u.user.CreatedAt.Format(time.RFC3339)
 }

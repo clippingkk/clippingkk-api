@@ -16,18 +16,19 @@ import (
 
 // User is a database related model
 type User struct {
-	ID        int        `json:"id"`
-	Name      string     `json:"name" db:"name"`
-	Email     string     `json:"email" db:"email"`
-	Phone     string     `json:"phone" db:"phone"`
-	Pwd       string     `json:"-" db:"pwd"`
-	Avatar    string     `json:"avatar" db:"avatar"`
-	Checked   bool       `json:"checked" db:"checked"`
-	Bio       string     `json:"bio" db:"bio"`
-	Domain    string     `json:"domain" db:"domain"`
-	CreatedAt time.Time  `json:"createdAt" gorm:"column:created_at"`
-	UpdatedAt time.Time  `json:"updatedAt" gorm:"column:updated_at"`
-	DeletedAt *time.Time `json:"deletedAt" gorm:"column:deleted_at"`
+	ID           int        `json:"id"`
+	Name         string     `json:"name" db:"name"`
+	Email        string     `json:"email" db:"email"`
+	Phone        string     `json:"phone" db:"phone"`
+	Pwd          string     `json:"-" db:"pwd"`
+	Avatar       string     `json:"avatar" db:"avatar"`
+	Checked      bool       `json:"checked" db:"checked"`
+	Bio          string     `json:"bio" db:"bio"`
+	Domain       string     `json:"domain" db:"domain"`
+	PremiumEndAt *time.Time `json:"premiumEndAt" db:"premium_end_at"`
+	CreatedAt    time.Time  `json:"createdAt" gorm:"column:created_at"`
+	UpdatedAt    time.Time  `json:"updatedAt" gorm:"column:updated_at"`
+	DeletedAt    *time.Time `json:"deletedAt" gorm:"column:deleted_at"`
 
 	WechatOpenid string `json:"wechatOpenid" gorm:"-"`
 }
@@ -247,6 +248,7 @@ func (u *User) FromEnt(eu *ent.User) {
 	u.CreatedAt = eu.CreatedAt
 	u.UpdatedAt = eu.UpdatedAt
 	u.Domain = eu.Domain
+	u.PremiumEndAt = eu.PremiumEndAt
 	// TODO:
 	// DeletedAt *time.Time `json:"deletedAt" gorm:"column:deleted_at"`
 	// WechatOpenid string `json:"wechatOpenid" gorm:"-"`

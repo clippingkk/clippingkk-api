@@ -35,6 +35,12 @@ func (User) Fields() []ent.Field {
 		// unique by login
 		field.String("domain").Default(""),
 
+		field.String("stripe_customer_id").
+			Default(""),
+		field.Time("premium_end_at").
+			Optional().
+			Nillable(),
+
 		field.Time("created_at").
 			Default(time.Now).
 			Immutable(),
@@ -46,8 +52,6 @@ func (User) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			StorageKey("deleted_at"),
-		field.String("stripe_customer_id").
-			Default(""),
 	}
 }
 

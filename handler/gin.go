@@ -194,6 +194,9 @@ func SetupGinRoutes() *gin.Engine {
 	h.POST("/api/v2/payment-subscription", normalAuthMiddleware, paymentSubscriptionHandler)
 	h.GET("/api/v2/payment-order-info", normalAuthMiddleware, paymentOrderInfo)
 
+	paymentAPI := h.Group("/api/v2/payment")
+	paymentAPI.DELETE("/subscription/cancel", normalAuthMiddleware, paymentSubscriptionCancelHandler)
+
 	h.POST("/api/v2/stripe/webhooks", stripeWebhookHandler)
 
 	h.GET("/api/rss/user/:uid/clippings", rssUserRecentClippings)
