@@ -118,6 +118,7 @@ func SetupGinRoutes() *gin.Engine {
 				return
 			}
 			userID = content.ID
+			// TODO: check if user is permium
 		}
 
 		t, ok := c.Get(model.OtelTracerKey)

@@ -502,6 +502,11 @@ func (s siblingClippingObjectResponse) BookClippingID(ctx context.Context) (int3
 func (c clippingResponse) AiSummary(ctx context.Context) (result string, err error) {
 	userID := ctx.Value("userId").(int)
 
+	if userID == 0 {
+		err = NewGraphQLHttpError(http.StatusUnauthorized, errors.New("user not found"))
+		return
+	}
+
 	// only 10 request for 1 user
 	// TODO: check with payment
 	reqCount, err := db.Redis.Incr(ctx, fmt.Sprintf("openai:%d:req:count", userID)).Result()
@@ -509,9 +514,18 @@ func (c clippingResponse) AiSummary(ctx context.Context) (result string, err err
 		return
 	}
 
-	if reqCount > 10 {
-		err = NewGraphQLHttpError(http.StatusPaymentRequired, errors.New("payment required"))
+	ui, err := model.EntClient.User.Get(ctx, userID)
+	if err != nil {
 		return
+	}
+
+	// only 10 request for 1 free user
+	// allow unlimited requests for premium user
+	if reqCount > 10 {
+		if ui.PremiumEndAt == nil || ui.PremiumEndAt.Before(time.Now()) {
+			err = NewGraphQLHttpError(http.StatusPaymentRequired, errors.New("payment required"))
+			return
+		}
 	}
 
 	b, err := wenquService.GetBook(ctx, c.Clipping.BookID)

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
@@ -45,11 +46,18 @@ func rssUserRecentClippings(c *gin.Context) {
 		return
 	}
 
+	// primium user can display 100 clippings
+	// free user just 30 rows
+	limit := 30
+	if u.PremiumEndAt != nil && u.PremiumEndAt.After(time.Now()) {
+		limit = 100
+	}
+
 	cs, err := model.EntClient.Clipping.Query().
 		Where(clipping.CreatedBy(uid)).
 		Where(clipping.Visible(true)).
 		Order(ent.Desc(clipping.FieldID)).
-		Limit(30).
+		Limit(limit).
 		Offset(0).
 		All(c.Request.Context())
 

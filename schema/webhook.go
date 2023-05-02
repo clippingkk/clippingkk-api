@@ -69,6 +69,10 @@ type createWebHookArgs struct {
 }
 
 func (QueryResolver) CreateWebHook(ctx context.Context, args createWebHookArgs) (result webhookItemResponse, err error) {
+	if err = isPremium(ctx); err != nil {
+		return
+	}
+
 	userID := ctx.Value("userId").(int)
 
 	if args.Step != webHookStepOnCreateClippings {
