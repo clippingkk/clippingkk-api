@@ -18,7 +18,7 @@ type AppleService interface {
 	DoWebAuth(ctx context.Context, code string) (result AppleAuthResponse, err error)
 	DoAppAuth(ctx context.Context, code string) (result AppleAuthResponse, err error)
 	GetUserInfo(ctx context.Context, idToken string) (result AppleAuthResponse, err error)
-	PushUserUpdatedClippings(ctx context.Context, u ent.User) error
+	PushUserUpdatedClippings(ctx context.Context, u ent.User, deviceToken string) error
 }
 
 type appleService struct {
@@ -168,19 +168,20 @@ func (a appleService) GetUserInfo(ctx context.Context, idToken string) (result A
 	return
 }
 
-func (a appleService) PushUserUpdatedClippings(ctx context.Context, u ent.User) error {
+func (a appleService) PushUserUpdatedClippings(ctx context.Context, u ent.User, deviceToken string) error {
 	if a.pushClient == nil {
 		return errors.New("no apple push service found")
 	}
 
 	pl := payload.
 		NewPayload().
-		Alert(fmt.Sprintf("%s update clippings right now~", u.Name)).
+		Alert(fmt.Sprintf("%s just updated clippings~", u.Name)).
 		ZeroBadge()
 
 	notification := &apns2.Notification{}
 	// notification.Payload(
-	notification.DeviceToken = "11aa01229f15f0f0c52029d8cf8cd0aeaf2365fe4cebc4af26cd6d76b7919ef7"
+	// notification.DeviceToken = "11aa01229f15f0f0c52029d8cf8cd0aeaf2365fe4cebc4af26cd6d76b7919ef7"
+	notification.DeviceToken = deviceToken
 	notification.Topic = a.appPackageNameIos
 	notification.Payload = pl
 

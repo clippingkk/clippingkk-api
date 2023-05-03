@@ -115,6 +115,7 @@ type Mutation {
   createClippings(payload: [ClippingInput!]!, visible: Boolean): [Clipping!]!
   editClipping(id:Int!, content: String!): Clipping!
   deleteClipping(id: Int!): Clipping!
+  onCreateClippingEnd(startedAt: Int!): Boolean!
 
   syncHomelessBook(title: String!, doubanID: String!): Boolean!
   wechatBindByKey(key: String!): AuthResponse!
