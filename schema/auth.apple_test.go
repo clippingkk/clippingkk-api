@@ -148,8 +148,9 @@ func (s *authAppleTestSuite) TestLoginByAppleAndBind() {
 
 	assert.EqualValues(s.T(), uu.ID, ut.ID())
 
+	myId := int32(uu.ID)
 	meRes, err := q.Me(ctx, meArgs{
-		ID: int32(uu.ID),
+		ID: &myId,
 	})
 	assert.Nil(s.T(), err)
 	exts, err := meRes.ExternalInfo(ctx)

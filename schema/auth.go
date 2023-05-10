@@ -355,7 +355,7 @@ type inputMeQueryPagination struct {
 }
 
 type meArgs struct {
-	ID         int32
+	ID         *int32
 	Domain     *string
 	Pagination *inputMeQueryPagination
 }
@@ -370,7 +370,31 @@ func (QueryResolver) Me(ctx context.Context, args meArgs) (resp userResponse, er
 	if args.Domain != nil {
 		stat.Where(user.Domain(*args.Domain))
 	} else {
-		stat.Where(user.ID(int(args.ID)))
+		uid := -1
+		if args.ID != nil {
+			uid = int(*args.ID)
+		}
+		if args.ID == nil {
+			userIDVal := ctx.Value("userId")
+			if userIDVal == nil {
+				err = NewGraphQLHttpError(http.StatusUnauthorized, errors.New("unauthorized"))
+				return
+			}
+
+			userID, ok := userIDVal.(int)
+			if !ok {
+				err = NewGraphQLHttpError(http.StatusUnauthorized, errors.New("unauthorized"))
+				return
+			}
+			uid = userID
+		}
+
+		if uid <= 0 {
+			err = NewGraphQLHttpError(http.StatusUnauthorized, errors.New("unauthorized"))
+			return
+		}
+
+		stat.Where(user.ID(int(uid)))
 	}
 	uu, err := stat.Only(ctx)
 
