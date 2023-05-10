@@ -107,8 +107,8 @@ func (s stripeService) GetSubscriptionPaymentIntent(ctx context.Context, priceId
 		return nil, err
 	}
 	checkoutSession := &stripe.CheckoutSessionParams{
-		SuccessURL: stripe.String(fmt.Sprintf("%s/payment/success?sessionId={CHECKOUT_SESSION_ID}", s.feHost)),
-		CancelURL:  stripe.String(fmt.Sprintf("%s/payment/canceled", s.feHost)),
+		SuccessURL: stripe.String(fmt.Sprintf("%s/payment/success?sessionId={CHECKOUT_SESSION_ID}&uid=%d", s.feHost, u.ID)),
+		CancelURL:  stripe.String(fmt.Sprintf("%s/payment/canceled?uid=%d", s.feHost, u.ID)),
 		Customer:   stripe.String(cid),
 		Mode:       stripe.String(string(stripe.CheckoutSessionModeSubscription)),
 		LineItems: []*stripe.CheckoutSessionLineItemParams{
