@@ -74,7 +74,7 @@ func SetupGinRoutes() *gin.Engine {
 			"https://konzert.annatarhe.com",
 		},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
-		AllowHeaders:     []string{"Origin", "Authorization", "Content-Type", "X-Basic", "sentry-trace", "baggage"},
+		AllowHeaders:     []string{"Origin", "Authorization", "Content-Type", "X-Basic", "sentry-trace", "baggage", "x-accept-language"},
 		ExposeHeaders:    []string{"Content-Length"},
 		AllowCredentials: true,
 		AllowOriginFunc: func(origin string) bool {
