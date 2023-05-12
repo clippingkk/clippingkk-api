@@ -90,6 +90,13 @@ func SetupGinRoutes() *gin.Engine {
 	h.GET("/api/v2/graphql", GraphqlPlaygroundHandler)
 	h.POST("/api/v2/graphql", xAuthBasic, func(c *gin.Context) {
 		realIP := c.Request.Header.Get("X-Forwarded-For")
+		lng := c.Request.Header.Get("X-Accept-Language")
+		if lng == "" {
+			lng = c.Request.Header.Get("Accept-Language")
+		}
+		if strings.Contains(lng, ",") {
+			lng = strings.Split(lng, ",")[0]
+		}
 		hub := sentrygin.GetHubFromContext(c)
 		userID := 0
 		authorization := c.Request.Header.Get("Authorization")
@@ -129,6 +136,7 @@ func SetupGinRoutes() *gin.Engine {
 		ctxx := context.WithValue(c.Request.Context(), model.OtelTracerKey, t)
 		// legacy
 		ctx := context.WithValue(ctxx, "userId", userID)
+		ctx = context.WithValue(ctx, "lang", lng)
 		ctx = context.WithValue(ctx, model.GinGraphQLContextKey, model.GinGraphQLContextType{
 			IP:     realIP,
 			UserID: userID,

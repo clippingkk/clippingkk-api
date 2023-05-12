@@ -7,7 +7,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/pemistahl/lingua-go"
 	"github.com/sirupsen/logrus"
 )
 
@@ -27,7 +26,6 @@ var cfTurnstile model.CfTurnstileService
 var stripeService model.StripeService
 var openAIService model.OpenAIService
 var wenquService model.WenquService
-var langDetector lingua.LanguageDetector
 
 var appleService model.AppleService
 
@@ -97,15 +95,6 @@ func InitService(
 		logrus.Panicln(err)
 	}
 	web3Service = w3s
-	languages := []lingua.Language{
-		lingua.English,
-		lingua.Chinese,
-	}
-
-	langDetector = lingua.NewLanguageDetectorBuilder().
-		FromLanguages(languages...).
-		WithMinimumRelativeDistance(0.9).
-		Build()
 }
 
 func InjectService(

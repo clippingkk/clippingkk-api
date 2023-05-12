@@ -15,7 +15,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
 	"github.com/go-redis/cache/v9"
-	"github.com/pemistahl/lingua-go"
 	"github.com/sirupsen/logrus"
 )
 
@@ -501,6 +500,7 @@ func (s siblingClippingObjectResponse) BookClippingID(ctx context.Context) (int3
 
 func (c clippingResponse) AiSummary(ctx context.Context) (result string, err error) {
 	userID := ctx.Value("userId").(int)
+	lang := ctx.Value("lang").(string)
 
 	if userID == 0 {
 		err = NewGraphQLHttpError(http.StatusUnauthorized, errors.New("user not found"))
@@ -543,11 +543,6 @@ func (c clippingResponse) AiSummary(ctx context.Context) (result string, err err
 		return
 	}
 
-	lang, exists := langDetector.DetectLanguageOf(c.Clipping.Content)
-	if !exists {
-		lang = lingua.Chinese
-	}
-
-	result, err = openAIService.GetClippingSummary(ctx, c.Clipping, b.Title, b.Author, lang.String())
+	result, err = openAIService.GetClippingSummary(ctx, c.Clipping, b.Title, b.Author, lang)
 	return
 }
