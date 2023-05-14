@@ -10,7 +10,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/go-redis/cache/v9"
 	"github.com/otiai10/openaigo"
-	"github.com/sirupsen/logrus"
 	"go.opentelemetry.io/otel/attribute"
 	oteltrace "go.opentelemetry.io/otel/trace"
 )
@@ -66,7 +65,6 @@ func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, book
 		return "", err
 	}
 
-	logrus.Info(response.ID, response.Object)
 	if len(response.Choices) == 0 {
 		return "", nil
 	}
