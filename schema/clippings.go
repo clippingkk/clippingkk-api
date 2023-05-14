@@ -534,15 +534,15 @@ func (c clippingResponse) AiSummary(ctx context.Context) (result string, err err
 	}
 
 	if len(c.Clipping.Content) < 4 {
-		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("AI can only work that content more than 4 charactors"))
+		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("AI can only work that content more than 4 characters"))
 		return
 	}
 
 	if len(c.Clipping.Content) > 2048 {
-		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("AI can only work that content less than 2048 charactors"))
+		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("AI can only work that content less than 2048 characters"))
 		return
 	}
 
-	result, err = openAIService.GetClippingSummary(ctx, c.Clipping, b.Title, b.Author, lang)
+	result, err = openAIService.GetClippingSummary(ctx, c.Clipping, b, lang)
 	return
 }

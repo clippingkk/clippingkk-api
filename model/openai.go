@@ -14,8 +14,14 @@ import (
 	oteltrace "go.opentelemetry.io/otel/trace"
 )
 
+var langMap = map[string]string{
+	"zh": "Chinese",
+	"ko": "Korean",
+	"en": "English",
+}
+
 type OpenAIService interface {
-	GetClippingSummary(ctx context.Context, ck Clipping, bookTitle, bookAuthor string, lang string) (string, error)
+	GetClippingSummary(ctx context.Context, ck Clipping, bk WenquBook, lang string) (string, error)
 	Enhance(ctx context.Context, promptId int, bookName, passage, content string, lang string) (string, error)
 }
 
@@ -33,7 +39,7 @@ func NewOpenAIService(apiKey string) OpenAIService {
 	}
 }
 
-func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, bookTitle, bookAuthor string, lang string) (reply string, err error) {
+func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, bk WenquBook, lang string) (reply string, err error) {
 	tracer, ok := ctx.Value(OtelTracerKey).(oteltrace.Tracer)
 	if ok {
 		_, span := tracer.Start(ctx, "openai.summary.clipping")
@@ -51,12 +57,23 @@ func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, book
 	}
 	err = nil
 
+	d := map[string]string{
+		"book_title":        bk.Title,
+		"book_author":       bk.Author,
+		"book_publish_date": bk.Pubdate.Format(time.RFC3339),
+		"book_url":          bk.URL,
+		"book_isbn":         bk.Isbn,
+		"passage":           ck.Content,
+	}
+
+	jsonContent, _ := json.Marshal(d)
+
 	request := openaigo.ChatCompletionRequestBody{
 		Model: "gpt-3.5-turbo",
 		Messages: []openaigo.ChatMessage{
-			{Role: "system", Content: "You are very knowledgeable, educated, have read many books, and can help me explain passages in the book"},
-			{Role: "system", Content: fmt.Sprintf("You have to translate all your answer to %s", lang)},
-			{Role: "user", Content: fmt.Sprintf("Please help me explain what %s meant by this passage in the book 「%s」\n\n %s", bookAuthor, bookTitle, ck.Content)},
+			{Role: "system", Content: "You are a knowledgeable and highly educated assistant with extensive reading experience. I will provide you with a JSON file containing information about the book I am reading and the passage I would like to understand. Your task is to help me explain it in a clear and concise manner"},
+			{Role: "system", Content: fmt.Sprintf("You have to translate all your answer to %s", langMap[lang])},
+			{Role: "user", Content: string(jsonContent)},
 		},
 	}
 	response, err := o.client.Chat(ctx, request)
@@ -108,7 +125,7 @@ func (o openAIService) Enhance(ctx context.Context, promptId int, bookName, pass
 		Model: "gpt-3.5-turbo",
 		Messages: []openaigo.ChatMessage{
 			{Role: "system", Content: prompt},
-			{Role: "system", Content: fmt.Sprintf("You need translate all your answers to the language: %s", lang)},
+			{Role: "system", Content: fmt.Sprintf("You need translate all your answers to the language: %s", langMap[lang])},
 			{Role: "user", Content: string(jsonContent)},
 		},
 	}
