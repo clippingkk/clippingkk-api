@@ -46,6 +46,7 @@ var fileNames = []string{
 	"types/reaction.graphql",
 	"types/user.graphql",
 	"types/webhook.graphql",
+	"types/ai.graphql",
 }
 
 func String() string {

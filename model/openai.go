@@ -2,6 +2,7 @@ package model
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -16,6 +17,7 @@ import (
 
 type OpenAIService interface {
 	GetClippingSummary(ctx context.Context, ck Clipping, bookTitle, bookAuthor string, lang string) (string, error)
+	Enhance(ctx context.Context, promptId int, bookName, passage, content string, lang string) (string, error)
 }
 
 const openaiBaseUrl = "https://openai-api.fanyijing.love/v1"
@@ -76,5 +78,53 @@ func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, book
 		Value: reply,
 		TTL:   time.Hour * 10,
 	})
+	return reply, nil
+}
+
+func (o openAIService) Enhance(ctx context.Context, promptId int, bookName, passage, content string, lang string) (string, error) {
+	tracer := ctx.Value(OtelTracerKey).(oteltrace.Tracer)
+	_, span := tracer.Start(ctx, "openai.aiEnhance")
+	span.SetAttributes(attribute.Int("id", promptId))
+	defer span.End()
+
+	prompt, ok := prompts[promptId]
+	if !ok {
+		return "", errors.New("prompt not found")
+	}
+
+	enhanceContent := map[string]string{
+		"comment": content,
+	}
+
+	if bookName != "" {
+		enhanceContent["book"] = bookName
+	}
+
+	if passage != "" {
+		enhanceContent["passage"] = passage
+	}
+
+	jsonContent, _ := json.Marshal(enhanceContent)
+
+	request := openaigo.ChatCompletionRequestBody{
+		Model: "gpt-3.5-turbo",
+		Messages: []openaigo.ChatMessage{
+			{Role: "system", Content: prompt},
+			{Role: "system", Content: fmt.Sprintf("You need translate all your answers to the language: %s", lang)},
+			{Role: "user", Content: string(jsonContent)},
+		},
+	}
+	response, err := o.client.Chat(ctx, request)
+
+	if err != nil {
+		return "", err
+	}
+
+	if len(response.Choices) == 0 {
+		return "", nil
+	}
+
+	reply := response.Choices[0].Message.Content
+	span.SetAttributes(attribute.Int("token", response.Usage.TotalTokens))
 	return reply, nil
 }

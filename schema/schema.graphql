@@ -160,4 +160,6 @@ type Mutation {
   bindDeviceToken(
     iosDeviceToken: String!
   ): User!
+
+  aiEnhanceComment(promptId: Int!, bookName: String, clippingId: Int, content: String!): AIEnhanceResponse!
 }

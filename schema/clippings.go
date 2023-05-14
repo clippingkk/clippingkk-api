@@ -539,7 +539,7 @@ func (c clippingResponse) AiSummary(ctx context.Context) (result string, err err
 	}
 
 	if len(c.Clipping.Content) > 2048 {
-		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("AI can only work that content less than 4 charactors"))
+		err = NewGraphQLHttpError(http.StatusBadRequest, errors.New("AI can only work that content less than 2048 charactors"))
 		return
 	}
 
