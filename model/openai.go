@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/go-redis/cache/v9"
 	"github.com/otiai10/openaigo"
@@ -25,15 +26,13 @@ type OpenAIService interface {
 	Enhance(ctx context.Context, promptId int, bookName, passage, content string, lang string) (string, error)
 }
 
-const openaiBaseUrl = "https://openai-api.fanyijing.love/v1"
-
 type openAIService struct {
 	client *openaigo.Client
 }
 
 func NewOpenAIService(apiKey string) OpenAIService {
 	client := openaigo.NewClient(apiKey)
-	client.BaseURL = openaiBaseUrl
+	client.BaseURL = config.GetRuntimeConfig().OpenAIBaseURL
 	return openAIService{
 		client: client,
 	}
