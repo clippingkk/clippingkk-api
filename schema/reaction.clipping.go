@@ -100,6 +100,7 @@ func (r reactionSymbolCountResponse) Count(ctx context.Context) (int32, error) {
 		EntClient.
 		Reaction.
 		Query().
+		Where(reaction.Symbol(r.symbol)).
 		Where(reaction.Target(model.ReactionTargetClipping)).
 		Where(reaction.TargetId(r.clippingID)).
 		Count(ctx)
@@ -115,6 +116,7 @@ func (r reactionSymbolCountResponse) Done(ctx context.Context) (bool, error) {
 		EntClient.
 		Reaction.
 		Query().
+		Where(reaction.Symbol(r.symbol)).
 		Where(reaction.Target(model.ReactionTargetClipping)).
 		Where(reaction.TargetId(r.clippingID)).
 		Where(reaction.Creator(userID)).
@@ -131,6 +133,7 @@ func (r reactionSymbolCountResponse) Recently(ctx context.Context) (result []rea
 		EntClient.
 		Reaction.
 		Query().
+		Where(reaction.Symbol(r.symbol)).
 		Where(reaction.Target(model.ReactionTargetClipping)).
 		Where(reaction.TargetId(r.clippingID)).
 		Order(ent.Desc(reaction.FieldCreatedAt)).
