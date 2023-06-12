@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/clippingkk/clippingkk-api/ent"
@@ -24,7 +25,12 @@ type loginByWeb3Args struct {
 
 func (QueryResolver) LoginByWeb3(ctx context.Context, args loginByWeb3Args) (resp authResponse, err error) {
 	resp.isFrom3rdPart = true
-	isValid := web3Service.VerifySignature(args.Payload.Address, args.Payload.Text, args.Payload.Signature)
+	isValid, err := web3Service.VerifySignature(args.Payload.Address, args.Payload.Text, args.Payload.Signature)
+
+	if err != nil {
+		err = NewGraphQLHttpError(http.StatusBadRequest, err)
+		return
+	}
 
 	if !isValid {
 		err = errors.New("signature invalid")
@@ -67,7 +73,11 @@ type bindWeb3AddressArgs struct {
 }
 
 func (QueryResolver) BindWeb3Address(ctx context.Context, args bindWeb3AddressArgs) (resp authResponse, err error) {
-	isValid := web3Service.VerifySignature(args.Payload.Address, args.Payload.Text, args.Payload.Signature)
+	isValid, err := web3Service.VerifySignature(args.Payload.Address, args.Payload.Text, args.Payload.Signature)
+
+	if err != nil {
+		return
+	}
 
 	if !isValid {
 		err = errors.New("signature invalid")
