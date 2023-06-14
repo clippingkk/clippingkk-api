@@ -44,7 +44,7 @@ func (QueryResolver) LoginByWeb3(ctx context.Context, args loginByWeb3Args) (res
 		Where(
 			user.HasAddressWith(
 				web3address.Address(
-					args.Payload.Address,
+					strings.ToLower(args.Payload.Address),
 				),
 			),
 		).
@@ -88,7 +88,7 @@ func (QueryResolver) BindWeb3Address(ctx context.Context, args bindWeb3AddressAr
 		EntClient.
 		Web3Address.
 		Query().
-		Where(web3address.Address(args.Payload.Address)).
+		Where(web3address.Address(strings.ToLower(args.Payload.Address))).
 		Exist(ctx)
 	if err != nil {
 		return
@@ -139,7 +139,7 @@ func (QueryResolver) BindWeb3Address(ctx context.Context, args bindWeb3AddressAr
 		}
 		_, err = tx.Web3Address.
 			Create().
-			SetAddress(args.Payload.Address).
+			SetAddress(strings.ToLower(args.Payload.Address)).
 			SetOwnerID(uu.ID).
 			Save(ctx)
 		if err != nil {
@@ -179,7 +179,7 @@ func (QueryResolver) BindWeb3Address(ctx context.Context, args bindWeb3AddressAr
 		EntClient.
 		Web3Address.
 		Create().
-		SetAddress(args.Payload.Address).
+		SetAddress(strings.ToLower(args.Payload.Address)).
 		SetOwner(u).
 		Save(ctx)
 	if err != nil {
