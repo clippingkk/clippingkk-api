@@ -25,3 +25,8 @@ config/clippingkk.ios.AuthKey_R5P8KKL875.p8
 config/ck.encrypt.pub
 config/ck.encrypt.priv
 .env.testing
+
+# prompt-pal
+
+schema.g.json
+model/*.g.go

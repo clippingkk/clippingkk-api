@@ -36,6 +36,8 @@ type RuntimeConfig struct {
 	Debug                       bool   `envconfig:"DEBUG" default:"false"`
 	FeHost                      string `envconfig:"FE_HOST" default:"https://clippingkk.annatarhe.com"`
 	OpenAIBaseURL               string `envconfig:"OPENAI_BASE_URL" default:"https://api.openai.com/v1"`
+	PromptPalEndpoint           string `envconfig:"PROMPTPAL_ENDPOINT" default:"https://prompt-pal.annatarhe.com"`
+	PromptPalAPIToken           string `envconfig:"PROMPTPAL_API_TOKEN"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8

@@ -2,11 +2,11 @@ package model
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
 
+	pp "github.com/PromptPal/go-sdk/promptpal"
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/go-redis/cache/v9"
@@ -27,14 +27,19 @@ type OpenAIService interface {
 }
 
 type openAIService struct {
-	client *openaigo.Client
+	client   *openaigo.Client
+	ppClient pp.PromptPalClient
 }
 
 func NewOpenAIService(apiKey string) OpenAIService {
 	client := openaigo.NewClient(apiKey)
 	client.BaseURL = config.GetRuntimeConfig().OpenAIBaseURL
+
+	c := pp.NewPromptPalClient(config.GetRuntimeConfig().PromptPalEndpoint, config.GetRuntimeConfig().PromptPalAPIToken)
+
 	return openAIService{
-		client: client,
+		client:   client,
+		ppClient: c,
 	}
 }
 
@@ -56,36 +61,25 @@ func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, bk W
 	}
 	err = nil
 
-	d := map[string]string{
-		"book_title":        bk.Title,
-		"book_author":       bk.Author,
-		"book_publish_date": bk.Pubdate.Format(time.RFC3339),
-		"book_url":          bk.URL,
-		"book_isbn":         bk.Isbn,
-		"passage":           ck.Content,
-	}
-
-	jsonContent, _ := json.Marshal(d)
-
-	request := openaigo.ChatCompletionRequestBody{
-		Model: "gpt-3.5-turbo",
-		Messages: []openaigo.ChatMessage{
-			{Role: "system", Content: "You are a knowledgeable and highly educated assistant with extensive reading experience. I will provide you with a JSON file containing information about the book I am reading and the passage I would like to understand. Your task is to help me explain it in a clear and concise manner"},
-			{Role: "system", Content: fmt.Sprintf("You have to translate all your answer to %s", langMap[lang])},
-			{Role: "user", Content: string(jsonContent)},
+	resp, err := o.ppClient.Execute(
+		ctx,
+		string(CKPromptDescribeBookPassage),
+		CKPromptDescribeBookPassageVariables{
+			Lang:      langMap[lang],
+			BookTitle: bk.Title,
+			Author:    bk.Author,
+			PbDate:    bk.Pubdate.Format(time.RFC3339),
+			Url:       bk.URL,
+			Isbn:      bk.Isbn,
 		},
-	}
-	response, err := o.client.Chat(ctx, request)
+		nil,
+	)
 
 	if err != nil {
 		return "", err
 	}
 
-	if len(response.Choices) == 0 {
-		return "", nil
-	}
-
-	reply = response.Choices[0].Message.Content
+	reply = resp.ResponseMessage
 	db.Cache.Set(&cache.Item{
 		Ctx:   ctx,
 		Key:   cacheKey,
@@ -101,44 +95,35 @@ func (o openAIService) Enhance(ctx context.Context, promptId int, bookName, pass
 	span.SetAttributes(attribute.Int("id", promptId))
 	defer span.End()
 
-	prompt, ok := prompts[promptId]
-	if !ok {
-		return "", errors.New("prompt not found")
+	prompt := CKPromptCommentProfessional
+
+	if promptId == 1 {
+		prompt = CKPromptCommentProfessional
+	}
+	if promptId == 2 {
+		prompt = CKPromptCommentsOphisticated
+	}
+	if promptId == 3 {
+		prompt = CKPromptCommentCasual
 	}
 
-	enhanceContent := map[string]string{
-		"comment": content,
-	}
-
-	if bookName != "" {
-		enhanceContent["book"] = bookName
-	}
-
-	if passage != "" {
-		enhanceContent["passage"] = passage
-	}
-
-	jsonContent, _ := json.Marshal(enhanceContent)
-
-	request := openaigo.ChatCompletionRequestBody{
-		Model: "gpt-3.5-turbo",
-		Messages: []openaigo.ChatMessage{
-			{Role: "system", Content: prompt},
-			{Role: "system", Content: fmt.Sprintf("You need translate all your answers to the language: %s", langMap[lang])},
-			{Role: "user", Content: string(jsonContent)},
+	resp, err := o.ppClient.Execute(
+		ctx,
+		string(prompt),
+		CKPromptCommentProfessionalVariables{
+			Lang:    langMap[lang],
+			Book:    bookName,
+			Passage: passage,
+			Comment: content,
 		},
-	}
-	response, err := o.client.Chat(ctx, request)
+		nil,
+	)
 
 	if err != nil {
 		return "", err
 	}
 
-	if len(response.Choices) == 0 {
-		return "", nil
-	}
-
-	reply := response.Choices[0].Message.Content
-	span.SetAttributes(attribute.Int("token", response.Usage.TotalTokens))
+	reply := resp.ResponseMessage
+	span.SetAttributes(attribute.Int("token", resp.ResponseTokenCount))
 	return reply, nil
 }

@@ -1,0 +1,10 @@
+input:
+    http:
+        url: https://prompt-pal.annatarhe.com
+        token: "@env.PROMPTPAL_API_TOKEN"
+output:
+    schema: ./schema.g.json
+    go_types:
+        prefix: CK
+        package_name: model
+        output: ./model/prompt-pal.g.go

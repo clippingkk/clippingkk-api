@@ -44,7 +44,7 @@ type emptyPayload struct{}
 func isAdmin(ctx context.Context) bool {
 	userid := ctx.Value("userId").(int)
 	if config.IsDev {
-		return userid == int(2)
+		return userid == int(1)
 	}
 	return userid == int(1)
 }

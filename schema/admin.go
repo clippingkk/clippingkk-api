@@ -19,7 +19,6 @@ type uncheckedBook struct {
 }
 
 func (QueryResolver) AdminDashboard(ctx context.Context, args adminDashboardArgs) (result adminDashboardResponse, err error) {
-
 	if !isAdmin(ctx) {
 		err = NewGraphQLHttpError(http.StatusForbidden, errors.New("not admin"))
 		return
