@@ -80,7 +80,7 @@ func (w wenquService) GetBook(ctx context.Context, dbID string) (resp WenquBook,
 		return
 	}
 
-	req.Header.Add("x-simple-check", w.token)
+	req.Header.Add("X-Simple-Check", w.token)
 	res, err := w.client.Do(req)
 	if err != nil {
 		return
@@ -91,6 +91,17 @@ func (w wenquService) GetBook(ctx context.Context, dbID string) (resp WenquBook,
 	if err != nil {
 		return
 	}
-	err = json.Unmarshal(body, &resp)
+	var wenquResponse WenquResponse
+	err = json.Unmarshal(body, &wenquResponse)
+
+	if err != nil {
+		return
+	}
+
+	if wenquResponse.Count == 0 || len(wenquResponse.Books) == 0 {
+		return
+	}
+
+	resp = wenquResponse.Books[0]
 	return
 }

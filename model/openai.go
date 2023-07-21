@@ -34,8 +34,10 @@ type openAIService struct {
 func NewOpenAIService(apiKey string) OpenAIService {
 	client := openaigo.NewClient(apiKey)
 	client.BaseURL = config.GetRuntimeConfig().OpenAIBaseURL
-
-	c := pp.NewPromptPalClient(config.GetRuntimeConfig().PromptPalEndpoint, config.GetRuntimeConfig().PromptPalAPIToken)
+	c := pp.NewPromptPalClient(
+		config.GetRuntimeConfig().PromptPalEndpoint,
+		config.GetRuntimeConfig().PromptPalAPIToken,
+	)
 
 	return openAIService{
 		client:   client,

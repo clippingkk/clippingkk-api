@@ -511,11 +511,13 @@ func (c clippingResponse) AiSummary(ctx context.Context) (result string, err err
 	// TODO: check with payment
 	reqCount, err := db.Redis.Incr(ctx, fmt.Sprintf("openai:%d:req:count", userID)).Result()
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 
 	ui, err := model.EntClient.User.Get(ctx, userID)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 
@@ -530,6 +532,7 @@ func (c clippingResponse) AiSummary(ctx context.Context) (result string, err err
 
 	b, err := wenquService.GetBook(ctx, c.Clipping.BookID)
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
 
@@ -544,5 +547,9 @@ func (c clippingResponse) AiSummary(ctx context.Context) (result string, err err
 	}
 
 	result, err = openAIService.GetClippingSummary(ctx, c.Clipping, b, lang)
+	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		return
+	}
 	return
 }
