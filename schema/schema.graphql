@@ -158,7 +158,12 @@ type Mutation {
   ): Boolean!
 
   bindDeviceToken(
+    deviceId: String!
+    deviceName: String!
+    appVersion: String!
     iosDeviceToken: String!
+    os: String!
+    osVersion: String!
   ): User!
 
   aiEnhanceComment(promptId: Int!, bookName: String, clippingId: Int, content: String!): AIEnhanceResponse!

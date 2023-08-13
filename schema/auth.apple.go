@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/device"
 	"github.com/clippingkk/clippingkk-api/ent/externalaccount"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
@@ -236,6 +237,11 @@ func (QueryResolver) BindAppleUnique(ctx context.Context, args bindAppleUniqueAr
 }
 
 type bindDeviceTokenArgs struct {
+	DeviceId       string
+	DeviceName     string
+	AppVersion     string
+	Os             string
+	OsVersion      string
 	IosDeviceToken string
 }
 
@@ -246,21 +252,49 @@ func (QueryResolver) BindDeviceToken(ctx context.Context, args bindDeviceTokenAr
 	}
 	userID := ctx.Value("userId").(int)
 
-	err := model.
-		EntClient.
-		ExternalAccount.
-		Create().
-		SetIosDeviceId(args.IosDeviceToken).
-		SetUserId(userID).
-		OnConflictColumns(externalaccount.FieldUserId).
-		UpdateIosDeviceId().
-		Exec(ctx)
+	tx, err := model.EntClient.Tx(ctx)
+
 	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		return resp, err
+	}
+
+	exist, err := tx.
+		Device.
+		Query().
+		Where(device.IosDeviceToken(args.IosDeviceToken)).
+		Where(device.UserId(userID)).
+		Exist(ctx)
+
+	if err != nil {
+		tx.Rollback()
 		return resp, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
-	u, err := model.EntClient.User.Get(ctx, userID)
+	if !exist {
+		err := tx.Device.Create().
+			SetIosDeviceToken(args.IosDeviceToken).
+			SetUserId(userID).
+			SetDeviceId(args.DeviceId).
+			SetDeviceName(args.DeviceName).
+			SetOs(device.Os(args.Os)).
+			SetOsVersion(args.OsVersion).
+			SetAppVersion(args.AppVersion).
+			Exec(ctx)
+
+		if err != nil {
+			tx.Rollback()
+			return resp, NewGraphQLHttpError(http.StatusInternalServerError, err)
+		}
+	}
+
+	u, err := tx.User.Get(ctx, userID)
 	if err != nil {
+		tx.Rollback()
+		return resp, NewGraphQLHttpError(http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit(); err != nil {
 		return resp, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
@@ -273,5 +307,11 @@ func (QueryResolver) BindDeviceToken(ctx context.Context, args bindDeviceTokenAr
 		Limit:  10,
 		LastID: nil,
 	}
+
+	err = appleService.PushUserUpdatedClippings(ctx, *u, args.IosDeviceToken)
+	if err != nil {
+		return resp, err
+	}
+
 	return resp, nil
 }

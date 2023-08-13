@@ -728,9 +728,6 @@ func (u userResponse) ExternalInfo(ctx context.Context) (res externalInfoRespons
 	return
 }
 
-func (e externalInfoResponse) IosDeviceId() string {
-	return e.external.IosDeviceId
-}
 func (e externalInfoResponse) GithubBound() bool {
 	return e.external.GithubAccessToken != ""
 }

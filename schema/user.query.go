@@ -2,13 +2,16 @@ package schema
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net/http"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
+	"github.com/clippingkk/clippingkk-api/ent/device"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/go-redis/cache/v9"
 )
@@ -101,4 +104,55 @@ func (u userAnalysisTimelineRowResponse) StartAt() string {
 }
 func (u userAnalysisTimelineRowResponse) LastAt() string {
 	return u.LastRow.CreatedAt.Format(time.RFC3339)
+}
+
+type deviceInfoResponse struct {
+	di ent.Device
+}
+
+func (u userResponse) Devices(ctx context.Context) (result []deviceInfoResponse, err error) {
+	if !isRequesterMe(ctx, u.user.ID) {
+		err = errors.New("permission deny")
+		return
+	}
+	devices, err := model.EntClient.Device.
+		Query().
+		Where(device.UserId(u.user.ID)).
+		All(ctx)
+
+	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		return
+	}
+
+	for _, di := range devices {
+		result = append(result, deviceInfoResponse{
+			di: *di,
+		})
+	}
+	return
+
+}
+
+func (d deviceInfoResponse) DeviceId() string {
+	return d.di.DeviceId
+}
+func (d deviceInfoResponse) DeviceName() string {
+	return d.di.DeviceName
+}
+func (d deviceInfoResponse) AppVersion() string {
+	return d.di.AppVersion
+}
+func (d deviceInfoResponse) IosDeviceToken() string {
+	return d.di.IosDeviceToken
+}
+func (d deviceInfoResponse) Os() string {
+	return string(d.di.Os)
+}
+func (d deviceInfoResponse) OsVersion() string {
+	return d.di.OsVersion
+}
+
+func (d deviceInfoResponse) CreatedAt() string {
+	return d.di.CreateTime.Format(time.RFC3339)
 }

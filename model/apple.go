@@ -4,14 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 
 	"github.com/Timothylock/go-signin-with-apple/apple"
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/sideshow/apns2"
-	"github.com/sideshow/apns2/certificate"
 	"github.com/sideshow/apns2/payload"
-	"github.com/sirupsen/logrus"
+	"github.com/sideshow/apns2/token"
 )
 
 type AppleService interface {
@@ -52,12 +52,28 @@ func NewAppleService(appleAuthP8Secret string) AppleService {
 
 	// TODO:
 	// enable if push avaliable
-	if false {
-		cert, err := certificate.FromP12File("../cert.p12", "")
+	if true {
+		// cert, err := certificate.FromP12File("../cert.p12", "")
+		// cert, err := certificate.FromPemBytes("../cert.p12", "")
+		// if err != nil {
+		// 	logrus.Fatal("Cert Error:", err)
+		// }
+
+		// client := apns2.NewClient(cert).Production()
+		// s.pushClient = client
+
+		authKey, err := token.AuthKeyFromBytes([]byte(appleAuthP8Secret))
 		if err != nil {
-			logrus.Fatal("Cert Error:", err)
+			log.Fatal("token error:", err)
 		}
-		client := apns2.NewClient(cert).Production()
+
+		token := &token.Token{
+			AuthKey: authKey,
+			TeamID:  config.GetRuntimeConfig().AppleAuthTeamID,
+			KeyID:   config.GetRuntimeConfig().AppleAuthKeyID,
+		}
+
+		client := apns2.NewTokenClient(token)
 		s.pushClient = client
 	}
 

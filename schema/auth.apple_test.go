@@ -157,7 +157,12 @@ func (s *authAppleTestSuite) TestLoginByAppleAndBind() {
 	assert.Nil(s.T(), err)
 	logrus.Println("app unique", meRes.ID(), exts.AppleUnique())
 	assert.EqualValues(s.T(), mockedAAResp.Unique, exts.AppleUnique())
-	assert.EqualValues(s.T(), dt, exts.IosDeviceId())
+
+	dis, err := meRes.Devices(ctx)
+	assert.Nil(s.T(), err)
+	assert.Len(s.T(), dis, 1)
+	di := dis[0]
+	assert.EqualValues(s.T(), dt, di.IosDeviceToken())
 }
 
 func (s *authAppleTestSuite) TearDownSuite() {

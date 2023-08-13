@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
-	"github.com/clippingkk/clippingkk-api/ent/externalaccount"
+	"github.com/clippingkk/clippingkk-api/ent/device"
 	"github.com/clippingkk/clippingkk-api/ent/userconnects"
 	"github.com/clippingkk/clippingkk-api/model"
 )
@@ -25,17 +25,6 @@ func (QueryResolver) OnCreateClippingEnd(ctx context.Context, args onCreateClipp
 	userID := ctx.Value("userId").(int)
 
 	u, err := model.EntClient.User.Get(ctx, userID)
-	if err != nil {
-		return
-	}
-
-	myIOSDeviceId, err := model.
-		EntClient.
-		ExternalAccount.
-		Query().
-		Where(externalaccount.UserId(userID)).
-		Select(externalaccount.FieldIosDeviceId).
-		String(ctx)
 	if err != nil {
 		return
 	}
@@ -75,20 +64,20 @@ func (QueryResolver) OnCreateClippingEnd(ctx context.Context, args onCreateClipp
 		return
 	}
 
+	allTargets = append(allTargets, userID)
+
+	// TODO: make it async and chunk it
 	iosDeviceList, err := model.
 		EntClient.
-		ExternalAccount.
+		Device.
 		Query().
-		Where(externalaccount.UserIdIn(allTargets...)).
-		Where(externalaccount.IosDeviceIdNEQ("")).
-		Select(externalaccount.FieldIosDeviceId).
+		Where(device.UserIdIn(allTargets...)).
+		Where(device.OsEQ(device.OsIos)).
+		Where(device.IosDeviceTokenNEQ("")).
+		Select(device.FieldIosDeviceToken).
 		Strings(ctx)
 	if err != nil {
 		return
-	}
-
-	if myIOSDeviceId != "" {
-		iosDeviceList = append(iosDeviceList, myIOSDeviceId)
 	}
 
 	for _, deviceToken := range iosDeviceList {

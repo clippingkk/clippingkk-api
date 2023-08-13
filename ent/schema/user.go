@@ -60,5 +60,6 @@ func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("address", Web3Address.Type),
 		edge.To("orders", Order.Type),
+		edge.To("devices", Device.Type),
 	}
 }

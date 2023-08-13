@@ -13,6 +13,16 @@ enum SubscriptionStatus {
   unpaid
 }
 
+type DeviceInfo {
+  deviceId: String!
+  deviceName: String!
+  appVersion: String!
+  iosDeviceToken: String!
+  os: String!
+  osVersion: String!
+  createdAt: String!
+}
+
 type AuthResponse {
   user: User!
   token: String!
@@ -39,7 +49,6 @@ type UserAnalysisTimelineRow {
 }
 
 type UserExternalInfo {
-  iosDeviceId: String!
   githubBound: Boolean!
   appleUnique: String!
   address: [String!]!
@@ -84,6 +93,7 @@ type User {
   domain: String!
   bio: String!
 
+  devices: [DeviceInfo!]!
   orderList: [OrderCategory!]!
   premiumEndAt: String!
 
