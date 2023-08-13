@@ -308,10 +308,10 @@ func (QueryResolver) BindDeviceToken(ctx context.Context, args bindDeviceTokenAr
 		LastID: nil,
 	}
 
-	err = appleService.PushUserUpdatedClippings(ctx, *u, args.IosDeviceToken)
-	if err != nil {
-		return resp, err
-	}
+	// err = appleService.PushUserUpdatedClippings(ctx, *u, args.IosDeviceToken)
+	// if err != nil {
+	// 	return resp, err
+	// }
 
 	return resp, nil
 }
