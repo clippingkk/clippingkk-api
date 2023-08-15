@@ -82,7 +82,7 @@ func (r reportYearlyResponse) Books(ctx context.Context) ([]bookResponse, error)
 		result[i] = bookResponse{
 			doubanID: b,
 			userID:   r.user.ID,
-			limit:    0,
+			limit:    10,
 			offset:   0,
 		}
 	}
