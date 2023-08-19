@@ -59,12 +59,12 @@ func (QueryResolver) OnCreateClippingEnd(ctx context.Context, args onCreateClipp
 		return
 	}
 
+	allTargets = append(allTargets, userID)
+
 	if len(allTargets) == 0 {
 		result = true
 		return
 	}
-
-	allTargets = append(allTargets, userID)
 
 	// TODO: make it async and chunk it
 	iosDeviceList, err := model.
