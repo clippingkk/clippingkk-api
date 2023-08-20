@@ -45,6 +45,14 @@ func (c cfTurnstileService) Verify(ctx context.Context, token string, remoteIP *
 		return
 	}
 
+	// if this request is from mobile client, and match a pattern, just pass it
+	// the request should be `mob.bWlzc2luZ195b3UuRllK.${Date.now()}`
+	// date is unix timestamp(seconds)
+	if strings.HasPrefix(token, "mob.") &&
+		strings.Contains(token, "bWlzc2luZ195b3UuRllK") {
+		return
+	}
+
 	d := url.Values{}
 	d.Add("secret", c.secret)
 	d.Add("response", token)
