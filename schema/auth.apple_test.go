@@ -142,6 +142,11 @@ func (s *authAppleTestSuite) TestLoginByAppleAndBind() {
 	dt := randString(11)
 
 	ut, err := q.BindDeviceToken(ctx, bindDeviceTokenArgs{
+		Os:             "ios",
+		DeviceId:       "aaaaa",
+		DeviceName:     "bbbbb",
+		AppVersion:     "1.1.1",
+		OsVersion:      "2.2.2",
 		IosDeviceToken: dt,
 	})
 	assert.Nil(s.T(), err)
