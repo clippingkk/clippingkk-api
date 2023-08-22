@@ -2,6 +2,7 @@ package model
 
 import (
 	"bytes"
+	"embed"
 	_ "embed"
 	"fmt"
 	"html/template"
@@ -12,10 +13,20 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+//go:embed alert.html
+var alertHTMLTemplate string
+
+//go:embed temp/one-time-passcode.html
+var oneTimePasscodeTemplate string
+
+//go:embed emails/*.html
+var emailTemplates embed.FS
+
 type MailService interface {
 	Send(address, code string) error
 	SendPlainTextMessage(address, title, msg string) error
 	SendOneTimePasscode(address, otp string) error
+	SendFirstUploadMessage(address string) error
 }
 
 type mailService struct {
@@ -88,9 +99,6 @@ type plainTextMailMessage struct {
 	Now     string
 }
 
-//go:embed alert.html
-var alertHTMLTemplate string
-
 func (m mailService) SendPlainTextMessage(address, title, msg string) error {
 	// if config.IsDev {
 	// 	return nil
@@ -130,9 +138,6 @@ func (m mailService) SendPlainTextMessage(address, title, msg string) error {
 	return nil
 }
 
-//go:embed temp/one-time-passcode.html
-var oneTimePasscodeTemplate string
-
 type oneTimePasscodePayload struct {
 	Text string
 	To   string
@@ -165,6 +170,49 @@ func (m mailService) SendOneTimePasscode(address, otp string) error {
 	}
 
 	// templ.Execute(buf, d)
+	if err := templ.Execute(buf, d); err != nil {
+		return err
+	}
+
+	req.HtmlBody = buf.String()
+
+	if _, err := m.AliDM.SingleSendMail(req); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m mailService) SendFirstUploadMessage(address string) error {
+	// if config.IsDev {
+	// 	return nil
+	// }
+	req := dm.CreateSingleSendMailRequest()
+
+	req.AccountName = "clippingkk@no-reply.annatarhe.com"
+	req.ReplyAddress = "annatar.he+ck@gmail.com"
+	req.ReplyToAddress = "true"
+	req.AddressType = "1"
+	req.ToAddress = address
+	req.Subject = "[ClippingKK] Congratulations! You've uploaded your first clippings!"
+
+	temp, err := emailTemplates.ReadFile("emails/ck-first-clipping-upload.html")
+	if err != nil {
+		return err
+	}
+
+	templ, err := template.New("ck-first-clipping-upload").Parse(string(temp))
+	if err != nil {
+		return err
+	}
+
+	buf := new(bytes.Buffer)
+	d := oneTimePasscodePayload{
+		Text: "",
+		To:   address,
+		Now:  time.Now().UTC().Format(time.RFC3339),
+	}
+
 	if err := templ.Execute(buf, d); err != nil {
 		return err
 	}

@@ -26,6 +26,14 @@ jobs:
       run: |
         wget https://github.com/PromptPal/cli/releases/download/v1.1.0/cli_Linux_x86_64.tar.gz
         tar -zxvf cli_Linux_x86_64.tar.gz
+    - uses: dsaltares/fetch-gh-release-asset@master
+      with:
+        repo: 'clippingkk/mailbox'
+        file: 'out.zip'
+        target: 'out.zip'
+    - uses: montudor/action-zip@v1
+      with:
+        args: unzip -qq out.zip -d emails
     - name: Get dependencies
       env:
         CONFIG_RELEASE: ${{ secrets.CONFIG_RELEASE }}
@@ -33,6 +41,7 @@ jobs:
         PROMPTPAL_ENDPOINT: ${{ secrets.PROMPTPAL_ENDPOINT }}
         PROMPTPAL_API_TOKEN: ${{ secrets.PROMPTPAL_API_TOKEN }}
       run: |
+        sudo mv emails/out/*.html model/emails/
         echo "GH_TAG=$(echo $GITHUB_REF | awk -F / '{print $3}')" >> $GITHUB_ENV
         echo $CONFIG_RELEASE | base64 -d > config/config.release.go
         echo $IOS_AUTH_KEY_P8 | base64 -d > config/clippingkk.ios.AuthKey_R5P8KKL875.p8

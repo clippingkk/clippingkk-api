@@ -30,3 +30,4 @@ config/ck.encrypt.priv
 
 schema.g.json
 model/*.g.go
+model/emails/*.html
