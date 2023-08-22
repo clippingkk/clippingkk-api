@@ -24,7 +24,7 @@ import (
 	oteltrace "go.opentelemetry.io/otel/trace"
 )
 
-var appleService = model.NewAppleService(config.AppleAuthP8Secret)
+var appleService model.AppleService
 var stripeService model.StripeService
 
 type errorResponse struct {
@@ -212,6 +212,7 @@ func SetupGinRoutes() *gin.Engine {
 	return h
 }
 
-func Init(ss model.StripeService) {
+func Init(ss model.StripeService, as model.AppleService) {
 	stripeService = ss
+	appleService = as
 }

@@ -49,7 +49,8 @@ func main() {
 	rc := config.GetRuntimeConfig()
 
 	ss := model.NewStripeService(rc.StripeSecret, rc.FeHost)
-	handler.Init(ss)
+	as := model.NewAppleService(config.AppleAuthP8Secret)
+	handler.Init(ss, as)
 	wq := model.NewWenquService(rc.WenquToken)
 	oai := model.NewOpenAIService(rc.OpenAIAPIKey)
 
@@ -67,7 +68,7 @@ func main() {
 	})
 
 	schema.InitService(GitCommit)
-	schema.InjectService(oai, wq)
+	schema.InjectService(oai, wq, as)
 	go worker.InitWorker()
 
 	hook, err := logrus_sentry.NewSentryHook(config.SentryDSN, []logrus.Level{

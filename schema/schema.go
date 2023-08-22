@@ -82,7 +82,6 @@ func InitService(
 	imageService = model.NewImageService()
 	cfTurnstile = model.NewCfTurnstileService(config.GetRuntimeConfig().CfTurnstileSecret)
 	moralisService = model.NewMoralisAPI("https://deep-index.moralis.io", config.GetRuntimeConfig().MoralisKey)
-	appleService = model.NewAppleService(config.AppleAuthP8Secret)
 	lcServcie = model.NewLeancloudService(
 		model.LeancloudHost,
 		"1.1",
@@ -101,7 +100,9 @@ func InitService(
 func InjectService(
 	oai model.OpenAIService,
 	wq model.WenquService,
+	as model.AppleService,
 ) {
 	openAIService = oai
 	wenquService = wq
+	appleService = as
 }
