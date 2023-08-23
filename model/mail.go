@@ -10,6 +10,7 @@ import (
 
 	"github.com/aliyun/alibaba-cloud-sdk-go/services/dm"
 	"github.com/clippingkk/clippingkk-api/config"
+	"github.com/resendlabs/resend-go"
 	"github.com/sirupsen/logrus"
 )
 
@@ -30,7 +31,9 @@ type MailService interface {
 }
 
 type mailService struct {
-	AliDM *dm.Client
+	AliDM        *dm.Client
+	resendClient *resend.Client
+	emailFrom    string
 }
 
 func NewMailService() MailService {
@@ -38,8 +41,12 @@ func NewMailService() MailService {
 	if err != nil {
 		logrus.Println("init aliyun dm service fail with ", err.Error())
 	}
+
+	resendClient := resend.NewClient(config.GetRuntimeConfig().ResendAPIKey)
 	return &mailService{
-		AliDM: dmClient,
+		AliDM:        dmClient,
+		resendClient: resendClient,
+		emailFrom:    "clippingkk@no-reply-clippingkk.annatarhe.com",
 	}
 }
 
@@ -184,18 +191,9 @@ func (m mailService) SendOneTimePasscode(address, otp string) error {
 }
 
 func (m mailService) SendFirstUploadMessage(address string) error {
-	// if config.IsDev {
-	// 	return nil
-	// }
-	req := dm.CreateSingleSendMailRequest()
-
-	req.AccountName = "clippingkk@no-reply.annatarhe.com"
-	req.ReplyAddress = "annatar.he+ck@gmail.com"
-	req.ReplyToAddress = "true"
-	req.AddressType = "1"
-	req.ToAddress = address
-	req.Subject = "[ClippingKK] Congratulations! You've uploaded your first clippings!"
-
+	if config.IsDev {
+		return nil
+	}
 	temp, err := emailTemplates.ReadFile("emails/ck-first-clipping-upload.html")
 	if err != nil {
 		return err
@@ -217,11 +215,17 @@ func (m mailService) SendFirstUploadMessage(address string) error {
 		return err
 	}
 
-	req.HtmlBody = buf.String()
-
-	if _, err := m.AliDM.SingleSendMail(req); err != nil {
-		return err
+	params := &resend.SendEmailRequest{
+		To:      []string{address},
+		From:    m.emailFrom,
+		Html:    buf.String(),
+		Subject: "[ClippingKK] Congratulations! You've uploaded your first clippings!",
+		ReplyTo: m.emailFrom,
 	}
 
+	_, err = m.resendClient.Emails.Send(params)
+	if err != nil {
+		return err
+	}
 	return nil
 }

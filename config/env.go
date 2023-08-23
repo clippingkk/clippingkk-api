@@ -38,6 +38,7 @@ type RuntimeConfig struct {
 	OpenAIBaseURL               string `envconfig:"OPENAI_BASE_URL" default:"https://api.openai.com/v1"`
 	PromptPalEndpoint           string `envconfig:"CK_PROMPTPAL_ENDPOINT" default:"https://prompt-pal.annatarhe.com"`
 	PromptPalAPIToken           string `envconfig:"CK_PROMPTPAL_API_TOKEN"`
+	ResendAPIKey                string `envconfig:"RESEND_API_KEY"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8

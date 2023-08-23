@@ -9,6 +9,8 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent/device"
 	"github.com/clippingkk/clippingkk-api/ent/userconnects"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/getsentry/sentry-go"
+	"github.com/sirupsen/logrus"
 )
 
 type onCreateClippingsHookArgs struct {
@@ -43,7 +45,12 @@ func (QueryResolver) OnCreateClippingEnd(ctx context.Context, args onCreateClipp
 		return
 	}
 	if previousClippingsCount == 0 {
-		// TODO: send a welcome confetti email to the user
+		// TODO: check the email first
+		exp := mailService.SendFirstUploadMessage(u.Email)
+		if exp != nil {
+			sentry.CaptureException(exp)
+			logrus.Errorln(exp)
+		}
 	}
 
 	// find all followers and send notification to them(including myself)
