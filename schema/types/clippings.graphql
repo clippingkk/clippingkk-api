@@ -41,3 +41,8 @@ type Clipping {
 
   aiSummary: String!
 }
+
+type ClippingListResponse {
+  count: Int!
+  items: [Clipping!]!
+}

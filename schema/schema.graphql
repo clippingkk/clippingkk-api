@@ -73,6 +73,7 @@ type Query {
   me(id: Int, domain: String, pagination: MeQueryPagination): User!
   clipping(id: Int!, pagination: Pagination): Clipping!
   clippings(ids: [Int!]!): [Clipping!]!
+  clippingList(uid: Int!, pagination: Pagination): ClippingListResponse!
 
   featuredClippings(pagination: Pagination!): [Clipping!]!
   wechatBindKey(): String!

@@ -50,32 +50,18 @@ func NewAppleService(appleAuthP8Secret string) AppleService {
 		appPackageNameIos: config.GetRuntimeConfig().AppleAuthAppPkgName,
 	}
 
-	// TODO:
-	// enable if push avaliable
-	if true {
-		// cert, err := certificate.FromP12File("../cert.p12", "")
-		// cert, err := certificate.FromPemBytes("../cert.p12", "")
-		// if err != nil {
-		// 	logrus.Fatal("Cert Error:", err)
-		// }
-
-		// client := apns2.NewClient(cert).Production()
-		// s.pushClient = client
-
-		authKey, err := token.AuthKeyFromBytes([]byte(appleAuthP8Secret))
-		if err != nil {
-			log.Fatal("token error:", err)
-		}
-
-		token := &token.Token{
-			AuthKey: authKey,
-			TeamID:  config.GetRuntimeConfig().AppleAuthTeamID,
-			KeyID:   config.GetRuntimeConfig().AppleAuthKeyID,
-		}
-
-		client := apns2.NewTokenClient(token)
-		s.pushClient = client
+	authKey, err := token.AuthKeyFromBytes([]byte(appleAuthP8Secret))
+	if err != nil {
+		log.Fatal("token error:", err)
 	}
+
+	token := &token.Token{
+		AuthKey: authKey,
+		TeamID:  config.GetRuntimeConfig().AppleAuthTeamID,
+		KeyID:   config.GetRuntimeConfig().AppleAuthKeyID,
+	}
+
+	s.pushClient = apns2.NewTokenClient(token)
 
 	return s
 }
