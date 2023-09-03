@@ -3,8 +3,10 @@ package schema
 import (
 	"context"
 	"errors"
+	"net/http"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/reaction"
 	"github.com/clippingkk/clippingkk-api/model"
 )
@@ -21,26 +23,32 @@ var reactionMapping = map[string]int{
 	"user":     2,
 }
 
-func (QueryResolver) CreateReaction(ctx context.Context, args createReactionArgs) (bool, error) {
+func (QueryResolver) CreateReaction(ctx context.Context, args createReactionArgs) (result bool, err error) {
 	userID := ctx.Value("userId").(int)
 	if userID == 0 {
-		return false, errors.New("login required")
+		err = NewGraphQLHttpError(http.StatusUnauthorized, errors.New("Unauthorized"))
+		return
 	}
 
 	// TODO: check symbol
 	target := reactionMapping[args.Target]
 
-	r := &model.Reaction{
-		Symbol:   args.Symbol,
-		Target:   target,
-		TargetID: int(args.TargetID),
-		Creator:  userID,
-	}
+	_, err = model.
+		EntClient.
+		Reaction.
+		Create().
+		SetSymbol(args.Symbol).
+		SetTarget(target).
+		SetTargetId(int(args.TargetID)).
+		SetCreator(userID).
+		Save(ctx)
 
-	if err := r.Create(); err != nil {
-		return false, err
+	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		return
 	}
-	return true, nil
+	result = true
+	return
 }
 
 type removeReactionArgs struct {
@@ -86,7 +94,7 @@ func (QueryResolver) RemoveReaction(ctx context.Context, args removeReactionArgs
 }
 
 type reactionResponse struct {
-	reaction model.Reaction
+	reaction ent.Reaction
 }
 
 func (r reactionResponse) ID() int32 {
@@ -117,7 +125,7 @@ func (r reactionResponse) Target() string {
 	return "unknown"
 }
 func (r reactionResponse) TargetID() int32 {
-	return int32(r.reaction.TargetID)
+	return int32(r.reaction.TargetId)
 }
 func (r reactionResponse) CreatedAt() string {
 	return r.reaction.CreatedAt.Format(time.RFC3339)

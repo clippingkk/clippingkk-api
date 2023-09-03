@@ -2,19 +2,22 @@ package schema
 
 import (
 	"context"
-	"errors"
 
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/reaction"
 	"github.com/clippingkk/clippingkk-api/model"
-	"gorm.io/gorm"
 )
 
-func (c clippingResponse) Reactions() ([]reactionResponse, error) {
-	result := make([]reactionResponse, 0)
-	reactions, err := (&model.Reaction{}).FetchReactions(c.Clipping.ID, model.ReactionTargetClipping)
+func (c clippingResponse) Reactions(ctx context.Context) (result []reactionResponse, err error) {
+	reactions, err := model.
+		EntClient.
+		Reaction.
+		Query().
+		Where(reaction.Target(model.ReactionTargetClipping)).
+		Where(reaction.TargetId(c.Clipping.ID)).
+		All(ctx)
 
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if ent.IsNotFound(err) {
 		return result, nil
 	}
 
@@ -24,7 +27,7 @@ func (c clippingResponse) Reactions() ([]reactionResponse, error) {
 
 	for _, reaction := range reactions {
 		result = append(result, reactionResponse{
-			reaction: reaction,
+			reaction: *reaction,
 		})
 	}
 
@@ -145,17 +148,8 @@ func (r reactionSymbolCountResponse) Recently(ctx context.Context) (result []rea
 	}
 
 	for _, rr := range rs {
-		mr := model.Reaction{
-			ID:        rr.ID,
-			Symbol:    rr.Symbol,
-			Creator:   rr.Creator,
-			Target:    rr.Target,
-			TargetID:  rr.TargetId,
-			CreatedAt: rr.CreatedAt,
-			UpdatedAt: rr.UpdatedAt,
-		}
 		result = append(result, reactionResponse{
-			reaction: mr,
+			reaction: *rr,
 		})
 	}
 	return

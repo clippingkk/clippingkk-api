@@ -3,6 +3,7 @@ package schema
 import (
 	"context"
 	"errors"
+	"net/http"
 
 	"github.com/clippingkk/clippingkk-api/model"
 )
@@ -18,31 +19,32 @@ type searchResponse struct {
 	users     []model.User
 }
 
-func (QueryResolver) Search(ctx context.Context, args searchArgs) (searchResponse, error) {
+func (QueryResolver) Search(ctx context.Context, args searchArgs) (resp searchResponse, err error) {
 	userID := ctx.Value("userId").(int)
-	resp := searchResponse{}
 
 	// 未登录
 	if userID == 0 {
-		return resp, errors.New("unauthorized")
+		err = NewGraphQLHttpError(http.StatusUnauthorized, errors.New("Unauthorized"))
+		return
 	}
 
 	// TODO: respect args later
 	cs, err := (&model.Clipping{}).FindContentLike(ctx, args.Query, userID)
 
 	if err != nil {
-		return resp, err
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		return
 	}
 
 	resp.clippings = cs
 
 	us, err := (&model.User{}).FindNameLike(args.Query)
 	if err != nil {
-		return resp, err
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		return
 	}
 	resp.users = us
-
-	return resp, nil
+	return
 }
 
 func (s searchResponse) Clippings() ([]clippingResponse, error) {

@@ -64,7 +64,9 @@ func (suite *reactionsTestSuite) TestReactions() {
 
 	sym := "🙃"
 
-	withUserCtx := context.WithValue(context.Background(), "userId", suite.u.ID)
+	ctx := context.Background()
+
+	withUserCtx := context.WithValue(ctx, "userId", suite.u.ID)
 	result, err := q.CreateReaction(
 		withUserCtx,
 		createReactionArgs{
@@ -85,7 +87,7 @@ func (suite *reactionsTestSuite) TestReactions() {
 		},
 	)
 	assert.Nil(suite.T(), err)
-	actions, err := res.Reactions()
+	actions, err := res.Reactions(ctx)
 	assert.Nil(suite.T(), err)
 	assert.Len(suite.T(), actions, 1)
 	creator, err := actions[0].Creator(
@@ -140,7 +142,7 @@ func (suite *reactionsTestSuite) TestReactions() {
 			Pagination: nil,
 		},
 	)
-	a2, _ := res2.Reactions()
+	a2, _ := res2.Reactions(ctx)
 	assert.Len(suite.T(), a2, 0)
 }
 
