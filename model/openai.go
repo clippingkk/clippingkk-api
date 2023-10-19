@@ -72,6 +72,7 @@ func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, bk W
 			Author:    bk.Author,
 			PbDate:    bk.Pubdate.Format(time.RFC3339),
 			Url:       bk.URL,
+			Passage:   ck.Content,
 			Isbn:      bk.Isbn,
 		},
 		nil,
