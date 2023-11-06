@@ -21,8 +21,20 @@ func onCreateClippingsHook(userID int, clippings []model.Clipping) {
 	if len(clippings) == 0 || userID == 0 {
 		return
 	}
+
 	// step 1: find your predefined webhook url
-	ctx := context.Background()
+	ctx, _ := context.WithTimeout(context.Background(), 5*time.Second)
+	ui, err := model.EntClient.User.Get(ctx, userID)
+
+	if err != nil {
+		sentry.CaptureException(err)
+		logrus.Errorln(err)
+		return
+	}
+
+	if !isUserPremium(ui) {
+		return
+	}
 
 	hook, err := model.EntClient.WebHook.Query().
 		Where(webhook.Owner(userID)).

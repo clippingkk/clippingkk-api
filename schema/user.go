@@ -27,7 +27,7 @@ func getUserProfileCacheKey(id int) string {
 
 type userAnalysis struct {
 	user          model.User
-	requestuserID int
+	requestUserID int
 }
 
 type updateUserProfileArgs struct {
@@ -60,6 +60,8 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 	hub := sentry.GetHubFromContext(ctx)
 
 	if args.Avatar != nil {
+		// TODO: check is NFT avatar
+
 		if err := imageService.DeleteImage(u.Avatar); err != nil {
 			logrus.Errorln(err)
 			hub.WithScope(func(scope *sentry.Scope) {
@@ -114,7 +116,7 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 func (u userResponse) Analysis() userAnalysis {
 	return userAnalysis{
 		user:          u.user,
-		requestuserID: u.requestUserID,
+		requestUserID: u.requestUserID,
 	}
 }
 

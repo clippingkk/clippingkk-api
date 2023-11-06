@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/model"
 )
 
@@ -20,6 +21,10 @@ type aiEnhanceArgs struct {
 	Content    string
 	BookName   *string
 	ClippingId *int32
+}
+
+func isUserPremium(ui *ent.User) bool {
+	return ui.PremiumEndAt != nil && ui.PremiumEndAt.After(time.Now())
 }
 
 func (QueryResolver) AIEnhanceComment(ctx context.Context, args aiEnhanceArgs) (res aiEnhanceResponse, err error) {
@@ -46,7 +51,7 @@ func (QueryResolver) AIEnhanceComment(ctx context.Context, args aiEnhanceArgs) (
 	// only 10 request for 1 free user
 	// allow unlimited requests for premium user
 	if reqCount > 10 {
-		if ui.PremiumEndAt == nil || ui.PremiumEndAt.Before(time.Now()) {
+		if !isUserPremium(ui) {
 			err = NewGraphQLHttpError(http.StatusPaymentRequired, errors.New("payment required"))
 			return
 		}
