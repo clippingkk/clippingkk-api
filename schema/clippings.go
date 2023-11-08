@@ -83,7 +83,8 @@ type clippingListResponse struct {
 func (QueryResolver) ClippingList(ctx context.Context, args clippingListArgs) (result clippingListResponse) {
 	stat := model.EntClient.Clipping.Query().
 		Where(clipping.Visible(true)).
-		Where(clipping.CreatedBy(int(args.Uid)))
+		Where(clipping.CreatedBy(int(args.Uid))).
+		Order(ent.Desc(clipping.FieldID))
 	result.stat = stat
 	result.pagination = args.Pagination
 	return
