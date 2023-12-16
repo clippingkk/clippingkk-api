@@ -3,11 +3,14 @@ package schema
 import (
 	"context"
 	"errors"
+	"fmt"
+	"net/http"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/go-redis/cache/v9"
+	"github.com/go-redis/redis_rate/v10"
 )
 
 type OTPChannel string
@@ -35,6 +38,23 @@ func (QueryResolver) SendOneTimePasscode(ctx context.Context, args sendOneTimePa
 		err = errors.New("cloudflare turnstile verify failed")
 		return
 	}
+
+	limitResult, exp := db.
+		Limiter.
+		Allow(
+			ctx,
+			fmt.Sprintf("otp:limit:%s", ctxVals.IP),
+			redis_rate.PerMinute(1),
+		)
+	if exp != nil {
+		err = NewGraphQLHttpError(http.StatusBadGateway, exp)
+		return
+	}
+	if limitResult.Allowed <= 0 {
+		err = NewGraphQLHttpError(http.StatusTooManyRequests, errors.New("too many requests"))
+		return
+	}
+
 	otp := model.GenerateRandomDigit(6)
 	err = db.Cache.Set(&cache.Item{
 		Ctx:   ctx,

@@ -23,7 +23,6 @@ const (
 	SentryDSN             = ""
 	QiniuAccessKey        = ""
 	QiniuSecretKey        = ""
-	QiniuBucket           = ""
 
 	GithubClientID     = ""
 	GithubClientSecret = ""

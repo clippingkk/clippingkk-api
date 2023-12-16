@@ -1,3 +1,4 @@
+//go:build ci
 // +build ci
 
 package config
@@ -23,7 +24,6 @@ const (
 	SentryDSN             = ""
 	QiniuAccessKey        = ""
 	QiniuSecretKey        = ""
-	QiniuBucket           = ""
 
 	GithubClientID     = ""
 	GithubClientSecret = ""

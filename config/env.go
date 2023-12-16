@@ -39,6 +39,7 @@ type RuntimeConfig struct {
 	PromptPalEndpoint           string `envconfig:"CK_PROMPTPAL_ENDPOINT" default:"https://prompt-pal.annatarhe.com"`
 	PromptPalAPIToken           string `envconfig:"CK_PROMPTPAL_API_TOKEN"`
 	ResendAPIKey                string `envconfig:"RESEND_API_KEY"`
+	S3Bucket                    string `envconfig:"S3_BUCKET"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8

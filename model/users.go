@@ -2,7 +2,6 @@ package model
 
 import (
 	"errors"
-	"net/http"
 	"strings"
 	"time"
 
@@ -34,8 +33,6 @@ type User struct {
 }
 
 type UserService interface {
-	Get(user *User) error
-	Auth(user *User) error
 	Create(user *User) error
 	Books(uid int, take, from, after int) ([]string, error)
 	LoadByEmail(email string) (user User, err error)
@@ -64,15 +61,6 @@ func NewUserService(db *sqlx.DB) UserService {
 	}
 }
 
-// Fetch a record from database and set to this
-func (s *userService) Get(u *User) error {
-	if u.ID == 0 {
-		return errors.New("user id are required")
-	}
-
-	return conn.Where("id = ?", u.ID).First(u).Error
-}
-
 func (s *userService) LoadByEmail(email string) (User, error) {
 	var user User
 	err := conn.
@@ -81,30 +69,6 @@ func (s *userService) LoadByEmail(email string) (User, error) {
 		First(&user).
 		Error
 	return user, err
-}
-
-// Auth will receive email and pwd to auth this user and set data to this object
-func (s *userService) Auth(u *User) error {
-	if u.Email == "" || u.Pwd == "" {
-		return NewModelError(http.StatusBadRequest, "email and password are required", false)
-	}
-
-	err := conn.
-		Where("email = ?", strings.ToLower(u.Email)).
-		Where("pwd = ?", utils.Sha256Encode(u.Pwd)).
-		Where("deleted_at IS NULL").
-		First(u).
-		Error
-	if err != nil {
-		logrus.Println("no record", err)
-		return NewModelError(http.StatusNotFound, err.Error(), false)
-	}
-
-	if !u.Checked {
-		return NewModelError(http.StatusForbidden, "user unchecked", true)
-	}
-
-	return nil
 }
 
 // Create a user

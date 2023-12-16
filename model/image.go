@@ -45,7 +45,7 @@ func (s imageService) getAccessToken(ctx context.Context) string {
 	}
 
 	putPolicy := storage.PutPolicy{
-		Scope: config.QiniuBucket,
+		Scope: config.GetRuntimeConfig().S3Bucket,
 	}
 	putPolicy.Expires = 3600 * 10
 	mac := qbox.NewMac(config.QiniuAccessKey, config.QiniuSecretKey)
