@@ -77,7 +77,7 @@ jobs:
         STRIPE_SECRET: xxx
         OPENAI_KEY: https://platform.openai.com/account/api-keys
         WENQU_TOKEN: email_to_annatar.he+ck@gmail.com
-        S3_BUCKET: clippingkkci
+        S3_BUCKET: bucketci
       run: |
         mv config/ck.encrypt.priv.example config/ck.encrypt.priv
         mv config/ck.encrypt.pub.example config/ck.encrypt.pub
