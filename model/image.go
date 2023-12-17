@@ -15,6 +15,7 @@ import (
 	"github.com/getsentry/sentry-go"
 	"github.com/qiniu/go-sdk/v7/auth/qbox"
 	"github.com/qiniu/go-sdk/v7/storage"
+	"github.com/sirupsen/logrus"
 )
 
 type ImageService interface {
@@ -124,8 +125,34 @@ func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename 
 	uploader := s.getUploader()
 	token := s.getAccessToken(ctx)
 
+	_, err := s.getBucketManager().Stat(config.GetRuntimeConfig().S3Bucket, pathName)
+
+	// the file already exists. delete it
+	if err == nil {
+		err := s.getBucketManager().Delete(config.GetRuntimeConfig().S3Bucket, pathName)
+		if err != nil {
+			sentry.CaptureException(err)
+			return "", err
+		}
+	}
+
+	// this error means the file does not exist
+	// so we can ignore it and upload the file
+	if err != nil {
+		logrus.Println("upload image", err)
+		err = nil
+	}
+
 	ret := storage.PutExtra{}
-	if err := uploader.Put(context.Background(), &ret, token, pathName, file, size, &storage.PutExtra{}); err != nil {
+	if err := uploader.Put(
+		ctx,
+		&ret,
+		token,
+		pathName,
+		file,
+		size,
+		&storage.PutExtra{},
+	); err != nil {
 		if err == io.EOF {
 			sentry.CaptureException(errors.New("error when post the image to qiniu server"))
 			return "", err
@@ -135,7 +162,7 @@ func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename 
 			return pathName, err
 		}
 		sentry.CaptureException(err)
-		return "", nil
+		return "", err
 	}
 	return pathName, nil
 }

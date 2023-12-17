@@ -6,7 +6,10 @@ import (
 	"net/http"
 	"path/filepath"
 
+	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/gin-gonic/gin"
+	"go.opentelemetry.io/otel/attribute"
+	oteltrace "go.opentelemetry.io/otel/trace"
 )
 
 type ResourceResponse struct {
@@ -28,6 +31,14 @@ func postUploadImage(c *gin.Context) {
 		return
 	}
 
+	if q.Image.Size > 1<<23 {
+		c.JSON(http.StatusBadRequest, errorResponse{
+			ErrorCode:    http.StatusBadRequest,
+			ErrorMessage: "file too large. max size is 8MB",
+		})
+		return
+	}
+
 	uid := c.GetInt("userId")
 
 	ext := filepath.Ext(q.Image.Filename)
@@ -44,9 +55,31 @@ func postUploadImage(c *gin.Context) {
 
 	defer file.Close()
 
-	filePath, err := imageService.UploadImage(c.Request.Context(), file, filename, q.Image.Size)
+	tracerObj, exist := c.Get(model.OtelTracerKey)
+	if !exist {
+		c.JSON(http.StatusInternalServerError, errorResponse{
+			ErrorCode:    http.StatusInternalServerError,
+			ErrorMessage: "otel tracer not found",
+		})
+		return
+	}
+	tracer := tracerObj.(oteltrace.Tracer)
 
+	_, span := tracer.Start(c, "upload image")
+	defer span.End()
+
+	filePath, err := imageService.UploadImage(
+		c,
+		file,
+		filename,
+		q.Image.Size,
+	)
+
+	span.SetAttributes(attribute.String("name", filename))
+	span.SetAttributes(attribute.String("dist_name", filePath))
+	span.SetAttributes(attribute.Int64("size", q.Image.Size))
 	if err != nil {
+		span.RecordError(err)
 		c.JSON(http.StatusInternalServerError, errorResponse{
 			ErrorCode:    http.StatusInternalServerError,
 			ErrorMessage: err.Error(),

@@ -55,6 +55,7 @@ require (
 	github.com/PromptPal/go-sdk v0.1.0
 	github.com/anargu/gin-brotli v0.0.0-20220116052358-12bf532d5267
 	github.com/ethereum/go-ethereum v1.13.5
+	github.com/gin-contrib/timeout v0.0.6
 	github.com/go-redis/cache/v9 v9.0.0
 	github.com/go-redis/redis_rate/v10 v10.0.1
 	github.com/gomodule/redigo v1.8.9

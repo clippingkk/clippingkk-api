@@ -13,6 +13,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 	sentrygin "github.com/getsentry/sentry-go/gin"
 	"github.com/gin-contrib/cors"
+	"github.com/gin-contrib/timeout"
 	"github.com/gin-gonic/gin"
 	"github.com/newrelic/go-agent/v3/integrations/nrgin"
 	"github.com/newrelic/go-agent/v3/integrations/nrlogrus"
@@ -47,6 +48,21 @@ type graphqlRequestPayload struct {
 	Query         string                 `json:"query"`
 	OperationName string                 `json:"operationName"`
 	Variables     map[string]interface{} `json:"variables"`
+}
+
+func timeoutMiddleware(duration time.Duration) gin.HandlerFunc {
+	return timeout.New(
+		timeout.WithTimeout(duration),
+		timeout.WithHandler(func(c *gin.Context) {
+			c.Next()
+		}),
+		timeout.WithResponse(func(c *gin.Context) {
+			c.JSON(http.StatusRequestTimeout, errorResponse{
+				ErrorCode:    http.StatusRequestTimeout,
+				ErrorMessage: "request timeout",
+			})
+		}),
+	)
 }
 
 // SetupGinRoutes will return a gin engine with routes
@@ -88,7 +104,7 @@ func SetupGinRoutes() *gin.Engine {
 	})
 
 	h.GET("/api/v2/graphql", GraphqlPlaygroundHandler)
-	h.POST("/api/v2/graphql", xAuthBasic, func(c *gin.Context) {
+	h.POST("/api/v2/graphql", timeoutMiddleware(3*time.Minute), xAuthBasic, func(c *gin.Context) {
 		realIP := c.Request.Header.Get("X-Forwarded-For")
 		lng := c.Request.Header.Get("X-Accept-Language")
 		if lng == "" {
@@ -194,7 +210,12 @@ func SetupGinRoutes() *gin.Engine {
 	h.GET("/api/v2/auth/verify", signupDoubleCheck)
 	h.GET("/api/v1/mp/qrcode", xAuthBasic, normalAuthMiddleware, GetQRCode)
 	// h.GET("/api/v1/mp/qrcode", GetQRCode)
-	h.POST("/api/v1/misc/upload", normalAuthMiddleware, postUploadImage)
+	h.POST(
+		"/api/v1/misc/upload",
+		timeoutMiddleware(time.Minute*5),
+		normalAuthMiddleware,
+		postUploadImage,
+	)
 
 	h.GET("/api/v2/weread/login", normalAuthMiddleware, WereadLogin)
 	h.POST("/api/v2/weread/login", normalAuthMiddleware, WereadGetLoginInfo)
