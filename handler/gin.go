@@ -205,6 +205,15 @@ func SetupGinRoutes() *gin.Engine {
 		c.Writer.Header().Set("Content-Type", "application/json")
 		c.Writer.Write(responseJSON)
 	})
+	h.GET("/api/v2/config", func(c *gin.Context) {
+		c.JSON(http.StatusOK, commentResponse{
+			Status: http.StatusOK,
+			Msg:    "",
+			Data: map[string]interface{}{
+				"cdn": "https://ck-lc-north-cdn.annatarhe.cn",
+			},
+		})
+	})
 	h.GET("/api/picsum-photos/*subPath", getLoremPhotosImage)
 	h.POST("/api/v2/apple/notification", AuthByAppleNotification)
 	h.GET("/api/v2/auth/verify", signupDoubleCheck)
