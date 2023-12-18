@@ -210,7 +210,7 @@ func SetupGinRoutes() *gin.Engine {
 			Status: http.StatusOK,
 			Msg:    "",
 			Data: map[string]interface{}{
-				"cdn": "https://ck-lc-north-cdn.annatarhe.cn",
+				"cdn": "https://ck-cdn.annatarhe.cn",
 			},
 		})
 	})
