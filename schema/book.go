@@ -84,9 +84,12 @@ func (QueryResolver) Book(ctx context.Context, args bookArgs) (bookResponse, err
 		res.visible = &truth
 	}
 
+	truthy := true
 	res.doubanID = id
 	res.limit = int(args.Pagination.Limit)
 	res.offset = int(args.Pagination.Offset)
+	res.visible = &truthy
+
 	return res, nil
 }
 
@@ -155,12 +158,14 @@ func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookRe
 		allDoubanIDs = allDoubanIDs[args.Pagination.Offset:maxIndex]
 	}
 
+	truthy := true
 	for _, id := range allDoubanIDs {
 		result = append(result, bookResponse{
 			doubanID: id,
 			userID:   userID,
 			limit:    5,
 			offset:   0,
+			visible:  &truthy,
 		})
 	}
 
