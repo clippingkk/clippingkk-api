@@ -37,6 +37,10 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 		return false, NewGraphQLHttpError(http.StatusUnauthorized, errors.New("Unauthorized"))
 	}
 
+	if err := isPremium(ctx); err != nil {
+		return false, NewGraphQLHttpError(http.StatusPaymentRequired, err)
+	}
+
 	if exist := db.Cache.Exists(ctx, getExportDataLimitKey(userID)); exist {
 		return false, NewGraphQLHttpError(http.StatusTooManyRequests, errors.New("only avaliable for one download every 3 minutes"))
 	}
@@ -75,5 +79,4 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 
 	logrus.Infoln("export to ", args.Destination, userID, args.Destination, jb.ID)
 	return true, nil
-
 }
