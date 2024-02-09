@@ -161,8 +161,8 @@ func (a appleService) GetUserInfo(ctx context.Context, idToken string) (result A
 	result.Email = emailStr
 
 	if emailVerified != nil && isPrivateEmail != nil {
-		result.EmailVerified = emailVerified.(string) == "true"
-		result.IsPrivateEmail = isPrivateEmail.(string) == "true"
+		result.EmailVerified = emailVerified.(bool)
+		result.IsPrivateEmail = isPrivateEmail.(bool)
 	} else {
 		result.EmailVerified = true
 		result.IsPrivateEmail = true
