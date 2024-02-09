@@ -64,7 +64,8 @@ func main() {
 		Environment:      sentryEnv,
 		Debug:            config.IsDev,
 		Release:          GitCommit,
-		TracesSampleRate: 0.2,
+		EnableTracing:    true,
+		TracesSampleRate: 1,
 	})
 
 	schema.InitService(GitCommit)
