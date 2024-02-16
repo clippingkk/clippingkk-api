@@ -39,6 +39,13 @@ func (QueryResolver) LoginByApple(ctx context.Context, args appleAuthArgs) (resu
 	isWeb := false
 	result.isFrom3rdPart = true
 
+	// theUser2, err := model.EntClient.User.Get(ctx, 1)
+	// mu2 := &model.User{}
+	// mu2.FromEnt(theUser2)
+	// result.user = *mu2
+	// result.requestUserID = theUser2.ID
+	// return result, nil
+
 	if args.Payload.Platform == appleLoginPlatformWeb {
 		isWeb = true
 	}
