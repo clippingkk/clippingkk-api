@@ -54,9 +54,17 @@ func exportToNotion(ctx context.Context, t *asynq.Task) error {
 	svc := model.NewNotionService(strings.TrimSpace(endpoints[0]))
 
 	_, span := tracer.Start(ctx, "notion")
-	defer span.End()
 	if err := svc.Write(strings.TrimSpace(endpoints[1]), clippings); err != nil {
 		sentry.CaptureException(err)
+		span.End()
+		return err
+	}
+	span.End()
+
+	_, pushSpan := tracer.Start(ctx, "pushApple")
+	defer pushSpan.End()
+	if err := appleService.PushExportFinished(ctx, u.ID, false); err != nil {
+		pushSpan.RecordError(err)
 		return err
 	}
 
@@ -100,26 +108,38 @@ func exportToFlomo(ctx context.Context, t *asynq.Task) error {
 	}
 
 	_, span := tracer.Start(ctx, "flomo")
-	defer span.End()
+	span.End()
 	for _, c := range clippings {
 		buf, err := json.Marshal(flomoPayload{
 			Content: fmt.Sprintf("#%s \n %s \n 摘录于 %s \n https://clippingkk.annatarhe.com/dash/%d/clippings/%d", c.Title, c.Content, c.CreatedAt.Format(time.RFC3339), payload.UID, c.ID),
 		})
 		if err != nil {
 			logrus.Errorln(err)
+			span.RecordError(err)
+			span.End()
 			return err
 		}
 		resp, err := http.Post(payload.Endpoint, "application/json", bytes.NewBuffer(buf))
 		if err != nil {
 			logrus.Errorln(err)
+			span.RecordError(err)
+			span.End()
 			return err
 		}
 
 		if resp.StatusCode >= 400 {
+			span.End()
 			return errors.New(resp.Status)
 		}
 	}
+	span.End()
 
+	_, pushSpan := tracer.Start(ctx, "pushApple")
+	defer pushSpan.End()
+	if err := appleService.PushExportFinished(ctx, u.ID, false); err != nil {
+		pushSpan.RecordError(err)
+		return err
+	}
 	return nil
 }
 
@@ -170,6 +190,13 @@ func exportToEmail(ctx context.Context, t *asynq.Task) error {
 	span.End()
 
 	s3FileUrl := fmt.Sprintf("%s/%s", config.GetRuntimeConfig().S3Host, destFile)
+
+	_, pushSpan := tracer.Start(ctx, "pushApple")
+	defer pushSpan.End()
+	if err := appleService.PushExportFinished(ctx, u.ID, true); err != nil {
+		pushSpan.RecordError(err)
+		return err
+	}
 
 	// TODO: send email
 	logrus.Println("export to email end", destFile, s3FileUrl)

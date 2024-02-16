@@ -9,6 +9,7 @@ import (
 	"github.com/Timothylock/go-signin-with-apple/apple"
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/device"
 	"github.com/sideshow/apns2"
 	"github.com/sideshow/apns2/payload"
 	"github.com/sideshow/apns2/token"
@@ -19,6 +20,7 @@ type AppleService interface {
 	DoAppAuth(ctx context.Context, code string) (result AppleAuthResponse, err error)
 	GetUserInfo(ctx context.Context, idToken string) (result AppleAuthResponse, err error)
 	PushUserUpdatedClippings(ctx context.Context, u ent.User, deviceToken string) error
+	PushExportFinished(ctx context.Context, uid int, shouldCheckEmail bool) error
 }
 
 type appleService struct {
@@ -194,6 +196,47 @@ func (a appleService) PushUserUpdatedClippings(ctx context.Context, u ent.User, 
 	}
 	if !resp.Sent() {
 		return fmt.Errorf("apple push service not sent: %v %v %v", resp.StatusCode, resp.ApnsID, resp.Reason)
+	}
+
+	return nil
+}
+
+func (a appleService) PushExportFinished(ctx context.Context, uid int, shouldCheckEmail bool) error {
+	if a.pushClient == nil {
+		return errors.New("no apple push service found")
+	}
+
+	pl := payload.
+		NewPayload().
+		Alert("Your clippings exported, please check it out").
+		ZeroBadge()
+
+	iosDeviceList, err := EntClient.
+		Device.
+		Query().
+		Where(device.UserId(uid)).
+		Where(device.OsEQ(device.OsIos)).
+		Where(device.IosDeviceTokenNEQ("")).
+		Select(device.FieldIosDeviceToken).
+		Strings(ctx)
+	if err != nil {
+		return err
+	}
+
+	for _, deviceToken := range iosDeviceList {
+		notification := &apns2.Notification{}
+		notification.DeviceToken = deviceToken
+		notification.Topic = a.appPackageNameIos
+		notification.Payload = pl
+
+		resp, err := a.pushClient.Push(notification)
+
+		if err != nil {
+			return err
+		}
+		if !resp.Sent() {
+			return fmt.Errorf("apple push service not sent: %v %v %v", resp.StatusCode, resp.ApnsID, resp.Reason)
+		}
 	}
 
 	return nil

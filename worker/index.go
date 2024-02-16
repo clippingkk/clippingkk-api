@@ -32,11 +32,13 @@ const (
 var WorkerProducer *asynq.Client
 var mailService model.MailService
 var imageService model.ImageService
+var appleService model.AppleService
 var tracer = otel.Tracer("worker")
 
 func InitWorker() {
 	mailService = model.NewMailService()
 	imageService = model.NewImageService()
+	appleService = model.NewAppleService(config.AppleAuthP8Secret)
 
 	redisUrl := config.GetRuntimeConfig().RedisUrl
 	var opt asynq.RedisClientOpt
