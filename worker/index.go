@@ -1,12 +1,19 @@
 package worker
 
 import (
+	"context"
+	"encoding/json"
+	"fmt"
+
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"github.com/getsentry/sentry-go"
 	"github.com/hibiken/asynq"
 	"github.com/redis/go-redis/v9"
 	"github.com/sirupsen/logrus"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 )
 
 const (
@@ -24,9 +31,12 @@ const (
 
 var WorkerProducer *asynq.Client
 var mailService model.MailService
+var imageService model.ImageService
+var tracer = otel.Tracer("worker")
 
 func InitWorker() {
 	mailService = model.NewMailService()
+	imageService = model.NewImageService()
 
 	redisUrl := config.GetRuntimeConfig().RedisUrl
 	var opt asynq.RedisClientOpt
@@ -65,6 +75,19 @@ func InitWorker() {
 	)
 
 	mux := asynq.NewServeMux()
+	mux.Use(func(next asynq.Handler) asynq.Handler {
+		return asynq.HandlerFunc(func(ctx context.Context, task *asynq.Task) error {
+			ctx, trace := tracer.Start(ctx, fmt.Sprintf("worker:%s", task.Type()))
+			defer trace.End()
+			err := next.ProcessTask(ctx, task)
+			trace.SetAttributes(attribute.Bool("isSuccess", err == nil))
+			if err != nil {
+				sentry.CaptureException(err)
+				trace.SetAttributes(attribute.String("error", err.Error()))
+			}
+			return err
+		})
+	})
 	mux.HandleFunc(CANCEL_WECHAT_BIND, cancelWechatBind)
 	mux.HandleFunc(CANCEL_APPLE_BIND, cancelAppleBind)
 	mux.HandleFunc(DESTROY_USER_IF_NOT_VALID, destroyUserIfNotValid)
@@ -92,8 +115,9 @@ func NewTaskDestroyUserIfNotValid(uid int) *asynq.Task {
 func NewTaskDestroyUserAccount(uid int) *asynq.Task {
 	return asynq.NewTask(DESTORY_USER_ACCOUNT, utils.IntToByteArray(uid))
 }
-func NewTaskExportToEmail(uid int) *asynq.Task {
-	return asynq.NewTask(EXPORT_TO_EMAIL, utils.IntToByteArray(uid))
+func NewTaskExportToEmail(payload ExportToMailPayload) *asynq.Task {
+	args, _ := json.Marshal(payload)
+	return asynq.NewTask(EXPORT_TO_EMAIL, args)
 }
 func NewTaskExportToFlomo(payload []byte) *asynq.Task {
 	return asynq.NewTask(EXPORT_TO_FLOMO, payload)

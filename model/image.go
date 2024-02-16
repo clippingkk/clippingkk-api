@@ -15,7 +15,6 @@ import (
 	"github.com/getsentry/sentry-go"
 	"github.com/qiniu/go-sdk/v7/auth/qbox"
 	"github.com/qiniu/go-sdk/v7/storage"
-	"github.com/sirupsen/logrus"
 )
 
 type ImageService interface {
@@ -139,7 +138,6 @@ func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename 
 	// this error means the file does not exist
 	// so we can ignore it and upload the file
 	if err != nil {
-		logrus.Println("upload image", err)
 		err = nil
 	}
 

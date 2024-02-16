@@ -20,6 +20,7 @@ type ExportDestination string
 const (
 	ExportDestinationFlomo  ExportDestination = "flomo"
 	ExportDestinationNotion ExportDestination = "notion"
+	ExportDestinationMail   ExportDestination = "mail"
 )
 
 type exportDataArgs struct {
@@ -65,6 +66,12 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 	}
 	if args.Destination == ExportDestinationNotion {
 		taskReq = worker.NewTaskExportToNotion(buf)
+	}
+	if args.Destination == ExportDestinationMail {
+		taskReq = worker.NewTaskExportToEmail(worker.ExportToMailPayload{
+			UID:   userID,
+			Email: args.Args,
+		})
 	}
 	if taskReq == nil {
 		return false, NewGraphQLHttpError(http.StatusNotImplemented, errors.New("not support yet"))

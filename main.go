@@ -65,6 +65,7 @@ func main() {
 		Debug:            config.IsDev,
 		Release:          GitCommit,
 		EnableTracing:    true,
+		ServerName:       "clippingkk",
 		TracesSampleRate: 1,
 	})
 

@@ -10,11 +10,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
 	"github.com/hibiken/asynq"
 	"github.com/sirupsen/logrus"
+	"go.opentelemetry.io/otel/attribute"
 )
 
 func exportToNotion(ctx context.Context, t *asynq.Task) error {
@@ -33,7 +34,7 @@ func exportToNotion(ctx context.Context, t *asynq.Task) error {
 		return err
 	}
 
-	clippings, err := dumpAllClippings(payload.UID)
+	clippings, err := dumpAllClippings(ctx, payload.UID)
 	if err != nil {
 		return err
 	}
@@ -52,6 +53,8 @@ func exportToNotion(ctx context.Context, t *asynq.Task) error {
 
 	svc := model.NewNotionService(strings.TrimSpace(endpoints[0]))
 
+	_, span := tracer.Start(ctx, "notion")
+	defer span.End()
 	if err := svc.Write(strings.TrimSpace(endpoints[1]), clippings); err != nil {
 		sentry.CaptureException(err)
 		return err
@@ -86,7 +89,7 @@ func exportToFlomo(ctx context.Context, t *asynq.Task) error {
 		return err
 	}
 
-	clippings, err := dumpAllClippings(payload.UID)
+	clippings, err := dumpAllClippings(ctx, payload.UID)
 	if err != nil {
 		return err
 	}
@@ -96,6 +99,8 @@ func exportToFlomo(ctx context.Context, t *asynq.Task) error {
 		return nil
 	}
 
+	_, span := tracer.Start(ctx, "flomo")
+	defer span.End()
 	for _, c := range clippings {
 		buf, err := json.Marshal(flomoPayload{
 			Content: fmt.Sprintf("#%s \n %s \n 摘录于 %s \n https://clippingkk.annatarhe.com/dash/%d/clippings/%d", c.Title, c.Content, c.CreatedAt.Format(time.RFC3339), payload.UID, c.ID),
@@ -118,41 +123,78 @@ func exportToFlomo(ctx context.Context, t *asynq.Task) error {
 	return nil
 }
 
+type ExportToMailPayload struct {
+	UID   int    `json:"uid"`
+	Email string `json:"email"`
+}
+
 func exportToEmail(ctx context.Context, t *asynq.Task) error {
-	uid := utils.ByteArrayToInt(t.Payload())
+	payloadStr := string(t.Payload())
 
-	u := model.User{
-		ID: uid,
-	}
+	var payload ExportToMailPayload
 
-	if err := u.LoadByID(u.ID); err != nil {
+	if err := json.Unmarshal([]byte(payloadStr), &payload); err != nil {
 		return err
 	}
 
-	// TODO: 邮件发附件实在太麻烦了。后面再做
+	u, err := model.EntClient.User.Get(ctx, payload.UID)
 
-	// clippings, err := dumpAllClippings(uid)
+	if err != nil {
+		return err
+	}
 
-	// if err != nil {
-	// 	return err
-	// }
+	clippings, err := dumpAllClippings(ctx, u.ID)
+
+	if err != nil {
+		return err
+	}
+
+	clippingsBuf, err := json.Marshal(clippings)
+
+	if err != nil {
+		return err
+	}
+
+	f := bytes.NewReader(clippingsBuf)
+
+	s3FileName := fmt.Sprintf("exports/%d-%d.json", payload.UID, time.Now().Unix())
+
+	_, span := tracer.Start(ctx, "s3")
+	span.SetAttributes(attribute.String("s3Path", s3FileName))
+	destFile, err := imageService.UploadImage(ctx, f, s3FileName, f.Size())
+	if err != nil {
+		span.RecordError(err)
+		span.End()
+		return err
+	}
+	span.End()
+
+	s3FileUrl := fmt.Sprintf("%s/%s", config.GetRuntimeConfig().S3Host, destFile)
+
+	// TODO: send email
+	logrus.Println("export to email end", destFile, s3FileUrl)
 
 	return nil
 }
 
-func dumpAllClippings(uid int) ([]model.Clipping, error) {
-	ctx := context.Background()
+func dumpAllClippings(ctx context.Context, uid int) ([]model.Clipping, error) {
+	_, span := tracer.Start(ctx, "dumpData")
+	defer span.End()
 	result := make([]model.Clipping, 0)
 	count, err := model.FetchClippingsCount(ctx, uid)
 
 	if err != nil {
+		span.RecordError(err)
 		return result, err
 	}
+
+	span.SetAttributes(attribute.Int("count", count))
 
 	for cursor := 0; cursor < count; cursor += 1000 {
 		resp, err := model.FetchClippings(ctx, uid, 1000, cursor, nil)
 
 		if err != nil {
+			span.RecordError(err)
 			return result, err
 		}
 

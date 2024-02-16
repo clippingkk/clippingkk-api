@@ -40,6 +40,7 @@ type RuntimeConfig struct {
 	PromptPalAPIToken           string `envconfig:"CK_PROMPTPAL_API_TOKEN"`
 	ResendAPIKey                string `envconfig:"RESEND_API_KEY"`
 	S3Bucket                    string `envconfig:"S3_BUCKET" required:"true"`
+	S3Host                      string `envconfig:"S3_HOST" required:"true"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8
