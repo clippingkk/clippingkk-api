@@ -2,6 +2,7 @@ package model
 
 import (
 	"bytes"
+	"context"
 	"embed"
 	_ "embed"
 	"fmt"
@@ -12,6 +13,9 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/resendlabs/resend-go"
 	"github.com/sirupsen/logrus"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
 )
 
 //go:embed alert.html
@@ -28,9 +32,12 @@ type MailService interface {
 	SendPlainTextMessage(address, title, msg string) error
 	SendOneTimePasscode(address, otp string) error
 	SendFirstUploadMessage(address string) error
+	SendExportMailResult(ctx context.Context, address string, downloadUrl string) error
+	SendExportNotification(ctx context.Context, address string) error
 }
 
 type mailService struct {
+	tracer       trace.Tracer
 	AliDM        *dm.Client
 	resendClient *resend.Client
 	emailFrom    string
@@ -44,6 +51,7 @@ func NewMailService() MailService {
 
 	resendClient := resend.NewClient(config.GetRuntimeConfig().ResendAPIKey)
 	return &mailService{
+		tracer:       otel.Tracer("email"),
 		AliDM:        dmClient,
 		resendClient: resendClient,
 		emailFrom:    "clippingkk@no-reply-clippingkk.annatarhe.com",
@@ -227,5 +235,88 @@ func (m mailService) SendFirstUploadMessage(address string) error {
 	if err != nil {
 		return err
 	}
+	return nil
+}
+
+func (m mailService) SendExportMailResult(ctx context.Context, address string, downloadUrl string) error {
+	if config.IsDev {
+		return nil
+	}
+	_, span := m.tracer.Start(ctx, "mail.export.email")
+	defer span.End()
+	temp, err := emailTemplates.ReadFile("emails/ck-export-mail.html")
+	if err != nil {
+		return err
+	}
+
+	templ, err := template.New("ck-export-mail").Parse(string(temp))
+	if err != nil {
+		return err
+	}
+
+	buf := new(bytes.Buffer)
+	d := struct {
+		DownloadUrl string
+	}{
+		DownloadUrl: downloadUrl,
+	}
+
+	if err := templ.Execute(buf, d); err != nil {
+		return err
+	}
+
+	params := &resend.SendEmailRequest{
+		To:      []string{address},
+		From:    m.emailFrom,
+		Html:    buf.String(),
+		Subject: "[ClippingKK] Your data export to email is complete!",
+		ReplyTo: m.emailFrom,
+	}
+
+	resp, err := m.resendClient.Emails.Send(params)
+	if err != nil {
+		span.RecordError(err)
+		return err
+	}
+	span.SetAttributes(attribute.String("mailId", resp.Id))
+	return nil
+}
+
+func (m mailService) SendExportNotification(ctx context.Context, address string) error {
+	if config.IsDev {
+		return nil
+	}
+	_, span := m.tracer.Start(ctx, "mail.export.notification")
+	defer span.End()
+	temp, err := emailTemplates.ReadFile("emails/ck-export-common.html")
+	if err != nil {
+		return err
+	}
+
+	templ, err := template.New("ck-export-common").Parse(string(temp))
+	if err != nil {
+		return err
+	}
+
+	buf := new(bytes.Buffer)
+
+	if err := templ.Execute(buf, nil); err != nil {
+		return err
+	}
+
+	params := &resend.SendEmailRequest{
+		To:      []string{address},
+		From:    m.emailFrom,
+		Html:    buf.String(),
+		Subject: "[ClippingKK] Your data export job is complete!",
+		ReplyTo: m.emailFrom,
+	}
+
+	resp, err := m.resendClient.Emails.Send(params)
+	if err != nil {
+		span.RecordError(err)
+		return err
+	}
+	span.SetAttributes(attribute.String("mailId", resp.Id))
 	return nil
 }

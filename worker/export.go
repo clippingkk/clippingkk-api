@@ -61,16 +61,14 @@ func exportToNotion(ctx context.Context, t *asynq.Task) error {
 	}
 	span.End()
 
-	_, pushSpan := tracer.Start(ctx, "pushApple")
+	_, pushSpan := tracer.Start(ctx, "push.apple")
 	defer pushSpan.End()
 	if err := appleService.PushExportFinished(ctx, u.ID, false); err != nil {
 		pushSpan.RecordError(err)
 		return err
 	}
 
-	logrus.Println("export to notion end")
-	// TODO: send notification
-	return nil
+	return mailService.SendExportNotification(ctx, u.Email)
 }
 
 type ExportToFlomoPayload struct {
@@ -140,7 +138,7 @@ func exportToFlomo(ctx context.Context, t *asynq.Task) error {
 		pushSpan.RecordError(err)
 		return err
 	}
-	return nil
+	return mailService.SendExportNotification(ctx, u.Email)
 }
 
 type ExportToMailPayload struct {
@@ -198,9 +196,7 @@ func exportToEmail(ctx context.Context, t *asynq.Task) error {
 		return err
 	}
 
-	// TODO: send email
-	logrus.Println("export to email end", destFile, s3FileUrl)
-
+	mailService.SendExportMailResult(ctx, payload.Email, s3FileUrl)
 	return nil
 }
 
