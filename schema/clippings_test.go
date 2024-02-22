@@ -38,7 +38,7 @@ func (s *clippingsTestSuite) SetupSuite() {
 func (s *clippingsTestSuite) TestCreateClipping() {
 	q := &QueryResolver{}
 
-	uid := rand.Intn(1 << 10)
+	uid := rand.Intn(1 << 7)
 
 	c := clippingInput{
 		Title:     randString(7),
@@ -145,7 +145,7 @@ func (s *clippingsTestSuite) TestCreateClipping() {
 
 	rc3, err := rbs3[0].ClippingsCount(ctx)
 	assert.Nil(s.T(), err)
-	assert.EqualValues(s.T(), rc3, 1)
+	assert.EqualValues(s.T(), 1, rc3)
 
 	rc3l, err := rbs3[0].Clippings(ctx)
 	assert.Nil(s.T(), err)
