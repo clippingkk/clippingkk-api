@@ -8,6 +8,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/sirupsen/logrus"
+	"go.opentelemetry.io/otel"
 )
 
 type QueryResolver struct{}
@@ -26,12 +27,9 @@ var cfTurnstile model.CfTurnstileService
 var stripeService model.StripeService
 var openAIService model.OpenAIService
 var wenquService model.WenquService
-
 var appleService model.AppleService
 
-type queryResolverPayload struct {
-	Offset *int32
-}
+var schemaTracer = otel.Tracer("schema")
 
 //go:embed schema.graphql types/*.graphql
 var graphqlSchema embed.FS

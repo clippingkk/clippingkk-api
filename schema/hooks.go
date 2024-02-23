@@ -15,12 +15,10 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
-	oteltrace "go.opentelemetry.io/otel/trace"
 )
 
 func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Clipping) {
-	tracer, _ := ctx.Value(model.OtelTracerKey).(oteltrace.Tracer)
-	_, span := tracer.Start(ctx, "webhook.execute")
+	_, span := schemaTracer.Start(ctx, "webhook.execute")
 	defer span.End()
 	if len(clippings) == 0 || userID == 0 {
 		return
