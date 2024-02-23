@@ -1,9 +1,9 @@
 input:
     http:
-        # url: https://prompt-pal.annatarhe.com
-        # token: "@env.PROMPTPAL_API_TOKEN"
-        url: "http://localhost:7788"
-        token: d6e9a6b170784fdfb4ef54417a32f391
+        url: https://prompt-pal.annatarhe.com
+        token: "@env.PROMPTPAL_API_TOKEN"
+        # url: "http://localhost:7788"
+        # token: d6e9a6b170784fdfb4ef54417a32f391
 output:
     schema: ./schema.g.json
     go_types:
