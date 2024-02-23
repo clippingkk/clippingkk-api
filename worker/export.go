@@ -12,6 +12,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
 	"github.com/hibiken/asynq"
 	"github.com/sirupsen/logrus"
@@ -54,19 +55,26 @@ func exportToNotion(ctx context.Context, t *asynq.Task) error {
 	svc := model.NewNotionService(strings.TrimSpace(endpoints[0]))
 
 	_, span := tracer.Start(ctx, "notion")
-	if err := svc.Write(strings.TrimSpace(endpoints[1]), clippings); err != nil {
-		sentry.CaptureException(err)
-		span.End()
-		return err
+
+	chunked := utils.ChunkBy[model.Clipping](clippings, 90)
+
+	for _, chunk := range chunked {
+		_, chunkSpan := tracer.Start(ctx, "notion.chunk")
+		if err := svc.Write(strings.TrimSpace(endpoints[1]), chunk); err != nil {
+			sentry.CaptureException(err)
+			chunkSpan.RecordError(err)
+		}
+		chunkSpan.End()
 	}
 	span.End()
 
 	_, pushSpan := tracer.Start(ctx, "push.apple")
-	defer pushSpan.End()
 	if err := appleService.PushExportFinished(ctx, u.ID, false); err != nil {
 		pushSpan.RecordError(err)
+		pushSpan.End()
 		return err
 	}
+	pushSpan.End()
 
 	return mailService.SendExportNotification(ctx, u.Email)
 }
@@ -106,7 +114,6 @@ func exportToFlomo(ctx context.Context, t *asynq.Task) error {
 	}
 
 	_, span := tracer.Start(ctx, "flomo")
-	span.End()
 	for _, c := range clippings {
 		buf, err := json.Marshal(flomoPayload{
 			Content: fmt.Sprintf("#%s \n %s \n 摘录于 %s \n https://clippingkk.annatarhe.com/dash/%d/clippings/%d", c.Title, c.Content, c.CreatedAt.Format(time.RFC3339), payload.UID, c.ID),
@@ -133,11 +140,12 @@ func exportToFlomo(ctx context.Context, t *asynq.Task) error {
 	span.End()
 
 	_, pushSpan := tracer.Start(ctx, "pushApple")
-	defer pushSpan.End()
 	if err := appleService.PushExportFinished(ctx, u.ID, false); err != nil {
 		pushSpan.RecordError(err)
+		pushSpan.End()
 		return err
 	}
+	pushSpan.End()
 	return mailService.SendExportNotification(ctx, u.Email)
 }
 
@@ -189,12 +197,13 @@ func exportToEmail(ctx context.Context, t *asynq.Task) error {
 
 	s3FileUrl := fmt.Sprintf("%s/%s", config.GetRuntimeConfig().S3Host, destFile)
 
-	_, pushSpan := tracer.Start(ctx, "pushApple")
-	defer pushSpan.End()
+	_, pushSpan := tracer.Start(ctx, "push.apple")
 	if err := appleService.PushExportFinished(ctx, u.ID, true); err != nil {
 		pushSpan.RecordError(err)
+		pushSpan.End()
 		return err
 	}
+	pushSpan.End()
 
 	mailService.SendExportMailResult(ctx, payload.Email, s3FileUrl)
 	return nil
