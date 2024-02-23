@@ -35,10 +35,10 @@ var imageService model.ImageService
 var appleService model.AppleService
 var tracer = otel.Tracer("worker")
 
-func InitWorker() {
+func InitWorker(as model.AppleService) {
 	mailService = model.NewMailService()
 	imageService = model.NewImageService()
-	appleService = model.NewAppleService(config.AppleAuthP8Secret)
+	appleService = as
 
 	redisUrl := config.GetRuntimeConfig().RedisUrl
 	var opt asynq.RedisClientOpt

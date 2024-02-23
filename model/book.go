@@ -83,7 +83,6 @@ func FetchBookIDWithLastTimeBy(
 func FetchClippingsCountByBook(ctx context.Context, userID int, doubanBookID string, visible *bool) (int, error) {
 	stat := conn.
 		WithContext(ctx).
-		Debug().
 		Model(&Clipping{}).
 		Where("deleted_at IS NULL").
 		Where("created_by = ?", userID).

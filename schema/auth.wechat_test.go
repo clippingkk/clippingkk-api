@@ -21,12 +21,14 @@ type authWechatTestSuite struct {
 	openid     string
 }
 
-func (suite *authWechatTestSuite) SetupSuite() {
+func (s *authWechatTestSuite) SetupSuite() {
 	config.Init()
 	db.InitRedis()
 	model.InitDB()
 	db.Redis.FlushAll(context.Background())
-	go worker.InitWorker()
+
+	as := mocks.NewAppleService(s.T())
+	go worker.InitWorker(as)
 	db.InitDB()
 	InitService("")
 
@@ -34,7 +36,7 @@ func (suite *authWechatTestSuite) SetupSuite() {
 
 	mpCode := randString(8)
 	openid := randString(1 << 4)
-	suite.openid = openid
+	s.openid = openid
 
 	ws.On("Login", mpCode).Return(db.WechatLoginResponse{
 		OpenID:     openid,
@@ -43,7 +45,7 @@ func (suite *authWechatTestSuite) SetupSuite() {
 		ErrCode:    0,
 		ErrMsg:     "",
 	}, nil)
-	suite.mpCode = mpCode
+	s.mpCode = mpCode
 	wechatService = ws
 
 	normalUser := &model.User{
@@ -55,7 +57,7 @@ func (suite *authWechatTestSuite) SetupSuite() {
 	}
 
 	normalUser.Create()
-	suite.normalUser = normalUser
+	s.normalUser = normalUser
 }
 
 func (suite *authWechatTestSuite) TestMpLoginAndBind() {

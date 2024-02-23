@@ -8,6 +8,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/stretchr/testify/assert"
@@ -25,7 +26,8 @@ func (s *clippingsTestSuite) SetupSuite() {
 	config.Init()
 	db.InitRedis()
 	db.Redis.FlushAll(context.Background())
-	go worker.InitWorker()
+	as := mocks.NewAppleService(s.T())
+	go worker.InitWorker(as)
 	db.InitDB()
 	model.InitDB()
 	InitService("")
@@ -38,7 +40,7 @@ func (s *clippingsTestSuite) SetupSuite() {
 func (s *clippingsTestSuite) TestCreateClipping() {
 	q := &QueryResolver{}
 
-	uid := rand.Intn(1 << 10)
+	uid := rand.Intn(1 << 7)
 
 	c := clippingInput{
 		Title:     randString(7),
@@ -145,7 +147,7 @@ func (s *clippingsTestSuite) TestCreateClipping() {
 
 	rc3, err := rbs3[0].ClippingsCount(ctx)
 	assert.Nil(s.T(), err)
-	assert.EqualValues(s.T(), rc3, 1)
+	assert.EqualValues(s.T(), 1, rc3)
 
 	rc3l, err := rbs3[0].Clippings(ctx)
 	assert.Nil(s.T(), err)

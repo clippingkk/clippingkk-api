@@ -34,7 +34,9 @@ func (s *authAppleTestSuite) SetupSuite() {
 	db.InitRedis()
 	model.InitDB()
 	db.Redis.FlushAll(context.Background())
-	go worker.InitWorker()
+
+	as := mocks.NewAppleService(s.T())
+	go worker.InitWorker(as)
 	db.InitDB()
 	InitService("")
 

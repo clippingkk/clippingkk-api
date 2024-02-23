@@ -18,15 +18,16 @@ type userTestSuite struct {
 	u *model.User
 }
 
-func (suite *userTestSuite) SetupSuite() {
+func (s *userTestSuite) SetupSuite() {
 	db.InitRedis()
 	db.Redis.FlushAll(context.Background())
-	go worker.InitWorker()
+	as := mocks.NewAppleService(s.T())
+	go worker.InitWorker(as)
 	db.InitDB()
 	model.InitDB()
 	InitService("")
 	// TODO: fixme
-	is := mocks.NewImageService(suite.T())
+	is := mocks.NewImageService(s.T())
 	is.On("DeleteImage", mock.AnythingOfType("string")).Return(nil)
 	imageService = is
 
@@ -37,8 +38,8 @@ func (suite *userTestSuite) SetupSuite() {
 		Avatar:  randString(1 << 5),
 		Checked: true,
 	}
-	suite.u = user
-	db.DB.MustExec("delete from users where email = $1", suite.u.Email)
+	s.u = user
+	db.DB.MustExec("delete from users where email = $1", s.u.Email)
 	user.Create()
 }
 

@@ -11,12 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Go 1.21
+      - name: Set up Go 1.22
         uses: actions/setup-go@v5
         with:
-          go-version: ^1.21
+          go-version: ^1.22
           cache: true
-        id: go
       - name: setup env
         run: |
           echo "GOPATH=$(go env GOPATH)" >> $GITHUB_ENV
@@ -63,7 +62,6 @@ jobs:
           ALIYUN_USERNAME: ${{ secrets.ALIYUN_USERNAME }}
           ALIYUN_PWD: ${{ secrets.ALIYUN_PWD }}
           QCLOUD_USER_PK: ${{ secrets.QCLOUD_USER_PK }}
-        #       uses: opspresso/action-docker@v0.2.8
         run: |
           docker login registry.cn-shanghai.aliyuncs.com -u ${ALIYUN_USERNAME} -p ${ALIYUN_PWD}
           docker build -t registry.cn-shanghai.aliyuncs.com/annatarhe/clippingkk:v${GITHUB_REF/refs\/tags\//} .

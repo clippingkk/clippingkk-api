@@ -19,10 +19,11 @@ type commentsTestSuite struct {
 	c1 model.Clipping
 }
 
-func (suite *commentsTestSuite) SetupSuite() {
+func (s *commentsTestSuite) SetupSuite() {
 	db.InitRedis()
 	db.Redis.FlushAll(context.Background())
-	go worker.InitWorker()
+	as := mocks.NewAppleService(s.T())
+	go worker.InitWorker(as)
 	db.InitDB()
 	model.InitDB()
 	ws := &mocks.WechatService{}
@@ -41,10 +42,10 @@ func (suite *commentsTestSuite) SetupSuite() {
 		CreatedBy: 1,
 		Sequence:  1,
 	}
-	db.DB.MustExec("delete from clippings where data_id = $1", suite.c1.DataID)
+	db.DB.MustExec("delete from clippings where data_id = $1", s.c1.DataID)
 
 	c1.Create()
-	suite.c1 = c1
+	s.c1 = c1
 }
 
 func (suite *commentsTestSuite) TestComments() {

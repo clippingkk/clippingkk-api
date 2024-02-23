@@ -21,12 +21,14 @@ type authTestSuite struct {
 	payload signupPayload
 }
 
-func (suite *authTestSuite) SetupSuite() {
+func (s *authTestSuite) SetupSuite() {
 	config.Init()
 	db.InitRedis()
 	model.InitDB()
 	db.Redis.FlushAll(context.Background())
-	go worker.InitWorker()
+
+	as := mocks.NewAppleService(s.T())
+	go worker.InitWorker(as)
 	db.InitDB()
 	InitService("")
 
@@ -40,7 +42,7 @@ func (suite *authTestSuite) SetupSuite() {
 		TTL:   time.Minute * 3,
 	})
 
-	suite.payload = signupPayload{
+	s.payload = signupPayload{
 		struct {
 			Email    string
 			Password string
@@ -51,9 +53,9 @@ func (suite *authTestSuite) SetupSuite() {
 			Otp:      otp,
 		},
 	}
-	db.DB.MustExec("delete from users where email = $1", suite.payload.Payload.Email)
+	db.DB.MustExec("delete from users where email = $1", s.payload.Payload.Email)
 	db.DB.MustExec("delete from users where email LIKE $1", "phone.%@annatarhe.com")
-	suite.phone = "+8613700000000"
+	s.phone = "+8613700000000"
 }
 
 func (suite *authTestSuite) TestSignup() {
