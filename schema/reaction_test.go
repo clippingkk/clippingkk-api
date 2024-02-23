@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/sirupsen/logrus"
@@ -19,10 +20,11 @@ type reactionsTestSuite struct {
 	c *model.Clipping
 }
 
-func (suite *reactionsTestSuite) SetupSuite() {
+func (s *reactionsTestSuite) SetupSuite() {
 	db.InitRedis()
 	db.Redis.FlushAll(context.Background())
-	go worker.InitWorker()
+	as := mocks.NewAppleService(s.T())
+	go worker.InitWorker(as)
 	db.InitDB()
 	model.InitDB()
 	InitService("")
@@ -34,8 +36,8 @@ func (suite *reactionsTestSuite) SetupSuite() {
 		Avatar:  randString(1 << 5),
 		Checked: true,
 	}
-	suite.u = user
-	db.DB.MustExec("delete from users where email = $1", suite.u.Email)
+	s.u = user
+	db.DB.MustExec("delete from users where email = $1", s.u.Email)
 	user.Create()
 
 	clipping := &model.Clipping{
@@ -49,9 +51,9 @@ func (suite *reactionsTestSuite) SetupSuite() {
 		CreatedAt: time.Now(),
 	}
 
-	suite.c = clipping
+	s.c = clipping
 
-	db.DB.MustExec("delete from reactions where creator = $1", suite.u.ID)
+	db.DB.MustExec("delete from reactions where creator = $1", s.u.ID)
 	db.DB.MustExec("delete from clippings where content = $1", clipping.Content)
 
 	if err := clippingService.Create(context.Background(), clipping); err != nil {

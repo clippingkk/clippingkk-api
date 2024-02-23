@@ -12,6 +12,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
+	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/clippingkk/clippingkk-api/worker"
@@ -27,18 +28,19 @@ type bookTestSuite struct {
 	cs     []*ent.Clipping
 }
 
-func (suite *bookTestSuite) SetupSuite() {
+func (s *bookTestSuite) SetupSuite() {
 	config.Init()
 	ctx := context.Background()
 	db.InitRedis()
 	model.InitDB()
 	db.Redis.FlushAll(context.Background())
-	go worker.InitWorker()
+	as := mocks.NewAppleService(s.T())
+	go worker.InitWorker(as)
 	db.InitDB()
 	InitService("")
 
-	suite.uid = rand.Intn(1 << 8)
-	suite.bookID = randString(1 << 6)
+	s.uid = rand.Intn(1 << 8)
+	s.bookID = randString(1 << 6)
 
 	var cs []*ent.ClippingCreate
 
@@ -46,7 +48,7 @@ func (suite *bookTestSuite) SetupSuite() {
 		content := randString(1 << 6)
 		pageAt := randString(1 << 4)
 
-		dataID := utils.Sha256Encode(fmt.Sprintf("%s%s%d", content, pageAt, suite.uid))
+		dataID := utils.Sha256Encode(fmt.Sprintf("%s%s%d", content, pageAt, s.uid))
 		cs = append(
 			cs,
 			model.
@@ -55,10 +57,10 @@ func (suite *bookTestSuite) SetupSuite() {
 				Create().
 				SetTitle(randString(1<<5)).
 				SetContent(content).
-				SetBookId(suite.bookID).
+				SetBookId(s.bookID).
 				SetPageAt(pageAt).
 				SetDataId(dataID).
-				SetCreatedBy(suite.uid).
+				SetCreatedBy(s.uid).
 				SetSeq(-1).
 				SetCreatedAt(time.Now().Add(-time.Hour*24*time.Duration(i))),
 		)
@@ -74,7 +76,7 @@ func (suite *bookTestSuite) SetupSuite() {
 		logrus.Panicln(err)
 	}
 
-	suite.cs = cs2
+	s.cs = cs2
 }
 
 func (s *bookTestSuite) TestBookResolver() {

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 
 	"github.com/Timothylock/go-signin-with-apple/apple"
 	"github.com/clippingkk/clippingkk-api/config"
@@ -13,6 +12,7 @@ import (
 	"github.com/sideshow/apns2"
 	"github.com/sideshow/apns2/payload"
 	"github.com/sideshow/apns2/token"
+	"github.com/sirupsen/logrus"
 )
 
 type AppleService interface {
@@ -54,7 +54,7 @@ func NewAppleService(appleAuthP8Secret string) AppleService {
 
 	authKey, err := token.AuthKeyFromBytes([]byte(appleAuthP8Secret))
 	if err != nil {
-		log.Fatal("token error:", err)
+		logrus.Panicln("ios auth key error:", err)
 	}
 
 	token := &token.Token{

@@ -8,6 +8,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/stretchr/testify/assert"
@@ -25,7 +26,8 @@ func (s *clippingsTestSuite) SetupSuite() {
 	config.Init()
 	db.InitRedis()
 	db.Redis.FlushAll(context.Background())
-	go worker.InitWorker()
+	as := mocks.NewAppleService(s.T())
+	go worker.InitWorker(as)
 	db.InitDB()
 	model.InitDB()
 	InitService("")

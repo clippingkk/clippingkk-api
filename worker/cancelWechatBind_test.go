@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/clippingkk/clippingkk-api/mocks"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/stretchr/testify/suite"
 )
@@ -14,10 +15,11 @@ type cancelWechatBindTestSuite struct {
 
 // Make sure that VariableThatShouldStartAtFive is set to five
 // before each test
-func (suite *cancelWechatBindTestSuite) SetupSuite() {
+func (s *cancelWechatBindTestSuite) SetupSuite() {
 	db.InitDB()
 	db.InitRedis()
-	go InitWorker()
+	as := mocks.NewAppleService(s.T())
+	InitWorker(as)
 	model.InitDB()
 	// db.DB.MustExec("TRUNCATE uses RESTART IDENTITY CASCADE;")
 	// db.DB.MustExec("insert into users")

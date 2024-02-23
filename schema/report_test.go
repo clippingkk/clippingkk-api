@@ -21,15 +21,16 @@ type reportTestSuite struct {
 	c1  model.Clipping
 }
 
-func (suite *reportTestSuite) SetupSuite() {
+func (s *reportTestSuite) SetupSuite() {
 	db.InitRedis()
 	db.Redis.FlushAll(context.Background())
-	go worker.InitWorker()
+	as := mocks.NewAppleService(s.T())
+	go worker.InitWorker(as)
 	db.InitDB()
 	model.InitDB()
 	ws := &mocks.WechatService{}
 
-	suite.uid = rand.Intn(1 << 10)
+	s.uid = rand.Intn(1 << 10)
 
 	ws.On("MsgCheck", mock.Anything).Return(true, nil)
 	wechatService = ws
@@ -41,13 +42,13 @@ func (suite *reportTestSuite) SetupSuite() {
 		PageAt:    "#111",
 		DataID:    randString(11),
 		Visible:   true,
-		CreatedBy: suite.uid,
+		CreatedBy: s.uid,
 		Sequence:  1,
 	}
-	db.DB.MustExec("delete from clippings where data_id = $1", suite.c1.DataID)
+	db.DB.MustExec("delete from clippings where data_id = $1", s.c1.DataID)
 
 	c1.Create()
-	suite.c1 = c1
+	s.c1 = c1
 }
 
 func (suite *reportTestSuite) TestReport() {

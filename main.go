@@ -71,7 +71,7 @@ func main() {
 
 	schema.InitService(GitCommit)
 	schema.InjectService(oai, wq, as)
-	go worker.InitWorker()
+	go worker.InitWorker(as)
 
 	hook, err := logrus_sentry.NewSentryHook(config.SentryDSN, []logrus.Level{
 		logrus.PanicLevel,
