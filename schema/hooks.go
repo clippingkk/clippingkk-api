@@ -17,18 +17,20 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-func onCreateClippingsHook(userID int, clippings []model.Clipping) {
+func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Clipping) {
+	_, span := schemaTracer.Start(ctx, "webhook.execute")
+	defer span.End()
 	if len(clippings) == 0 || userID == 0 {
 		return
 	}
 
 	// step 1: find your predefined webhook url
-	ctx, _ := context.WithTimeout(context.Background(), 5*time.Second)
 	ui, err := model.EntClient.User.Get(ctx, userID)
 
 	if err != nil {
 		sentry.CaptureException(err)
 		logrus.Errorln(err)
+		span.RecordError(err)
 		return
 	}
 
@@ -54,6 +56,7 @@ func onCreateClippingsHook(userID int, clippings []model.Clipping) {
 	if err != nil {
 		sentry.CaptureException(err)
 		logrus.Errorln(err)
+		span.RecordError(err)
 		return
 	}
 
@@ -64,6 +67,7 @@ func onCreateClippingsHook(userID int, clippings []model.Clipping) {
 	if err != nil {
 		sentry.CaptureException(err)
 		logrus.Errorln(err)
+		span.RecordError(err)
 		return
 	}
 
@@ -73,6 +77,7 @@ func onCreateClippingsHook(userID int, clippings []model.Clipping) {
 	if err != nil {
 		sentry.CaptureException(err)
 		logrus.Errorln(err)
+		span.RecordError(err)
 		return
 	}
 
@@ -89,6 +94,7 @@ func onCreateClippingsHook(userID int, clippings []model.Clipping) {
 	if err != nil {
 		sentry.CaptureException(err)
 		logrus.Errorln(err)
+		span.RecordError(err)
 		return
 	}
 

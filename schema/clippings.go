@@ -272,7 +272,7 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 		}
 		clippingsDataset = append(clippingsDataset, c.Clipping)
 	}
-	go onCreateClippingsHook(userID, clippingsDataset)
+	onCreateClippingsHook(ctx, userID, clippingsDataset)
 	err = db.Redis.Del(ctx, getBooksZSetKey(userID)).Err()
 	if err != nil {
 		logrus.Errorln(err)
