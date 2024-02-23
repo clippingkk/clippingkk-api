@@ -13,6 +13,8 @@ import (
 	"github.com/sideshow/apns2/payload"
 	"github.com/sideshow/apns2/token"
 	"github.com/sirupsen/logrus"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/trace"
 )
 
 type AppleService interface {
@@ -31,6 +33,7 @@ type appleService struct {
 	teamID      string
 	client      *apple.Client
 	secret      string
+	tracer      trace.Tracer
 
 	// push service
 	pushClient        *apns2.Client
@@ -64,6 +67,7 @@ func NewAppleService(appleAuthP8Secret string) AppleService {
 	}
 
 	s.pushClient = apns2.NewTokenClient(token)
+	s.tracer = otel.Tracer("apple")
 
 	return s
 }
@@ -76,6 +80,8 @@ type AppleAuthResponse struct {
 }
 
 func (a appleService) DoWebAuth(ctx context.Context, code string) (result AppleAuthResponse, err error) {
+	_, span := a.tracer.Start(ctx, "apple.webAuth")
+	defer span.End()
 	secret, err := apple.GenerateClientSecret(a.secret, a.teamID, a.serviceID, a.keyID)
 
 	if err != nil {
@@ -105,9 +111,13 @@ func (a appleService) DoWebAuth(ctx context.Context, code string) (result AppleA
 }
 
 func (a appleService) DoAppAuth(ctx context.Context, code string) (result AppleAuthResponse, err error) {
+	_, span := a.tracer.Start(ctx, "apple.appAuth")
+	defer span.End()
+
 	secret, err := apple.GenerateClientSecret(a.secret, a.teamID, a.clientID, a.keyID)
 
 	if err != nil {
+		span.RecordError(err)
 		return
 	}
 
@@ -120,6 +130,7 @@ func (a appleService) DoAppAuth(ctx context.Context, code string) (result AppleA
 	var resp apple.ValidationResponse
 	err = a.client.VerifyAppToken(ctx, vReq, &resp)
 	if err != nil {
+		span.RecordError(err)
 		return
 	}
 
@@ -137,10 +148,13 @@ func (a appleService) GetUserInfo(ctx context.Context, idToken string) (result A
 	if err != nil {
 		return
 	}
+	_, span := a.tracer.Start(ctx, "apple.getUserInfo")
+	defer span.End()
 
 	// Get the email
 	claim, err := apple.GetClaims(idToken)
 	if err != nil {
+		span.RecordError(err)
 		return
 	}
 
@@ -177,6 +191,9 @@ func (a appleService) PushUserUpdatedClippings(ctx context.Context, u ent.User, 
 		return errors.New("no apple push service found")
 	}
 
+	_, span := a.tracer.Start(ctx, "apple.uploaded")
+	defer span.End()
+
 	pl := payload.
 		NewPayload().
 		Alert(fmt.Sprintf("%s just updated clippings~", u.Name)).
@@ -192,6 +209,7 @@ func (a appleService) PushUserUpdatedClippings(ctx context.Context, u ent.User, 
 	resp, err := a.pushClient.Push(notification)
 
 	if err != nil {
+		span.RecordError(err)
 		return err
 	}
 	if !resp.Sent() {
@@ -205,6 +223,8 @@ func (a appleService) PushExportFinished(ctx context.Context, uid int, shouldChe
 	if a.pushClient == nil {
 		return errors.New("no apple push service found")
 	}
+	_, span := a.tracer.Start(ctx, "apple.export.finish")
+	defer span.End()
 
 	pl := payload.
 		NewPayload().
@@ -220,6 +240,7 @@ func (a appleService) PushExportFinished(ctx context.Context, uid int, shouldChe
 		Select(device.FieldIosDeviceToken).
 		Strings(ctx)
 	if err != nil {
+		span.RecordError(err)
 		return err
 	}
 
@@ -232,6 +253,7 @@ func (a appleService) PushExportFinished(ctx context.Context, uid int, shouldChe
 		resp, err := a.pushClient.Push(notification)
 
 		if err != nil {
+			span.RecordError(err)
 			return err
 		}
 		if !resp.Sent() {
