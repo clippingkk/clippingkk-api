@@ -39,12 +39,18 @@ func InitDB() {
 	if dburl == "" {
 		dburl = config.DBConnectionURL
 	}
+	gormLogger := logger.Default.LogMode(logger.Error)
+	if config.GetRuntimeConfig().Debug {
+		gormLogger = logger.Default.LogMode(logger.Info)
+	}
+	gormConfig := &gorm.Config{
+		Logger: gormLogger,
+	}
+
 	db, err := gorm.Open(postgres.New(postgres.Config{
 		DSN:                  dburl,
 		PreferSimpleProtocol: true,
-	}), &gorm.Config{
-		Logger: logger.Default.LogMode(logger.Info),
-	})
+	}), gormConfig)
 	if err != nil {
 		logrus.Panicln(err)
 	}
@@ -93,4 +99,9 @@ func InitDB() {
 
 func Clean() {
 	EntClient.Close()
+	db, err := conn.DB()
+	if err != nil {
+		logrus.Panicln(err)
+	}
+	db.Close()
 }

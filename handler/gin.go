@@ -76,7 +76,12 @@ func SetupGinRoutes() *gin.Engine {
 	if err != nil {
 		logrus.Panicln(err)
 	}
-	h := gin.Default()
+	h := gin.New()
+	if config.GetRuntimeConfig().Debug {
+		h.Use(gin.Logger())
+	}
+	h.Use(gin.Recovery())
+
 	h.Use(nrgin.Middleware(app))
 	h.Use(brotli.Brotli(brotli.DefaultCompression))
 	h.Use(otelgin.Middleware("clippingkk"))
