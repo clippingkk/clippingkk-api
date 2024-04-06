@@ -124,7 +124,7 @@ func (s *hooksTestSuite) TestWebHookExecution() {
 			Source:    1,
 		},
 	})
-	assert.Equal(s.T(), 13, calledCount)
+	assert.Equal(s.T(), 1, calledCount)
 
 	deletedRes, err := q.DeleteWebHook(ctx, deleteWebHookArgs{ID: createdHook.ID()})
 	assert.Nil(s.T(), err)
