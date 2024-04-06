@@ -146,6 +146,9 @@ func (QueryResolver) Signup(ctx context.Context, payload signupPayload) (res aut
 	var otpVal string
 	err = db.Cache.Get(ctx, model.GenerateOTPKey(payload.Payload.Email), &otpVal)
 	if err != nil {
+		if errors.Is(err, cache.ErrCacheMiss) {
+			err = errors.New("One Time Passcode not found")
+		}
 		return
 	}
 	if otpVal != payload.Payload.Otp {

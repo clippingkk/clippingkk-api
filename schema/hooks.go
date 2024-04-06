@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -15,6 +16,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/getsentry/sentry-go"
 	"github.com/sirupsen/logrus"
+	"moul.io/http2curl"
 )
 
 func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Clipping) {
@@ -98,9 +100,21 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 		return
 	}
 
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		sentry.CaptureException(err)
+		logrus.Errorln(err)
+		span.RecordError(err)
+		return
+	}
+	defer res.Body.Close()
+
 	if res.StatusCode >= 400 {
-		sentry.CaptureException(errors.New(res.Status))
-		logrus.Errorln(res.Status)
+		sentry.CaptureException(errors.New(string(body)))
+		logrus.Errorln(res.Status, string(body))
+
+		command, _ := http2curl.GetCurlCommand(req)
+		logrus.Infoln(command, string(buf))
 	}
 	logrus.Infoln("webhook trigged")
 }

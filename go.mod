@@ -70,6 +70,7 @@ require (
 	github.com/resendlabs/resend-go v1.7.0
 	github.com/sideshow/apns2 v0.23.0
 	github.com/stripe/stripe-go/v74 v74.30.0
+	moul.io/http2curl v1.0.0
 )
 
 require (

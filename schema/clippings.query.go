@@ -54,7 +54,9 @@ func (c clippingResponse) Creator(ctx context.Context) (result userResponse, err
 	mu := &model.User{}
 	err = db.Cache.Get(ctx, cacheKey, &u)
 	if err != nil || u.ID == 0 {
-		logrus.Warnln(err)
+		if !errors.Is(err, cache.ErrCacheMiss) {
+			logrus.Warnln(err)
+		}
 		u, err = model.EntClient.User.Get(ctx, c.Clipping.CreatedBy)
 		if err != nil {
 			return

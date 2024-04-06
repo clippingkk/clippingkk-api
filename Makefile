@@ -13,6 +13,7 @@ do-mock:
 	mockery --name=LeancloudService  --dir=./model/
 	mockery --name=ImageService  --dir=./model/
 	mockery --name=AppleService  --dir=./model/
+	mockery --name=MailService  --dir=./model/
 
 .PHONY: db
 db:
