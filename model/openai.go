@@ -10,7 +10,6 @@ import (
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/go-redis/cache/v9"
-	"github.com/otiai10/openaigo"
 	"go.opentelemetry.io/otel/attribute"
 	oteltrace "go.opentelemetry.io/otel/trace"
 )
@@ -27,20 +26,20 @@ type OpenAIService interface {
 }
 
 type openAIService struct {
-	client   *openaigo.Client
 	ppClient pp.PromptPalClient
 }
 
 func NewOpenAIService(apiKey string) OpenAIService {
-	client := openaigo.NewClient(apiKey)
-	client.BaseURL = config.GetRuntimeConfig().OpenAIBaseURL
+	oneMinute := 60 * time.Second
 	c := pp.NewPromptPalClient(
 		config.GetRuntimeConfig().PromptPalEndpoint,
 		config.GetRuntimeConfig().PromptPalAPIToken,
+		pp.PromptPalClientOptions{
+			Timeout: &oneMinute,
+		},
 	)
 
 	return openAIService{
-		client:   client,
 		ppClient: c,
 	}
 }

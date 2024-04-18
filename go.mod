@@ -53,7 +53,7 @@ require (
 )
 
 require (
-	github.com/PromptPal/go-sdk v0.1.1
+	github.com/PromptPal/go-sdk v0.1.2
 	github.com/anargu/gin-brotli v0.0.0-20220116052358-12bf532d5267
 	github.com/ethereum/go-ethereum v1.13.14
 	github.com/gin-contrib/timeout v1.0.0
