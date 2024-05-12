@@ -1,0 +1,208 @@
+package schema
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"time"
+
+	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/user"
+	"github.com/clippingkk/clippingkk-api/model"
+)
+
+type nounScope string
+
+const (
+	NounScopeAll      nounScope = "all"
+	NounScopeBook     nounScope = "book"
+	NounScopeClipping nounScope = "clipping"
+	NounScopeForbid   nounScope = "forbid"
+)
+
+var nounScopeMapping = map[int]nounScope{
+	0: NounScopeAll,
+	1: NounScopeBook,
+	2: NounScopeClipping,
+	3: NounScopeForbid,
+}
+
+func (n nounScope) Int() int {
+	for k, v := range nounScopeMapping {
+		if v == n {
+			return k
+		}
+	}
+	return 0
+}
+
+type nounInput struct {
+	Noun       string
+	BookID     *string
+	ClippingID *int32
+	Content    string
+	Scope      nounScope
+}
+
+type nounUpdateArgs struct {
+	ID      int32
+	Payload struct {
+		Content string
+		Scope   nounScope
+	}
+}
+
+func (QueryResolver) CreateNoun(ctx context.Context, args nounInput) (nounResponse, error) {
+	userID := ctx.Value("userId").(int)
+	scopeInt := args.Scope.Int()
+	var clippingId int
+
+	if args.ClippingID != nil {
+		clippingId = int(*args.ClippingID)
+	}
+	nn, err := model.EntClient.Noun.Create().
+		SetNoun(args.Noun).
+		SetNillableBookID(args.BookID).
+		SetNillableClippingID(&clippingId).
+		SetContent(args.Content).
+		SetScope(scopeInt).
+		SetCreatorID(userID).
+		Save(ctx)
+	if err != nil {
+		return nounResponse{}, err
+	}
+	return nounResponse{
+		data: *nn,
+	}, nil
+}
+
+func (QueryResolver) UpdateNoun(ctx context.Context, args nounUpdateArgs) (nounResponse, error) {
+	userID := ctx.Value("userId").(int)
+	me, err := model.EntClient.User.Get(ctx, userID)
+
+	if err != nil {
+		return nounResponse{}, err
+	}
+
+	if !isUserPremium(me) {
+		return nounResponse{}, NewGraphQLHttpError(http.StatusPaymentRequired, errors.New("premium account required"))
+	}
+
+	if args.Payload.Scope == NounScopeForbid {
+		if !isAdmin(ctx) {
+			return nounResponse{}, NewGraphQLHttpError(http.StatusForbidden, errors.New("forbidden. only admin can do that"))
+		}
+	}
+
+	nn, err := model.EntClient.Noun.UpdateOneID(int(args.ID)).
+		SetContent(args.Payload.Content).
+		SetScope(args.Payload.Scope.Int()).
+		Save(ctx)
+	if err != nil {
+		return nounResponse{}, err
+	}
+	return nounResponse{
+		data: *nn,
+	}, nil
+}
+
+func (QueryResolver) DeleteNoun(ctx context.Context, args struct {
+	ID int32
+}) (bool, error) {
+	if !isAdmin(ctx) {
+		return false, NewGraphQLHttpError(http.StatusForbidden, errors.New("forbidden. only admin can do that"))
+	}
+
+	err := model.EntClient.Noun.DeleteOneID(int(args.ID)).Exec(ctx)
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+type nounResponse struct {
+	data ent.Noun
+}
+
+func (n nounResponse) ID() int32 {
+	return int32(n.data.ID)
+}
+func (n nounResponse) Noun() string {
+	return n.data.Noun
+}
+func (n nounResponse) BookID() string {
+	return n.data.BookID
+}
+func (n nounResponse) Clipping(ctx context.Context) (*clippingResponse, error) {
+	if n.data.ClippingID < 0 {
+		return nil, nil
+	}
+
+	clipping, err := model.EntClient.Clipping.Get(ctx, n.data.ClippingID)
+
+	if err != nil {
+		return nil, err
+	}
+	result := &model.Clipping{}
+	result.From(clipping)
+	return &clippingResponse{
+		Clipping: *result,
+		Limit:    5,
+		LastID:   1 << 30,
+	}, nil
+}
+func (n nounResponse) Content() string {
+	return n.data.Content
+}
+func (n nounResponse) Updaters(ctx context.Context) (result []userResponse, err error) {
+	us, err := model.
+		EntClient.
+		User.
+		Query().
+		Where(user.IDIn(n.data.Updaters...)).
+		All(ctx)
+
+	if err != nil {
+		return
+	}
+
+	requester := ctx.Value("userId").(int)
+	for _, u := range us {
+		uu := &model.User{}
+		uu.FromEnt(u)
+		result = append(result, userResponse{
+			user:          *uu,
+			requestUserID: requester,
+			recentsPagination: pagination{
+				Limit: 1,
+			},
+		})
+	}
+
+	return
+}
+func (n nounResponse) Scope() int32 {
+	return int32(n.data.Scope)
+}
+func (n nounResponse) Creator(ctx context.Context) (result userResponse, err error) {
+	uu := &model.User{}
+
+	// model.EntClient.User.Get(ctx, n.data.QueryCreator(), uu)
+	u, err := n.data.QueryCreator().Only(ctx)
+
+	if err != nil {
+		return
+	}
+	uu.FromEnt(u)
+	result = userResponse{
+		user:          *uu,
+		requestUserID: ctx.Value("userId").(int),
+	}
+	return
+}
+func (n nounResponse) CreatedAt() string {
+	return n.data.CreateTime.Format(time.RFC3339)
+}
+func (n nounResponse) UpdatedAt() string {
+	return n.data.UpdateTime.Format(time.RFC3339)
+}

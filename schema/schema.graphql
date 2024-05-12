@@ -1,6 +1,7 @@
 # import * from './types/books.graphql'
 # import * from './types/clippings.graphql'
 # import * from './types/user.graphql'
+# import * from './types/noun.graphql'
 # import * from './types/public.graphql'
 
 schema {
@@ -168,4 +169,8 @@ type Mutation {
   ): User!
 
   aiEnhanceComment(promptId: Int!, bookName: String, clippingId: Int, content: String!): AIEnhanceResponse!
+
+  createNoun(payload: NounInput!): Noun!
+  updateNoun(id: Int!, payload: NounInput!): Noun!
+  deleteNoun(id: Int!): Boolean!
 }
