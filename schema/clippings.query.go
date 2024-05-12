@@ -11,7 +11,9 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/ent/comment"
+	"github.com/clippingkk/clippingkk-api/ent/noun"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/go-redis/cache/v9"
 	"github.com/sirupsen/logrus"
 )
@@ -30,6 +32,26 @@ func (c clippingResponse) Title() string {
 }
 func (c clippingResponse) Content() string {
 	return c.Clipping.Content
+}
+
+func (c clippingResponse) RichContent(ctx context.Context) (result richContent, err error) {
+	result.content = c.Clipping.Content
+	segments := seg.Slice(c.Clipping.Content)
+
+	result.segments = segments
+	if len(segments) > 0 {
+		nouns, err := model.EntClient.Noun.Query().
+			Where(noun.NounIn(segments...)).
+			All(ctx)
+		if err != nil {
+			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+			return result, err
+		}
+		for _, n := range nouns {
+			result.nouns = append(result.nouns, *n)
+		}
+	}
+	return
 }
 func (c clippingResponse) BookID() string {
 	return c.Clipping.BookID
@@ -211,6 +233,66 @@ func (c clippingResponse) AiSummary(ctx context.Context) (result string, err err
 	if err != nil {
 		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
+	}
+	return
+}
+
+type richContent struct {
+	content  string
+	segments []string
+	nouns    []ent.Noun
+}
+
+// type RichContent {
+//   html: String!
+//   plain: String!
+//   segments: [String!]!
+//   nouns: [Noun!]!
+// }
+
+func (c richContent) HTML() string {
+	result := ""
+
+	nounMap := make(map[string]ent.Noun)
+	for _, n := range c.nouns {
+		nounMap[n.Noun] = n
+	}
+
+	for _, s := range c.segments {
+		n, ok := nounMap[s]
+
+		if utils.IsWordingSymbol(s) {
+			result += s
+			continue
+		}
+
+		currentNounID := -1
+		if ok {
+			currentNounID = int(n.ID)
+		}
+
+		result += fmt.Sprintf(
+			"<span data-noun-id=\"%d\" data-noun=\"%s\">%s</span>",
+			currentNounID,
+			s,
+			s,
+		)
+	}
+
+	return result
+}
+func (c richContent) Plain() string {
+	return c.content
+}
+func (c richContent) Segments() []string {
+	return c.segments
+}
+
+func (c richContent) Nouns(ctx context.Context) (result []nounResponse, err error) {
+	for _, n := range c.nouns {
+		result = append(result, nounResponse{
+			data: n,
+		})
 	}
 	return
 }

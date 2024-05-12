@@ -37,11 +37,13 @@ func (n nounScope) Int() int {
 }
 
 type nounInput struct {
-	Noun       string
-	BookID     *string
-	ClippingID *int32
-	Content    string
-	Scope      nounScope
+	Payload struct {
+		Noun       string
+		BookID     *string
+		ClippingID *int32
+		Content    string
+		Scope      nounScope
+	}
 }
 
 type nounUpdateArgs struct {
@@ -54,17 +56,21 @@ type nounUpdateArgs struct {
 
 func (QueryResolver) CreateNoun(ctx context.Context, args nounInput) (nounResponse, error) {
 	userID := ctx.Value("userId").(int)
-	scopeInt := args.Scope.Int()
+	payload := args.Payload
+
+	scopeInt := payload.Scope.Int()
 	var clippingId int
 
-	if args.ClippingID != nil {
-		clippingId = int(*args.ClippingID)
+	if payload.ClippingID != nil {
+		clippingId = int(*payload.ClippingID)
 	}
+	// TODO: make sure the noun is a valid noun and can be cut by segmenter
+
 	nn, err := model.EntClient.Noun.Create().
-		SetNoun(args.Noun).
-		SetNillableBookID(args.BookID).
+		SetNoun(payload.Noun).
+		SetNillableBookID(payload.BookID).
 		SetNillableClippingID(&clippingId).
-		SetContent(args.Content).
+		SetContent(payload.Content).
 		SetScope(scopeInt).
 		SetCreatorID(userID).
 		Save(ctx)
@@ -130,8 +136,11 @@ func (n nounResponse) ID() int32 {
 func (n nounResponse) Noun() string {
 	return n.data.Noun
 }
-func (n nounResponse) BookID() string {
-	return n.data.BookID
+func (n nounResponse) BookID() *string {
+	if n.data.BookID == "" {
+		return nil
+	}
+	return &n.data.BookID
 }
 func (n nounResponse) Clipping(ctx context.Context) (*clippingResponse, error) {
 	if n.data.ClippingID < 0 {

@@ -171,6 +171,6 @@ type Mutation {
   aiEnhanceComment(promptId: Int!, bookName: String, clippingId: Int, content: String!): AIEnhanceResponse!
 
   createNoun(payload: NounInput!): Noun!
-  updateNoun(id: Int!, payload: NounInput!): Noun!
+  updateNoun(id: Int!, payload: NounUpdateInput!): Noun!
   deleteNoun(id: Int!): Boolean!
 }

@@ -9,8 +9,8 @@ enum NounScope {
 
 input NounInput {
   noun: String!
-  book_id: String
-  clipping: Int
+  bookId: String
+  clippingId: Int
   content: String!
   scope: NounScope!
 }
@@ -23,7 +23,7 @@ input NounUpdateInput {
 type Noun {
   id: Int!
   noun: String!
-  book_id: String
+  bookId: String
   clipping: Clipping
   content: String!
   updaters: [User!]!

@@ -21,10 +21,18 @@ type siblingClippingObject {
   bookClippingID: Int!
 }
 
+type RichContent {
+  html: String!
+  plain: String!
+  segments: [String!]!
+  nouns: [Noun!]!
+}
+
 type Clipping {
   id: Int!
   title: String!
   content: String!
+  richContent: RichContent!
   bookID: String!
   pageAt: String!
   creator: User!
