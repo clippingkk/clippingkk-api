@@ -54,6 +54,19 @@ type nounUpdateArgs struct {
 	}
 }
 
+type nounArgs struct {
+	ID int32
+}
+
+func (QueryResolver) Noun(ctx context.Context, args nounArgs) (resp nounResponse, err error) {
+	nn, err := model.EntClient.Noun.Get(ctx, int(args.ID))
+	if err != nil {
+		return
+	}
+	resp.data = *nn
+	return
+}
+
 func (QueryResolver) CreateNoun(ctx context.Context, args nounInput) (nounResponse, error) {
 	userID := ctx.Value("userId").(int)
 	payload := args.Payload
@@ -73,6 +86,7 @@ func (QueryResolver) CreateNoun(ctx context.Context, args nounInput) (nounRespon
 		SetContent(payload.Content).
 		SetScope(scopeInt).
 		SetCreatorID(userID).
+		SetUpdaters([]int{userID}).
 		Save(ctx)
 	if err != nil {
 		return nounResponse{}, err
@@ -100,16 +114,40 @@ func (QueryResolver) UpdateNoun(ctx context.Context, args nounUpdateArgs) (nounR
 		}
 	}
 
-	nn, err := model.EntClient.Noun.UpdateOneID(int(args.ID)).
-		SetContent(args.Payload.Content).
-		SetScope(args.Payload.Scope.Int()).
-		Save(ctx)
+	tx, err := model.EntClient.Tx(ctx)
 	if err != nil {
 		return nounResponse{}, err
 	}
+
+	prevNoun, err := tx.Noun.Get(ctx, int(args.ID))
+	if err != nil {
+		tx.Rollback()
+		return nounResponse{}, err
+	}
+
+	stat := tx.Noun.UpdateOneID(int(args.ID)).
+		SetContent(args.Payload.Content).
+		SetScope(args.Payload.Scope.Int())
+
+	alreadyExistsInUpdaters := false
+	for _, v := range prevNoun.Updaters {
+		if v == userID {
+			alreadyExistsInUpdaters = true
+		}
+	}
+	if !alreadyExistsInUpdaters {
+		stat = stat.SetUpdaters(append(prevNoun.Updaters, userID))
+	}
+
+	nn, err := stat.Save(ctx)
+	if err != nil {
+		tx.Rollback()
+		return nounResponse{}, err
+	}
+	err = tx.Commit()
 	return nounResponse{
 		data: *nn,
-	}, nil
+	}, err
 }
 
 func (QueryResolver) DeleteNoun(ctx context.Context, args struct {
@@ -190,8 +228,12 @@ func (n nounResponse) Updaters(ctx context.Context) (result []userResponse, err 
 
 	return
 }
-func (n nounResponse) Scope() int32 {
-	return int32(n.data.Scope)
+func (n nounResponse) Scope() nounScope {
+	val, ok := nounScopeMapping[n.data.Scope]
+	if !ok {
+		return NounScopeAll
+	}
+	return val
 }
 func (n nounResponse) Creator(ctx context.Context) (result userResponse, err error) {
 	uu := &model.User{}
