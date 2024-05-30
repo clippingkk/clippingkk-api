@@ -41,6 +41,8 @@ type RuntimeConfig struct {
 	ResendAPIKey                string `envconfig:"RESEND_API_KEY"`
 	S3Bucket                    string `envconfig:"S3_BUCKET" required:"true"`
 	S3Host                      string `envconfig:"S3_HOST" required:"true"`
+	S3AccessKey                 string `envconfig:"S3_ACCESS_KEY" required:"true"`
+	S3SecretKey                 string `envconfig:"S3_SECRET_KEY" required:"true"`
 }
 
 //go:embed clippingkk.ios.AuthKey_R5P8KKL875.p8
