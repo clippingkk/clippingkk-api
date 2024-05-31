@@ -139,7 +139,7 @@ func (s imageService) Upload(ctx context.Context, url string, filename string) (
 
 func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename string, size int64) (string, error) {
 	pathName := fmt.Sprintf("clippingkk/%s", filename)
-	s3Pathname := "clippingkk/" + filename
+	s3Pathname := "clippingkk/" + pathName
 
 	isExist, err := s.IsExist(ctx, s3Pathname)
 	if err != nil {
