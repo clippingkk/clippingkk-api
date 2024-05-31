@@ -200,8 +200,9 @@ func exportToEmail(ctx context.Context, t *asynq.Task) error {
 	_, pushSpan := tracer.Start(ctx, "push.apple")
 	if err := appleService.PushExportFinished(ctx, u.ID, true); err != nil {
 		pushSpan.RecordError(err)
-		pushSpan.End()
-		return err
+		logrus.Errorln(err)
+		sentry.CaptureException(err)
+		err = nil
 	}
 	pushSpan.End()
 
