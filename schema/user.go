@@ -62,7 +62,7 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 	if args.Avatar != nil {
 		// TODO: check is NFT avatar
 
-		if err := imageService.DeleteImage(u.Avatar); err != nil {
+		if err := imageService.DeleteImage(ctx, u.Avatar); err != nil {
 			logrus.Errorln(err)
 			hub.WithScope(func(scope *sentry.Scope) {
 				scope.SetUser(sentry.User{

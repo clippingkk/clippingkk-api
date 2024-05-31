@@ -10,11 +10,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/clippingkk/clippingkk-api/config"
-	"github.com/clippingkk/clippingkk-api/db"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/credentials"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	lc "github.com/clippingkk/clippingkk-api/config"
 	"github.com/getsentry/sentry-go"
-	"github.com/qiniu/go-sdk/v7/auth/qbox"
-	"github.com/qiniu/go-sdk/v7/storage"
+	"github.com/sirupsen/logrus"
 )
 
 type ImageService interface {
@@ -24,54 +27,48 @@ type ImageService interface {
 	// downloadImg(url string) (io.ReadCloser, int64, error)
 	Upload(ctx context.Context, url string, filename string) (string, error)
 	UploadImage(ctx context.Context, file io.Reader, filename string, size int64) (string, error)
-	DeleteImage(key string) error
+	DeleteImage(ctx context.Context, key string) error
 }
 
 type imageService struct {
-	accessTokenKey string
+	s3Client   *s3.Client
+	http       *http.Client
+	bucketName string
 }
+
+const s3Endpoint = "https://s3.bitiful.net"
 
 func NewImageService() ImageService {
+	ak := lc.GetRuntimeConfig().S3AccessKey
+	sk := lc.GetRuntimeConfig().S3SecretKey
+	customResolver := aws.EndpointResolverWithOptionsFunc(func(service, region string, options ...interface{}) (aws.Endpoint, error) {
+		if service == "S3" {
+			return aws.Endpoint{
+				URL: s3Endpoint,
+			}, nil
+		}
+		return aws.Endpoint{}, fmt.Errorf("unknown service requested")
+	})
+
+	customProvider := credentials.NewStaticCredentialsProvider(ak, sk, "")
+	cfg, err := config.LoadDefaultConfig(
+		context.Background(),
+		config.WithCredentialsProvider(customProvider),
+		config.WithEndpointResolverWithOptions(customResolver),
+	)
+	if err != nil {
+		logrus.Panicln(err)
+	}
+	cfg.Region = "cn-east-1"
+	s3client := s3.NewFromConfig(cfg)
+	hc := &http.Client{
+		Timeout: time.Minute * 3,
+	}
 	return &imageService{
-		accessTokenKey: "qiniu:accessToken",
+		s3Client:   s3client,
+		http:       hc,
+		bucketName: lc.GetRuntimeConfig().S3Bucket,
 	}
-}
-
-func (s imageService) getAccessToken(ctx context.Context) string {
-	key, err := db.Redis.Get(ctx, s.accessTokenKey).Result()
-
-	if err == nil {
-		return key
-	}
-
-	putPolicy := storage.PutPolicy{
-		Scope: config.GetRuntimeConfig().S3Bucket,
-	}
-	putPolicy.Expires = 3600 * 10
-	mac := qbox.NewMac(config.QiniuAccessKey, config.QiniuSecretKey)
-	upToken := putPolicy.UploadToken(mac)
-
-	if err := db.Redis.SetNX(ctx, s.accessTokenKey, upToken, time.Minute*15).Err(); err != nil {
-		sentry.CaptureException(err)
-		return upToken
-	}
-	return upToken
-}
-
-func (s imageService) getUploader() *storage.FormUploader {
-	cfg := storage.Config{}
-	cfg.Zone = &storage.ZoneHuadong
-	cfg.UseHTTPS = false
-	cfg.UseCdnDomains = false
-	formUploader := storage.NewFormUploader(&cfg)
-	return formUploader
-}
-
-func (s imageService) getBucketManager() *storage.BucketManager {
-	mac := qbox.NewMac(config.QiniuAccessKey, config.QiniuSecretKey)
-	cfg := storage.Config{UseHTTPS: false}
-	bucketManager := storage.NewBucketManager(mac, &cfg)
-	return bucketManager
 }
 
 func (s imageService) downloadImg(url string) (io.ReadCloser, int64, error) {
@@ -88,11 +85,32 @@ func (s imageService) downloadImg(url string) (io.ReadCloser, int64, error) {
 	return res.Body, length, nil
 }
 
-func (s imageService) Upload(ctx context.Context, url string, filename string) (string, error) {
-	pathName := fmt.Sprintf("clippingkk/book/%s", filename)
+func (s imageService) IsExist(ctx context.Context, key string) (bool, error) {
+	_, err := s.s3Client.HeadObject(ctx, &s3.HeadObjectInput{
+		Bucket: aws.String(s.bucketName),
+		Key:    aws.String(key),
+	})
+	if err != nil {
+		var responseError *awshttp.ResponseError
+		if errors.As(err, &responseError) && responseError.ResponseError.HTTPStatusCode() == http.StatusNotFound {
+			return false, nil
+		}
+		return false, err
+	}
+	return true, nil
+}
 
-	uploader := s.getUploader()
-	token := s.getAccessToken(ctx)
+func (s imageService) Upload(ctx context.Context, url string, filename string) (string, error) {
+	pathName := fmt.Sprintf("clippingkk/clippingkk/book/%s", filename)
+
+	isExist, err := s.IsExist(ctx, pathName)
+	if err != nil {
+		return "", err
+	}
+	if isExist {
+		return pathName, nil
+	}
+
 	largeImageURL := strings.Replace(url, "subject/m/public", "subject/l/public", 1)
 	content, length, err := s.downloadImg(largeImageURL)
 	if err != nil {
@@ -102,69 +120,57 @@ func (s imageService) Upload(ctx context.Context, url string, filename string) (
 
 	defer content.Close()
 
-	ret := storage.PutExtra{}
-	if err := uploader.Put(context.Background(), &ret, token, pathName, content, length, &storage.PutExtra{}); err != nil {
-		if err == io.EOF {
-			sentry.CaptureException(errors.New("error when post the image to qiniu server"))
-			return "", err
-		}
-		if err.Error() == "file exists" {
-			sentry.CaptureException(err)
-			return pathName, err
-		}
-		sentry.CaptureException(err)
-		return "", nil
-	}
-	return pathName, nil
-}
-
-func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename string, size int64) (string, error) {
-	pathName := fmt.Sprintf("clippingkk/%s", filename)
-
-	uploader := s.getUploader()
-	token := s.getAccessToken(ctx)
-
-	_, err := s.getBucketManager().Stat(config.GetRuntimeConfig().S3Bucket, pathName)
-
-	// the file already exists. delete it
-	if err == nil {
-		err := s.getBucketManager().Delete(config.GetRuntimeConfig().S3Bucket, pathName)
-		if err != nil {
-			sentry.CaptureException(err)
-			return "", err
-		}
-	}
-
-	// this error means the file does not exist
-	// so we can ignore it and upload the file
+	_, err = s.s3Client.PutObject(ctx, &s3.PutObjectInput{
+		Bucket:        aws.String(s.bucketName),
+		Key:           &pathName,
+		Body:          content,
+		ContentLength: aws.Int64(length),
+		// FIXME: here
+		ContentType:        aws.String("image/png"),
+		ContentDisposition: aws.String("inline"),
+	})
 	if err != nil {
-		err = nil
-	}
-
-	ret := storage.PutExtra{}
-	if err := uploader.Put(
-		ctx,
-		&ret,
-		token,
-		pathName,
-		file,
-		size,
-		&storage.PutExtra{},
-	); err != nil {
-		if err == io.EOF {
-			sentry.CaptureException(errors.New("error when post the image to qiniu server"))
-			return "", err
-		}
-		if err.Error() == "file exists" {
-			sentry.CaptureException(err)
-			return pathName, err
-		}
 		sentry.CaptureException(err)
 		return "", err
 	}
 	return pathName, nil
 }
 
-func (s imageService) DeleteImage(key string) error {
-	return s.getBucketManager().Delete("clippingkk", key)
+func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename string, size int64) (string, error) {
+	pathName := fmt.Sprintf("clippingkk/clippingkk/%s", filename)
+
+	isExist, err := s.IsExist(ctx, pathName)
+	if err != nil {
+		return "", err
+	}
+	if isExist {
+		if exp := s.DeleteImage(ctx, pathName); exp != nil {
+			sentry.CaptureException(exp)
+			return "", exp
+		}
+	}
+
+	// FIXME: here
+	_, err = s.s3Client.PutObject(ctx, &s3.PutObjectInput{
+		Bucket:             aws.String(s.bucketName),
+		Key:                &pathName,
+		Body:               file,
+		ContentLength:      aws.Int64(size),
+		ContentType:        aws.String("image/png"),
+		ContentDisposition: aws.String("inline"),
+	})
+	if err != nil {
+		sentry.CaptureException(err)
+		return "", err
+	}
+
+	return pathName, nil
+}
+
+func (s imageService) DeleteImage(ctx context.Context, key string) error {
+	_, err := s.s3Client.DeleteObject(ctx, &s3.DeleteObjectInput{
+		Bucket: aws.String(s.bucketName),
+		Key:    aws.String(key),
+	})
+	return err
 }

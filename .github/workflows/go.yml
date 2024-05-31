@@ -75,6 +75,8 @@ jobs:
           WENQU_TOKEN: email_to_annatar.he+ck@gmail.com
           S3_BUCKET: bucketci
           S3_HOST: https://cdn.annatarhe.com
+          S3_ACCESS_KEY: ak
+          S3_SECRET_KEY: sk
         run: |
           mv config/ck.encrypt.priv.example config/ck.encrypt.priv
           mv config/ck.encrypt.pub.example config/ck.encrypt.pub
