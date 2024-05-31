@@ -28,7 +28,7 @@ func (s *userTestSuite) SetupSuite() {
 	InitService("")
 	// TODO: fixme
 	is := mocks.NewImageService(s.T())
-	is.On("DeleteImage", mock.AnythingOfType("context.Context"), mock.AnythingOfType("string")).Return(nil)
+	is.On("DeleteImage", mock.Anything, mock.AnythingOfType("string")).Return(nil)
 	imageService = is
 
 	user := &model.User{
