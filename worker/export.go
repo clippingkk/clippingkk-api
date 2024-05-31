@@ -205,8 +205,7 @@ func exportToEmail(ctx context.Context, t *asynq.Task) error {
 	}
 	pushSpan.End()
 
-	mailService.SendExportMailResult(ctx, payload.Email, s3FileUrl)
-	return nil
+	return mailService.SendExportMailResult(ctx, payload.Email, s3FileUrl)
 }
 
 func dumpAllClippings(ctx context.Context, uid int) ([]model.Clipping, error) {
