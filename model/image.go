@@ -102,8 +102,9 @@ func (s imageService) IsExist(ctx context.Context, key string) (bool, error) {
 
 func (s imageService) Upload(ctx context.Context, url string, filename string) (string, error) {
 	pathName := fmt.Sprintf("clippingkk/book/%s", filename)
+	s3PathName := fmt.Sprintf("clippingkk/%s", pathName)
 
-	isExist, err := s.IsExist(ctx, pathName)
+	isExist, err := s.IsExist(ctx, s3PathName)
 	if err != nil {
 		return "", err
 	}
@@ -122,12 +123,12 @@ func (s imageService) Upload(ctx context.Context, url string, filename string) (
 
 	_, err = s.s3Client.PutObject(ctx, &s3.PutObjectInput{
 		Bucket:        aws.String(s.bucketName),
-		Key:           &pathName,
+		Key:           aws.String(s3PathName),
 		Body:          content,
 		ContentLength: aws.Int64(length),
 		// FIXME: here
-		ContentType:        aws.String("image/png"),
-		ContentDisposition: aws.String("inline"),
+		// ContentType:        aws.String("image/png"),
+		// ContentDisposition: aws.String("inline"),
 	})
 	if err != nil {
 		sentry.CaptureException(err)
@@ -138,13 +139,14 @@ func (s imageService) Upload(ctx context.Context, url string, filename string) (
 
 func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename string, size int64) (string, error) {
 	pathName := fmt.Sprintf("clippingkk/%s", filename)
+	s3Pathname := "clippingkk/" + filename
 
-	isExist, err := s.IsExist(ctx, pathName)
+	isExist, err := s.IsExist(ctx, s3Pathname)
 	if err != nil {
 		return "", err
 	}
 	if isExist {
-		if exp := s.DeleteImage(ctx, pathName); exp != nil {
+		if exp := s.DeleteImage(ctx, s3Pathname); exp != nil {
 			sentry.CaptureException(exp)
 			return "", exp
 		}
@@ -152,12 +154,12 @@ func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename 
 
 	// FIXME: here
 	_, err = s.s3Client.PutObject(ctx, &s3.PutObjectInput{
-		Bucket:             aws.String(s.bucketName),
-		Key:                &pathName,
-		Body:               file,
-		ContentLength:      aws.Int64(size),
-		ContentType:        aws.String("image/png"),
-		ContentDisposition: aws.String("inline"),
+		Bucket:        aws.String(s.bucketName),
+		Key:           aws.String(s3Pathname),
+		Body:          file,
+		ContentLength: aws.Int64(size),
+		// ContentType:   aws.String("image/png"),
+		// ContentDisposition: aws.String("inline"),
 	})
 	if err != nil {
 		sentry.CaptureException(err)
