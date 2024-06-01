@@ -15,6 +15,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
 	"github.com/hibiken/asynq"
+	"github.com/resendlabs/resend-go"
 	"github.com/sirupsen/logrus"
 	"go.opentelemetry.io/otel/attribute"
 )
@@ -187,7 +188,12 @@ func exportToEmail(ctx context.Context, t *asynq.Task) error {
 
 	_, span := tracer.Start(ctx, "s3")
 	span.SetAttributes(attribute.String("s3Path", s3FileName))
-	destFile, err := imageService.UploadImage(ctx, f, s3FileName, f.Size())
+
+	contentType := "application/json; charset=utf-8"
+
+	destFile, err := imageService.UploadImage(ctx, f, s3FileName, f.Size(), model.UploadOptions{
+		ContentType: &contentType,
+	})
 	if err != nil {
 		span.RecordError(err)
 		span.End()
@@ -206,7 +212,13 @@ func exportToEmail(ctx context.Context, t *asynq.Task) error {
 	}
 	pushSpan.End()
 
-	return mailService.SendExportMailResult(ctx, payload.Email, s3FileUrl)
+	return mailService.SendExportMailResult(ctx, payload.Email, s3FileUrl, []resend.Attachment{
+		{
+			Filename: fmt.Sprintf("%s-clippings.json", u.Name),
+			Content:  string(clippingsBuf),
+			Path:     destFile,
+		},
+	})
 }
 
 func dumpAllClippings(ctx context.Context, uid int) ([]model.Clipping, error) {

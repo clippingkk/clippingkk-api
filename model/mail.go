@@ -32,7 +32,7 @@ type MailService interface {
 	SendPlainTextMessage(address, title, msg string) error
 	SendOneTimePasscode(address, otp string) error
 	SendFirstUploadMessage(address string) error
-	SendExportMailResult(ctx context.Context, address string, downloadUrl string) error
+	SendExportMailResult(ctx context.Context, address, downloadUrl string, attachments []resend.Attachment) error
 	SendExportNotification(ctx context.Context, address string) error
 }
 
@@ -54,7 +54,7 @@ func NewMailService() MailService {
 		tracer:       otel.Tracer("email"),
 		AliDM:        dmClient,
 		resendClient: resendClient,
-		emailFrom:    "clippingkk@no-reply-clippingkk.annatarhe.com",
+		emailFrom:    "ClippingKK <clippingkk@no-reply-clippingkk.annatarhe.com>",
 	}
 }
 
@@ -238,7 +238,7 @@ func (m mailService) SendFirstUploadMessage(address string) error {
 	return nil
 }
 
-func (m mailService) SendExportMailResult(ctx context.Context, address string, downloadUrl string) error {
+func (m mailService) SendExportMailResult(ctx context.Context, address, downloadUrl string, attachments []resend.Attachment) error {
 	if config.IsDev {
 		return nil
 	}
@@ -266,11 +266,12 @@ func (m mailService) SendExportMailResult(ctx context.Context, address string, d
 	}
 
 	params := &resend.SendEmailRequest{
-		To:      []string{address},
-		From:    m.emailFrom,
-		Html:    buf.String(),
-		Subject: "[ClippingKK] Your data export to email is complete!",
-		ReplyTo: m.emailFrom,
+		To:          []string{address},
+		From:        m.emailFrom,
+		Html:        buf.String(),
+		Subject:     "[ClippingKK] Your data export to email is complete!",
+		ReplyTo:     m.emailFrom,
+		Attachments: attachments,
 	}
 
 	resp, err := m.resendClient.Emails.Send(params)

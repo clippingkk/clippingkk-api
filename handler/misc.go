@@ -68,11 +68,18 @@ func postUploadImage(c *gin.Context) {
 	_, span := tracer.Start(c, "upload image")
 	defer span.End()
 
+	ct := q.Image.Header.Get("Content-Type")
+	cd := q.Image.Header.Get("Content-Disposition")
+
 	filePath, err := imageService.UploadImage(
 		c,
 		file,
 		filename,
 		q.Image.Size,
+		model.UploadOptions{
+			ContentType:        &ct,
+			ContentDisposition: &cd,
+		},
 	)
 
 	span.SetAttributes(attribute.String("name", filename))

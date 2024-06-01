@@ -20,13 +20,18 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+type UploadOptions struct {
+	ContentType        *string
+	ContentDisposition *string
+}
+
 type ImageService interface {
 	// getAccessToken(ctx context.Context) string
 	// getUploader() *storage.FormUploader
 	// getBucketManager() *storage.BucketManager
 	// downloadImg(url string) (io.ReadCloser, int64, error)
 	Upload(ctx context.Context, url string, filename string) (string, error)
-	UploadImage(ctx context.Context, file io.Reader, filename string, size int64) (string, error)
+	UploadImage(ctx context.Context, file io.Reader, filename string, size int64, opts UploadOptions) (string, error)
 	DeleteImage(ctx context.Context, key string) error
 }
 
@@ -137,7 +142,7 @@ func (s imageService) Upload(ctx context.Context, url string, filename string) (
 	return pathName, nil
 }
 
-func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename string, size int64) (string, error) {
+func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename string, size int64, opts UploadOptions) (string, error) {
 	pathName := fmt.Sprintf("clippingkk/%s", filename)
 	s3Pathname := "clippingkk/" + pathName
 
@@ -152,15 +157,21 @@ func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename 
 		}
 	}
 
-	// FIXME: here
-	_, err = s.s3Client.PutObject(ctx, &s3.PutObjectInput{
+	finalOpts := &s3.PutObjectInput{
 		Bucket:        aws.String(s.bucketName),
 		Key:           aws.String(s3Pathname),
 		Body:          file,
 		ContentLength: aws.Int64(size),
-		// ContentType:   aws.String("image/png"),
-		// ContentDisposition: aws.String("inline"),
-	})
+	}
+
+	if opts.ContentType != nil {
+		finalOpts.ContentType = aws.String(*opts.ContentType)
+	}
+	if opts.ContentDisposition != nil {
+		finalOpts.ContentDisposition = aws.String(*opts.ContentDisposition)
+	}
+
+	_, err = s.s3Client.PutObject(ctx, finalOpts)
 	if err != nil {
 		sentry.CaptureException(err)
 		return "", err
