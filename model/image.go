@@ -65,7 +65,9 @@ func NewImageService() ImageService {
 		logrus.Panicln(err)
 	}
 	cfg.Region = "cn-east-1"
-	s3client := s3.NewFromConfig(cfg)
+	s3client := s3.NewFromConfig(cfg, func(options *s3.Options) {
+		options.UsePathStyle = true
+	})
 	hc := &http.Client{
 		Timeout: time.Minute * 3,
 	}
@@ -107,9 +109,8 @@ func (s imageService) IsExist(ctx context.Context, key string) (bool, error) {
 
 func (s imageService) Upload(ctx context.Context, url string, filename string) (string, error) {
 	pathName := fmt.Sprintf("clippingkk/book/%s", filename)
-	s3PathName := fmt.Sprintf("clippingkk/%s", pathName)
 
-	isExist, err := s.IsExist(ctx, s3PathName)
+	isExist, err := s.IsExist(ctx, pathName)
 	if err != nil {
 		return "", err
 	}
@@ -128,7 +129,7 @@ func (s imageService) Upload(ctx context.Context, url string, filename string) (
 
 	_, err = s.s3Client.PutObject(ctx, &s3.PutObjectInput{
 		Bucket:        aws.String(s.bucketName),
-		Key:           aws.String(s3PathName),
+		Key:           aws.String(pathName),
 		Body:          content,
 		ContentLength: aws.Int64(length),
 		// FIXME: here
@@ -144,14 +145,13 @@ func (s imageService) Upload(ctx context.Context, url string, filename string) (
 
 func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename string, size int64, opts UploadOptions) (string, error) {
 	pathName := fmt.Sprintf("clippingkk/%s", filename)
-	s3Pathname := "clippingkk/" + pathName
 
-	isExist, err := s.IsExist(ctx, s3Pathname)
+	isExist, err := s.IsExist(ctx, pathName)
 	if err != nil {
 		return "", err
 	}
 	if isExist {
-		if exp := s.DeleteImage(ctx, s3Pathname); exp != nil {
+		if exp := s.DeleteImage(ctx, pathName); exp != nil {
 			sentry.CaptureException(exp)
 			return "", exp
 		}
@@ -159,7 +159,7 @@ func (s imageService) UploadImage(ctx context.Context, file io.Reader, filename 
 
 	finalOpts := &s3.PutObjectInput{
 		Bucket:        aws.String(s.bucketName),
-		Key:           aws.String(s3Pathname),
+		Key:           aws.String(pathName),
 		Body:          file,
 		ContentLength: aws.Int64(size),
 	}
