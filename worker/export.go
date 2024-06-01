@@ -216,7 +216,7 @@ func exportToEmail(ctx context.Context, t *asynq.Task) error {
 		{
 			Filename: fmt.Sprintf("%s-clippings.json", u.Name),
 			Content:  string(clippingsBuf),
-			Path:     destFile,
+			Path:     s3FileUrl,
 		},
 	})
 }
