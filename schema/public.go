@@ -40,10 +40,10 @@ func (QueryResolver) Public(ctx context.Context, args publicArgs) (publicDataRes
 	return res, nil
 }
 
-func (publicDataResponse) Users() ([]userResponse, error) {
+func (p publicDataResponse) Users() ([]userResponse, error) {
 	res := make([]userResponse, 0)
 
-	users, err := model.FetchTopUsers(8)
+	users, err := model.FetchTopUsers(p.limit)
 
 	if err != nil {
 		return res, err
@@ -58,9 +58,9 @@ func (publicDataResponse) Users() ([]userResponse, error) {
 	return res, nil
 }
 
-func (publicDataResponse) Books() ([]bookResponse, error) {
+func (p publicDataResponse) Books() ([]bookResponse, error) {
 	res := make([]bookResponse, 0)
-	books, err := model.FetchTopBooks(8)
+	books, err := model.FetchTopBooks(p.limit)
 	if err != nil {
 		return res, err
 	}
@@ -80,7 +80,7 @@ func (publicDataResponse) Books() ([]bookResponse, error) {
 func (p publicDataResponse) Clippings(ctx context.Context) ([]clippingResponse, error) {
 	var res []clippingResponse
 
-	cacheKey := fmt.Sprintf("public:top:clippings")
+	cacheKey := fmt.Sprintf("public:top:clippings:%d", p.limit)
 
 	err := db.Cache.Get(ctx, cacheKey, &res)
 	if err == nil {
@@ -89,7 +89,6 @@ func (p publicDataResponse) Clippings(ctx context.Context) ([]clippingResponse, 
 	if !errors.Is(err, cache.ErrCacheMiss) {
 		return res, err
 	}
-
 	// 忽略 cache miss
 	err = nil
 
@@ -107,8 +106,8 @@ func (p publicDataResponse) Clippings(ctx context.Context) ([]clippingResponse, 
 
 	indexList := make([]int, 0)
 
-	if len(cs) >= 4 {
-		for len(indexList) < 4 {
+	if len(cs) >= p.limit {
+		for len(indexList) < p.limit {
 			idx := rand.Intn(len(cs))
 			found := false
 			for _, v := range indexList {
