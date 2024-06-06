@@ -71,14 +71,6 @@ func (m mailService) Send(address, code string) error {
 	// if config.IsDev {
 	// 	return nil
 	// }
-	req := dm.CreateSingleSendMailRequest()
-
-	req.AccountName = "clippingkk@no-reply.annatarhe.com"
-	req.ReplyAddress = "iamhele1994@gmail.com"
-	req.ReplyToAddress = "true"
-	req.AddressType = "1"
-	req.ToAddress = address
-	req.Subject = "哇~注册成功了哎"
 
 	templ, err := template.New("verify").Parse(verifyCodeTemplate)
 	if err != nil {
@@ -94,18 +86,20 @@ func (m mailService) Send(address, code string) error {
 		Now:           time.Now().UTC().Format(time.RFC3339),
 	}
 
-	// templ.Execute(buf, d)
 	if err := templ.Execute(buf, d); err != nil {
 		return err
 	}
 
-	req.HtmlBody = buf.String()
-
-	if _, err := m.AliDM.SingleSendMail(req); err != nil {
-		return err
+	params := &resend.SendEmailRequest{
+		To:      []string{address},
+		From:    m.emailFrom,
+		Html:    buf.String(),
+		Subject: "哇~注册成功了哎",
+		ReplyTo: m.emailFrom,
 	}
 
-	return nil
+	_, err = m.resendClient.Emails.Send(params)
+	return err
 }
 
 type plainTextMailMessage struct {
@@ -118,15 +112,6 @@ func (m mailService) SendPlainTextMessage(address, title, msg string) error {
 	// if config.IsDev {
 	// 	return nil
 	// }
-	req := dm.CreateSingleSendMailRequest()
-
-	req.AccountName = "clippingkk@no-reply.annatarhe.com"
-	req.ReplyAddress = "iamhele1994@gmail.com"
-	req.ReplyToAddress = "true"
-	req.AddressType = "1"
-	req.ToAddress = address
-	req.Subject = title
-
 	templ, err := template.New("alert").Parse(alertHTMLTemplate)
 	if err != nil {
 		return err
@@ -139,18 +124,20 @@ func (m mailService) SendPlainTextMessage(address, title, msg string) error {
 		Now:     time.Now().UTC().Format(time.RFC3339),
 	}
 
-	// templ.Execute(buf, d)
 	if err := templ.Execute(buf, d); err != nil {
 		return err
 	}
 
-	req.HtmlBody = buf.String()
-
-	if _, err := m.AliDM.SingleSendMail(req); err != nil {
-		return err
+	params := &resend.SendEmailRequest{
+		To:      []string{address},
+		From:    m.emailFrom,
+		Html:    buf.String(),
+		Subject: title,
+		ReplyTo: m.emailFrom,
 	}
 
-	return nil
+	_, err = m.resendClient.Emails.Send(params)
+	return err
 }
 
 type oneTimePasscodePayload struct {
@@ -163,15 +150,6 @@ func (m mailService) SendOneTimePasscode(address, otp string) error {
 	// if config.IsDev {
 	// 	return nil
 	// }
-	req := dm.CreateSingleSendMailRequest()
-
-	req.AccountName = "clippingkk@no-reply.annatarhe.com"
-	req.ReplyAddress = "iamhele1994@gmail.com"
-	req.ReplyToAddress = "true"
-	req.AddressType = "1"
-	req.ToAddress = address
-	req.Subject = "[ClippingKK] One Time Passcode"
-
 	templ, err := template.New("one-time-passcode").Parse(oneTimePasscodeTemplate)
 	if err != nil {
 		return err
@@ -189,13 +167,16 @@ func (m mailService) SendOneTimePasscode(address, otp string) error {
 		return err
 	}
 
-	req.HtmlBody = buf.String()
-
-	if _, err := m.AliDM.SingleSendMail(req); err != nil {
-		return err
+	params := &resend.SendEmailRequest{
+		To:      []string{address},
+		From:    m.emailFrom,
+		Html:    buf.String(),
+		Subject: "[ClippingKK] One Time Passcode",
+		ReplyTo: m.emailFrom,
 	}
 
-	return nil
+	_, err = m.resendClient.Emails.Send(params)
+	return err
 }
 
 func (m mailService) SendFirstUploadMessage(address string) error {
