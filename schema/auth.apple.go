@@ -18,17 +18,22 @@ import (
 )
 
 type appleLoginPlatforms string
+type appleAuthVersion string
 
 const (
 	appleLoginPlatformWeb     appleLoginPlatforms = "web"
 	appleLoginPlatformIOS     appleLoginPlatforms = "iOS"
 	appleLoginPlatformAndroid appleLoginPlatforms = "android"
+
+	appleAuthVersion2 appleAuthVersion = "v2"
+	appleAuthVersion4 appleAuthVersion = "v4"
 )
 
 type appleVerifyPayloadArgs struct {
 	Code     string
 	IdToken  string
 	State    string
+	Version  *appleAuthVersion
 	Platform appleLoginPlatforms
 }
 type appleAuthArgs struct {
@@ -52,7 +57,15 @@ func (QueryResolver) LoginByApple(ctx context.Context, args appleAuthArgs) (resu
 
 	var authResp model.AppleAuthResponse
 	if isWeb {
-		authResp, err = appleService.DoWebAuth(ctx, args.Payload.Code)
+		redirectUri := ""
+
+		if args.Payload.Version != nil {
+			if *args.Payload.Version == appleAuthVersion4 {
+				redirectUri = "https://clippingkk.annatarhe.com/auth/auth-v4"
+			}
+		}
+
+		authResp, err = appleService.DoWebAuth(ctx, args.Payload.Code, redirectUri)
 	} else {
 		authResp, err = appleService.DoAppAuth(ctx, args.Payload.Code)
 	}

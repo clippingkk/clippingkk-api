@@ -44,9 +44,9 @@ func (_m *AppleService) DoAppAuth(ctx context.Context, code string) (model.Apple
 	return r0, r1
 }
 
-// DoWebAuth provides a mock function with given fields: ctx, code
-func (_m *AppleService) DoWebAuth(ctx context.Context, code string) (model.AppleAuthResponse, error) {
-	ret := _m.Called(ctx, code)
+// DoWebAuth provides a mock function with given fields: ctx, code, redirectUri
+func (_m *AppleService) DoWebAuth(ctx context.Context, code string, redirectUri string) (model.AppleAuthResponse, error) {
+	ret := _m.Called(ctx, code, redirectUri)
 
 	if len(ret) == 0 {
 		panic("no return value specified for DoWebAuth")
@@ -54,17 +54,17 @@ func (_m *AppleService) DoWebAuth(ctx context.Context, code string) (model.Apple
 
 	var r0 model.AppleAuthResponse
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, string) (model.AppleAuthResponse, error)); ok {
-		return rf(ctx, code)
+	if rf, ok := ret.Get(0).(func(context.Context, string, string) (model.AppleAuthResponse, error)); ok {
+		return rf(ctx, code, redirectUri)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, string) model.AppleAuthResponse); ok {
-		r0 = rf(ctx, code)
+	if rf, ok := ret.Get(0).(func(context.Context, string, string) model.AppleAuthResponse); ok {
+		r0 = rf(ctx, code, redirectUri)
 	} else {
 		r0 = ret.Get(0).(model.AppleAuthResponse)
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, string) error); ok {
-		r1 = rf(ctx, code)
+	if rf, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
+		r1 = rf(ctx, code, redirectUri)
 	} else {
 		r1 = ret.Error(1)
 	}

@@ -92,10 +92,16 @@ enum appleLoginPlatforms {
   android
 }
 
+enum appleAuthVersion {
+  v2
+  v4
+}
+
 input appleVerifyPayload {
   code: String!
   idToken: String!
   state: String!
+  version: appleAuthVersion
   platform: appleLoginPlatforms!
 }
 

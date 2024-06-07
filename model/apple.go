@@ -18,7 +18,7 @@ import (
 )
 
 type AppleService interface {
-	DoWebAuth(ctx context.Context, code string) (result AppleAuthResponse, err error)
+	DoWebAuth(ctx context.Context, code, redirectUri string) (result AppleAuthResponse, err error)
 	DoAppAuth(ctx context.Context, code string) (result AppleAuthResponse, err error)
 	GetUserInfo(ctx context.Context, idToken string) (result AppleAuthResponse, err error)
 	PushUserUpdatedClippings(ctx context.Context, u ent.User, deviceToken string) error
@@ -79,7 +79,7 @@ type AppleAuthResponse struct {
 	IsPrivateEmail bool
 }
 
-func (a appleService) DoWebAuth(ctx context.Context, code string) (result AppleAuthResponse, err error) {
+func (a appleService) DoWebAuth(ctx context.Context, code, redirectUri string) (result AppleAuthResponse, err error) {
 	_, span := a.tracer.Start(ctx, "apple.webAuth")
 	defer span.End()
 	secret, err := apple.GenerateClientSecret(a.secret, a.teamID, a.serviceID, a.keyID)
@@ -93,6 +93,10 @@ func (a appleService) DoWebAuth(ctx context.Context, code string) (result AppleA
 		ClientSecret: secret,
 		Code:         code,
 		RedirectURI:  a.redirectURI,
+	}
+
+	if redirectUri != "" {
+		vReq.RedirectURI = redirectUri
 	}
 
 	var resp apple.ValidationResponse
