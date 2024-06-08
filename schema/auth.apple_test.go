@@ -90,7 +90,7 @@ func (s *authAppleTestSuite) TestLoginByAppleAndBind() {
 		IsPrivateEmail: true,
 	}
 
-	as.On("DoWebAuth", mock.Anything, verifyPayload.Code).Return(mockedAAResp, nil)
+	as.On("DoWebAuth", mock.Anything, verifyPayload.Code, mock.AnythingOfType("string")).Return(mockedAAResp, nil)
 	as.On("GetUserInfo", mock.Anything, mock.AnythingOfType("string")).Return(mockedAAResp, nil)
 	lcs.On("VerifySmsCode", s.phone, phoneVerifyCode).Return(nil)
 
