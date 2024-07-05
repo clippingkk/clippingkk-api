@@ -147,9 +147,13 @@ func (o promptpalService) Personality(ctx context.Context, bookData []WenquBook,
 	_, span := tracer.Start(ctx, "openai.personality")
 	defer span.End()
 
-	books := make([]bookLite, 0, len(bookData))
+	if len(bookData) == 0 {
+		return "", nil
+	}
+
+	books := "[\n"
 	for _, b := range bookData {
-		books = append(books, bookLite{
+		bl := bookLite{
 			Author:      b.Author,
 			Title:       b.Title,
 			Press:       b.Press,
@@ -157,21 +161,22 @@ func (o promptpalService) Personality(ctx context.Context, bookData []WenquBook,
 			Tags:        b.Tags,
 			AuthorIntro: b.AuthorIntro,
 			Summary:     b.Summary,
-		})
+		}
+		bb, err := json.MarshalIndent(bl, "", "  ")
+		if err != nil {
+			return "", err
+		}
+		books += string(bb) + "\n"
 	}
 
-	b, err := json.Marshal(books)
-
-	if err != nil {
-		return "", err
-	}
+	books += "]"
 
 	resp, err := o.ppClient.Execute(
 		ctx,
 		string(CKPromptPersonalityPredictOfReadingBooks),
 		CKPromptPersonalityPredictOfReadingBooksVariables{
 			Lang:  langMap[lang],
-			Books: string(b),
+			Books: books,
 		},
 		userId,
 	)

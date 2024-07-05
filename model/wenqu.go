@@ -120,7 +120,7 @@ func (w wenquService) GetBooks(ctx context.Context, dbIDs []string) (resp []Wenq
 	us := url.Values{}
 
 	for _, dbID := range dbIDs {
-		us.Add("dbId", dbID)
+		us.Add("dbIds", dbID)
 	}
 
 	req, err := http.NewRequestWithContext(
