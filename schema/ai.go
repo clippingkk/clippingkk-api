@@ -88,7 +88,7 @@ func (QueryResolver) AIEnhanceComment(ctx context.Context, args aiEnhanceArgs) (
 		clippingContent = clipping.Content
 	}
 
-	result, err := openAIService.Enhance(ctx, int(args.PromptId), bookName, clippingContent, args.Content, lang)
+	result, err := promptpalService.Enhance(ctx, int(args.PromptId), bookName, clippingContent, args.Content, lang)
 	if err != nil {
 		return
 	}

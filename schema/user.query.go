@@ -266,7 +266,7 @@ func (u userResponse) PersonalityByAI(ctx context.Context) (resp string, err err
 	}
 
 	uidStr := strconv.Itoa(userID)
-	resp, err = openAIService.Personality(ctx, books, lang, &uidStr)
+	resp, err = promptpalService.Personality(ctx, books, lang, &uidStr)
 	return
 }
 

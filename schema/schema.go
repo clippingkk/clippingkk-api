@@ -25,7 +25,7 @@ var gitCommit string
 var moralisService model.MoralisApi
 var cfTurnstile model.CfTurnstileService
 var stripeService model.StripeService
-var openAIService model.OpenAIService
+var promptpalService model.PromptPalService
 var wenquService model.WenquService
 var appleService model.AppleService
 
@@ -97,11 +97,11 @@ func InitService(
 }
 
 func InjectService(
-	oai model.OpenAIService,
+	oai model.PromptPalService,
 	wq model.WenquService,
 	as model.AppleService,
 ) {
-	openAIService = oai
+	promptpalService = oai
 	wenquService = wq
 	appleService = as
 }

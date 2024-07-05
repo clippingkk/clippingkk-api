@@ -229,7 +229,7 @@ func (c clippingResponse) AiSummary(ctx context.Context) (result string, err err
 		return
 	}
 
-	result, err = openAIService.GetClippingSummary(ctx, c.Clipping, b, lang)
+	result, err = promptpalService.GetClippingSummary(ctx, c.Clipping, b, lang)
 	if err != nil {
 		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return

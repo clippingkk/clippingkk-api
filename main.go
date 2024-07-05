@@ -52,7 +52,7 @@ func main() {
 	as := model.NewAppleService(config.AppleAuthP8Secret)
 	handler.Init(ss, as)
 	wq := model.NewWenquService(rc.WenquToken)
-	oai := model.NewOpenAIService(rc.OpenAIAPIKey)
+	oai := model.NewPromptPalService(rc.OpenAIAPIKey)
 
 	sentryEnv := "debug"
 	if !config.IsDev {

@@ -31,17 +31,17 @@ var langMap = map[string]string{
 	"en": "English",
 }
 
-type OpenAIService interface {
+type PromptPalService interface {
 	GetClippingSummary(ctx context.Context, ck Clipping, bk WenquBook, lang string) (string, error)
 	Enhance(ctx context.Context, promptId int, bookName, passage, content string, lang string) (string, error)
 	Personality(ctx context.Context, bookData []WenquBook, lang string, userId *string) (string, error)
 }
 
-type openAIService struct {
+type promptpalService struct {
 	ppClient pp.PromptPalClient
 }
 
-func NewOpenAIService(apiKey string) OpenAIService {
+func NewPromptPalService(apiKey string) PromptPalService {
 	oneMinute := 60 * time.Second
 	c := pp.NewPromptPalClient(
 		config.GetRuntimeConfig().PromptPalEndpoint,
@@ -51,12 +51,12 @@ func NewOpenAIService(apiKey string) OpenAIService {
 		},
 	)
 
-	return openAIService{
+	return promptpalService{
 		ppClient: c,
 	}
 }
 
-func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, bk WenquBook, lang string) (reply string, err error) {
+func (o promptpalService) GetClippingSummary(ctx context.Context, ck Clipping, bk WenquBook, lang string) (reply string, err error) {
 	tracer, ok := ctx.Value(OtelTracerKey).(oteltrace.Tracer)
 	if ok {
 		_, span := tracer.Start(ctx, "openai.summary.clipping")
@@ -103,7 +103,7 @@ func (o openAIService) GetClippingSummary(ctx context.Context, ck Clipping, bk W
 	return reply, nil
 }
 
-func (o openAIService) Enhance(ctx context.Context, promptId int, bookName, passage, content string, lang string) (string, error) {
+func (o promptpalService) Enhance(ctx context.Context, promptId int, bookName, passage, content string, lang string) (string, error) {
 	tracer := ctx.Value(OtelTracerKey).(oteltrace.Tracer)
 	_, span := tracer.Start(ctx, "openai.aiEnhance")
 	span.SetAttributes(attribute.Int("id", promptId))
@@ -142,7 +142,7 @@ func (o openAIService) Enhance(ctx context.Context, promptId int, bookName, pass
 	return reply, nil
 }
 
-func (o openAIService) Personality(ctx context.Context, bookData []WenquBook, lang string, userId *string) (string, error) {
+func (o promptpalService) Personality(ctx context.Context, bookData []WenquBook, lang string, userId *string) (string, error) {
 	tracer := ctx.Value(OtelTracerKey).(oteltrace.Tracer)
 	_, span := tracer.Start(ctx, "openai.personality")
 	defer span.End()
