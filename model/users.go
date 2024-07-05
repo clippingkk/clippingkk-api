@@ -1,6 +1,7 @@
 package model
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"time"
@@ -284,8 +285,9 @@ func (u *User) ReportBookList(start, end time.Time) (result []string, err error)
 	return
 }
 
-func (u *User) RecentReadings(dur time.Duration) (result []string, err error) {
-	err = conn.Model(&Clipping{}).
+func (u *User) RecentReadings(ctx context.Context, dur time.Duration) (result []string, err error) {
+	err = conn.WithContext(ctx).
+		Model(&Clipping{}).
 		Where("created_by = ?", u.ID).
 		Where("book_id != ?", "0").
 		Where("deleted_at IS NULL").

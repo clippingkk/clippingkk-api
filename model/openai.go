@@ -2,6 +2,7 @@ package model
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -14,6 +15,16 @@ import (
 	oteltrace "go.opentelemetry.io/otel/trace"
 )
 
+type bookLite struct {
+	Author      string   `json:"author"`
+	Title       string   `json:"title"`
+	Press       string   `json:"press"`
+	Isbn        string   `json:"isbn"`
+	Tags        []string `json:"tags"`
+	AuthorIntro string   `json:"authorIntro"`
+	Summary     string   `json:"summary,omitempty"`
+}
+
 var langMap = map[string]string{
 	"zh": "Chinese",
 	"ko": "Korean",
@@ -23,6 +34,7 @@ var langMap = map[string]string{
 type OpenAIService interface {
 	GetClippingSummary(ctx context.Context, ck Clipping, bk WenquBook, lang string) (string, error)
 	Enhance(ctx context.Context, promptId int, bookName, passage, content string, lang string) (string, error)
+	Personality(ctx context.Context, bookData []WenquBook, lang string, userId *string) (string, error)
 }
 
 type openAIService struct {
@@ -119,6 +131,49 @@ func (o openAIService) Enhance(ctx context.Context, promptId int, bookName, pass
 			Comment: content,
 		},
 		nil,
+	)
+
+	if err != nil {
+		return "", err
+	}
+
+	reply := resp.ResponseMessage
+	span.SetAttributes(attribute.Int("token", resp.ResponseTokenCount))
+	return reply, nil
+}
+
+func (o openAIService) Personality(ctx context.Context, bookData []WenquBook, lang string, userId *string) (string, error) {
+	tracer := ctx.Value(OtelTracerKey).(oteltrace.Tracer)
+	_, span := tracer.Start(ctx, "openai.personality")
+	defer span.End()
+
+	books := make([]bookLite, 0, len(bookData))
+	for _, b := range bookData {
+		books = append(books, bookLite{
+			Author:      b.Author,
+			Title:       b.Title,
+			Press:       b.Press,
+			Isbn:        b.Isbn,
+			Tags:        b.Tags,
+			AuthorIntro: b.AuthorIntro,
+			Summary:     b.Summary,
+		})
+	}
+
+	b, err := json.Marshal(books)
+
+	if err != nil {
+		return "", err
+	}
+
+	resp, err := o.ppClient.Execute(
+		ctx,
+		string(CKPromptPersonalityPredictOfReadingBooks),
+		CKPromptPersonalityPredictOfReadingBooksVariables{
+			Lang:  langMap[lang],
+			Books: string(b),
+		},
+		userId,
 	)
 
 	if err != nil {

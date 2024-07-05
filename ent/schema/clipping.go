@@ -26,6 +26,7 @@ func (Clipping) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("title"),
 		field.Text("content"),
+		// douban id
 		field.String("bookId").Default("").StorageKey("book_id"),
 		field.String("pageAt").Default("").StorageKey("page_at"),
 		field.String("dataId").StorageKey("data_id"),

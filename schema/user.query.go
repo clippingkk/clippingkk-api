@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -241,6 +242,32 @@ func (u userResponse) ClippingsCount(ctx context.Context) (int32, error) {
 	}
 
 	return int32(count), nil
+}
+
+func (u userResponse) PersonalityByAI(ctx context.Context) (resp string, err error) {
+	if err = middlewareAI(ctx); err != nil {
+		return
+	}
+	userID := ctx.Value("userId").(int)
+	lang := ctx.Value("lang").(string)
+
+	allDoubanIDs, err := getLatestReadingBooks(ctx, userID, paginationLegacy{
+		Limit:  10,
+		Offset: 0,
+	})
+
+	if err != nil {
+		return
+	}
+
+	books, err := wenquService.GetBooks(ctx, allDoubanIDs)
+	if err != nil {
+		return
+	}
+
+	uidStr := strconv.Itoa(userID)
+	resp, err = openAIService.Personality(ctx, books, lang, &uidStr)
+	return
 }
 
 type claimAPIKeyArgs struct {

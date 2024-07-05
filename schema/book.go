@@ -3,19 +3,15 @@ package schema
 import (
 	"context"
 	"errors"
-	"fmt"
 	"math/rand"
 	"net/http"
-	"sort"
 	"strconv"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
-	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/redis/go-redis/v9"
 )
 
 type book struct {
@@ -93,69 +89,17 @@ func (QueryResolver) Book(ctx context.Context, args bookArgs) (bookResponse, err
 	return res, nil
 }
 
-func getBooksZSetKey(uid int) string {
-	return fmt.Sprintf("app:%d:books", uid)
-}
-
 func (QueryResolver) Books(ctx context.Context, args booksArgs) (result []bookResponse, err error) {
 	userID := ctx.Value("userId").(int)
 
 	if args.UID != nil {
 		userID = int(*args.UID)
 	}
-	var allDoubanIDs []string
-	// read from redis zset
-	cachedKey := getBooksZSetKey(userID)
-	allDoubanIDs, err = db.Redis.ZRevRange(ctx, cachedKey, 0, -1).Result()
-	if err != nil && !errors.Is(err, redis.Nil) {
-		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
-		return
-	}
-	if len(allDoubanIDs) == 0 {
-		bookIdsWithLastTime, err := model.FetchBookIDWithLastTimeBy(
-			userID,
-			time.Time{},
-			time.Time{},
-		)
-		if err != nil {
-			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
-			return result, err
-		}
-		// early return
-		if len(bookIdsWithLastTime) == 0 {
-			return result, nil
-		}
-		sort.Slice(bookIdsWithLastTime, func(i, j int) bool {
-			return bookIdsWithLastTime[i].LastAt.After(bookIdsWithLastTime[j].LastAt)
-		})
-		var zset []redis.Z
-		for _, x := range bookIdsWithLastTime {
-			allDoubanIDs = append(allDoubanIDs, x.BookID)
-			zset = append(zset, redis.Z{
-				Score:  float64(x.LastAt.Unix()),
-				Member: x.BookID,
-			})
-		}
 
-		err = db.Redis.ZAdd(ctx, cachedKey, zset...).Err()
-		if err != nil {
-			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
-			return result, err
-		}
-	}
+	allDoubanIDs, err := getLatestReadingBooks(ctx, userID, args.Pagination)
 
-	if len(allDoubanIDs) >= 0 {
-		maxIndex := int(args.Pagination.Offset) + int(args.Pagination.Limit)
-		if int(args.Pagination.Offset) > len(allDoubanIDs) {
-			return
-		}
-
-		// out of range
-		if maxIndex > len(allDoubanIDs) {
-			maxIndex = len(allDoubanIDs)
-		}
-
-		allDoubanIDs = allDoubanIDs[args.Pagination.Offset:maxIndex]
+	if err != nil {
+		return result, err
 	}
 
 	truthy := true

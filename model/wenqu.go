@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"time"
 
 	"go.opentelemetry.io/otel/attribute"
@@ -30,6 +31,7 @@ type WenquBook struct {
 	AuthorIntro string    `json:"authorIntro"`
 	CreatedAt   time.Time `json:"createdAt"`
 	UpdatedAt   time.Time `json:"updatedAt"`
+	Summary     string    `json:"summary,omitempty"`
 	Edges       struct {
 		ImageInfo struct {
 			ID            int      `json:"id"`
@@ -49,6 +51,7 @@ type WenquResponse struct {
 
 type WenquService interface {
 	GetBook(ctx context.Context, dbID string) (WenquBook, error)
+	GetBooks(ctx context.Context, dbIDs []string) ([]WenquBook, error)
 }
 
 type wenquService struct {
@@ -103,5 +106,53 @@ func (w wenquService) GetBook(ctx context.Context, dbID string) (resp WenquBook,
 	}
 
 	resp = wenquResponse.Books[0]
+	return
+}
+
+func (w wenquService) GetBooks(ctx context.Context, dbIDs []string) (resp []WenquBook, err error) {
+	tracer, ok := ctx.Value(OtelTracerKey).(oteltrace.Tracer)
+	if ok {
+		_, span := tracer.Start(ctx, "wenqu.book.getList")
+		span.SetAttributes(attribute.StringSlice("dbIds", dbIDs))
+		defer span.End()
+	}
+
+	us := url.Values{}
+
+	for _, dbID := range dbIDs {
+		us.Add("dbId", dbID)
+	}
+
+	req, err := http.NewRequestWithContext(
+		ctx,
+		http.MethodGet,
+		fmt.Sprintf("%s/books/search?%s", w.endpoint, us.Encode()), nil)
+	if err != nil {
+		return
+	}
+
+	req.Header.Add("X-Simple-Check", w.token)
+	res, err := w.client.Do(req)
+	if err != nil {
+		return
+	}
+
+	defer res.Body.Close()
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return
+	}
+	var wenquResponse WenquResponse
+	err = json.Unmarshal(body, &wenquResponse)
+
+	if err != nil {
+		return
+	}
+
+	if wenquResponse.Count == 0 || len(wenquResponse.Books) == 0 {
+		return
+	}
+
+	resp = wenquResponse.Books
 	return
 }

@@ -165,10 +165,9 @@ func (a analysisDataItem) Count() int32 {
 	return int32(a.count)
 }
 
-func (u userResponse) Recent3mReadings() ([]string, error) {
+func (u userResponse) Recent3mReadings(ctx context.Context) ([]string, error) {
 	// 3 个月以内的书
-	bookIDs, err := u.user.RecentReadings(-time.Hour * 24 * 30 * 3)
-
+	bookIDs, err := u.user.RecentReadings(ctx, -time.Hour*24*30*3)
 	return bookIDs, err
 }
 
