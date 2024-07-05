@@ -373,7 +373,7 @@ func isRequesterMe(ctx context.Context, id int) bool {
 
 func (QueryResolver) Me(ctx context.Context, args meArgs) (resp userResponse, err error) {
 	stat := model.EntClient.User.Query()
-	if args.Domain != nil {
+	if args.Domain != nil && *args.Domain != "" {
 		stat.Where(user.Domain(*args.Domain))
 	} else {
 		uid := -1
