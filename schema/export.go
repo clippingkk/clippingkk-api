@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/worker"
 	"github.com/go-redis/cache/v9"
@@ -43,7 +44,9 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 	}
 
 	if exist := db.Cache.Exists(ctx, getExportDataLimitKey(userID)); exist {
-		return false, NewGraphQLHttpError(http.StatusTooManyRequests, errors.New("only avaliable for one download every 3 minutes"))
+		if !config.IsDev {
+			return false, NewGraphQLHttpError(http.StatusTooManyRequests, errors.New("only avaliable for one download every 3 minutes"))
+		}
 	}
 
 	db.Cache.Set(&cache.Item{

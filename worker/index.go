@@ -13,7 +13,6 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/sirupsen/logrus"
 	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/attribute"
 )
 
 const (
@@ -33,11 +32,13 @@ var WorkerProducer *asynq.Client
 var mailService model.MailService
 var imageService model.ImageService
 var appleService model.AppleService
+var wenquService model.WenquService
 var tracer = otel.Tracer("worker")
 
 func InitWorker(as model.AppleService) {
 	mailService = model.NewMailService()
 	imageService = model.NewImageService()
+	wenquService = model.NewWenquService(config.GetRuntimeConfig().WenquToken)
 	appleService = as
 
 	redisUrl := config.GetRuntimeConfig().RedisUrl
@@ -82,10 +83,9 @@ func InitWorker(as model.AppleService) {
 			ctx, trace := tracer.Start(ctx, fmt.Sprintf("worker:%s", task.Type()))
 			defer trace.End()
 			err := next.ProcessTask(ctx, task)
-			trace.SetAttributes(attribute.Bool("isSuccess", err == nil))
 			if err != nil {
+				trace.RecordError(err)
 				sentry.CaptureException(err)
-				trace.SetAttributes(attribute.String("error", err.Error()))
 			}
 			return err
 		})

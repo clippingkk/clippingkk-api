@@ -12,7 +12,6 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
 	"github.com/hibiken/asynq"
 	"github.com/resendlabs/resend-go"
@@ -21,6 +20,8 @@ import (
 )
 
 func exportToNotion(ctx context.Context, t *asynq.Task) error {
+	_, span := tracer.Start(ctx, "notion")
+	defer span.End()
 	payloadStr := string(t.Payload())
 
 	var payload ExportToFlomoPayload
@@ -48,32 +49,50 @@ func exportToNotion(ctx context.Context, t *asynq.Task) error {
 
 	// format: token | page id
 	endpoints := strings.Split(payload.Endpoint, "|")
-
 	if len(endpoints) != 2 {
 		return errors.New("endpoint invalid" + payload.Endpoint)
 	}
 
-	svc := model.NewNotionService(strings.TrimSpace(endpoints[0]))
+	notionToken := strings.TrimSpace(endpoints[0])
+	pageId := strings.TrimSpace(endpoints[1])
+	svc := model.NewNotionService(strings.TrimSpace(notionToken))
 
-	_, span := tracer.Start(ctx, "notion")
-
-	chunked := utils.ChunkBy[model.Clipping](clippings, 90)
-
-	for _, chunk := range chunked {
-		_, chunkSpan := tracer.Start(ctx, "notion.chunk")
-		if err := svc.Write(strings.TrimSpace(endpoints[1]), chunk); err != nil {
-			sentry.CaptureException(err)
-			chunkSpan.RecordError(err)
+	bookIds := make([]string, 0)
+	for _, c := range clippings {
+		found := false
+		if len(bookIds) > 0 {
+			for _, id := range bookIds {
+				if id == c.BookID {
+					found = true
+					break
+				}
+			}
 		}
-		chunkSpan.End()
+		if found {
+			continue
+		}
+		bookIds = append(bookIds, c.BookID)
 	}
-	span.End()
+
+	books, err := wenquService.GetBooks(ctx, bookIds)
+	if err != nil {
+		return err
+	}
+
+	err = svc.Export(ctx, pageId, books, clippings)
+	if err != nil {
+		logrus.Errorln(err)
+		sentry.CaptureException(err)
+		span.RecordError(err)
+		return err
+	}
 
 	_, pushSpan := tracer.Start(ctx, "push.apple")
 	if err := appleService.PushExportFinished(ctx, u.ID, false); err != nil {
+		logrus.Warnln(err)
 		pushSpan.RecordError(err)
-		pushSpan.End()
-		return err
+		// 有可能是设备取消授权了，没多大事儿，不报错
+		err = nil
 	}
 	pushSpan.End()
 
