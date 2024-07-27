@@ -10,6 +10,7 @@ import (
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/utils"
+	"gorm.io/datatypes"
 	"gorm.io/gorm/clause"
 )
 
@@ -23,12 +24,13 @@ type Clipping struct {
 	DataID  string `json:"dataId" gorm:"column:data_id"`
 	Visible bool   `json:"visible" gorm:"column:visible"`
 	// user id
-	CreatedBy int        `json:"createdBy" gorm:"column:created_by"`
-	CreatedAt time.Time  `json:"createdAt" gorm:"column:created_at"`
-	UpdatedAt time.Time  `json:"updatedAt" gorm:"column:updated_at"`
-	Sequence  int        `json:"seq" gorm:"column:seq" db:"seq"`
-	Source    int        `json:"source" gorm:"column:source" db:"source"`
-	DeletedAt *time.Time `json:"deletedAt" gorm:"column:deleted_at" db:"deleted_at"`
+	CreatedBy int                      `json:"createdBy" gorm:"column:created_by"`
+	CreatedAt time.Time                `json:"createdAt" gorm:"column:created_at"`
+	UpdatedAt time.Time                `json:"updatedAt" gorm:"column:updated_at"`
+	Sequence  int                      `json:"seq" gorm:"column:seq" db:"seq"`
+	Source    int                      `json:"source" gorm:"column:source" db:"source"`
+	DeletedAt *time.Time               `json:"deletedAt" gorm:"column:deleted_at" db:"deleted_at"`
+	Nouns     datatypes.JSONSlice[int] `json:"nouns" gorm:"type:jsonb;default'[]';column:nouns" db:"nouns"`
 }
 
 func (Clipping) TableName() string {

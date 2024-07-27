@@ -40,10 +40,10 @@ func (QueryResolver) Public(ctx context.Context, args publicArgs) (publicDataRes
 	return res, nil
 }
 
-func (p publicDataResponse) Users() ([]userResponse, error) {
+func (p publicDataResponse) Users(ctx context.Context) ([]userResponse, error) {
 	res := make([]userResponse, 0)
 
-	users, err := model.FetchTopUsers(p.limit)
+	users, err := model.FetchTopUsers(ctx, p.limit)
 
 	if err != nil {
 		return res, err
@@ -58,9 +58,9 @@ func (p publicDataResponse) Users() ([]userResponse, error) {
 	return res, nil
 }
 
-func (p publicDataResponse) Books() ([]bookResponse, error) {
+func (p publicDataResponse) Books(ctx context.Context) ([]bookResponse, error) {
 	res := make([]bookResponse, 0)
-	books, err := model.FetchTopBooks(p.limit)
+	books, err := model.FetchTopBooks(ctx, p.limit)
 	if err != nil {
 		return res, err
 	}

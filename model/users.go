@@ -155,10 +155,12 @@ func (u userService) Top(limit uint8) (*[]User, error) {
 	return &users, nil
 }
 
-func FetchTopUsers(limit int) ([]User, error) {
+func FetchTopUsers(ctx context.Context, limit int) ([]User, error) {
 	users := make([]User, 0)
 	var clippings []Clipping
-	err := conn.Model(&Clipping{}).
+	err := conn.
+		WithContext(ctx).
+		Model(&Clipping{}).
 		Select("created_by", "count(*) as c").
 		Group("created_by").
 		Order("c DESC").

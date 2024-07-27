@@ -11,12 +11,14 @@ type top10bookWithCount struct {
 	Count  int    `db:"c"`
 }
 
-func FetchTopBooks(limit int) ([]string, error) {
+func FetchTopBooks(ctx context.Context, limit int) ([]string, error) {
 	top10bookIDs := make([]top10bookWithCount, 0)
 
 	result := make([]string, 0)
 
-	err := conn.Model(&Clipping{}).
+	err := conn.
+		WithContext(ctx).
+		Model(&Clipping{}).
 		Where("book_id != ?", "0").
 		Order("c DESC").
 		Limit(limit).

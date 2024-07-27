@@ -36,21 +36,29 @@ func (c clippingResponse) Content() string {
 
 func (c clippingResponse) RichContent(ctx context.Context) (result richContent, err error) {
 	result.content = c.Clipping.Content
-	segments := seg.Slice(c.Clipping.Content)
 
-	result.segments = segments
-	if len(segments) > 0 {
-		nouns, err := model.EntClient.Noun.Query().
-			Where(noun.NounIn(segments...)).
-			All(ctx)
-		if err != nil {
-			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
-			return result, err
-		}
-		for _, n := range nouns {
-			result.nouns = append(result.nouns, *n)
-		}
+	ns, err := model.
+		EntClient.
+		Noun.
+		Query().
+		Where(noun.IDIn(c.Clipping.Nouns...)).
+		All(ctx)
+
+	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		return
 	}
+
+	for _, n := range ns {
+		result.nouns = append(result.nouns, *n)
+	}
+
+	pureNounList := make([]string, 0, len(result.nouns))
+	for _, n := range ns {
+		pureNounList = append(pureNounList, n.Noun)
+	}
+
+	result.segments = utils.SplitByWords(result.content, pureNounList)
 	return
 }
 func (c clippingResponse) BookID() string {
@@ -242,13 +250,6 @@ type richContent struct {
 	segments []string
 	nouns    []ent.Noun
 }
-
-// type RichContent {
-//   html: String!
-//   plain: String!
-//   segments: [String!]!
-//   nouns: [Noun!]!
-// }
 
 func (c richContent) HTML() string {
 	result := ""
