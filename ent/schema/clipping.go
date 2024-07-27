@@ -33,7 +33,7 @@ func (Clipping) Fields() []ent.Field {
 		field.Int("seq").Default(0),
 		field.Int("createdBy").StorageKey("created_by"),
 		field.Bool("visible").Default(true),
-		field.Ints("nouns").Default([]int{}),
+		field.Ints("nouns").Default([]int{}).Optional(),
 		// 1: kindle
 		// 2: 微信读书
 		field.Int("source").Default(1),
