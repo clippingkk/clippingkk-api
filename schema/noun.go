@@ -7,8 +7,11 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/clipping"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
+	"github.com/clippingkk/clippingkk-api/worker"
+	"github.com/sirupsen/logrus"
 )
 
 type nounScope string
@@ -77,9 +80,15 @@ func (QueryResolver) CreateNoun(ctx context.Context, args nounInput) (nounRespon
 	if payload.ClippingID != nil {
 		clippingId = int(*payload.ClippingID)
 	}
-	// TODO: make sure the noun is a valid noun and can be cut by segmenter
 
-	nn, err := model.EntClient.Noun.Create().
+	tx, err := model.EntClient.Tx(ctx)
+
+	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		return nounResponse{}, err
+	}
+
+	nn, err := tx.Noun.Create().
 		SetNoun(payload.Noun).
 		SetNillableBookID(payload.BookID).
 		SetNillableClippingID(&clippingId).
@@ -89,11 +98,26 @@ func (QueryResolver) CreateNoun(ctx context.Context, args nounInput) (nounRespon
 		SetUpdaters([]int{userID}).
 		Save(ctx)
 	if err != nil {
-		return nounResponse{}, err
+		tx.Rollback()
+		return nounResponse{}, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
+
+	// update all clippings with the new noun
+	err = tx.
+		Clipping.
+		Update().
+		Where(clipping.ContentContains(payload.Noun)).
+		AppendNouns([]int{nn.ID}).
+		Exec(ctx)
+	if err != nil {
+		tx.Rollback()
+		return nounResponse{}, NewGraphQLHttpError(http.StatusInternalServerError, err)
+	}
+
+	err = tx.Commit()
 	return nounResponse{
 		data: *nn,
-	}, nil
+	}, err
 }
 
 func (QueryResolver) UpdateNoun(ctx context.Context, args nounUpdateArgs) (nounResponse, error) {
@@ -145,6 +169,10 @@ func (QueryResolver) UpdateNoun(ctx context.Context, args nounUpdateArgs) (nounR
 		return nounResponse{}, err
 	}
 	err = tx.Commit()
+
+	// TODO:
+	// update all clippings with the new noun content if scope changed
+
 	return nounResponse{
 		data: *nn,
 	}, err
@@ -157,11 +185,46 @@ func (QueryResolver) DeleteNoun(ctx context.Context, args struct {
 		return false, NewGraphQLHttpError(http.StatusForbidden, errors.New("forbidden. only admin can do that"))
 	}
 
-	err := model.EntClient.Noun.DeleteOneID(int(args.ID)).Exec(ctx)
+	tx, err := model.EntClient.Tx(ctx)
 	if err != nil {
 		return false, err
 	}
-	return true, nil
+
+	noun, err := tx.Noun.Get(ctx, int(args.ID))
+	if err != nil {
+		tx.Rollback()
+		return false, err
+	}
+
+	taskReq, err := worker.
+		NewTaskUpdateClippingsOnNounDeleted(
+			worker.UpdateClippingsOnNounDeletedPayload{
+				Noun: *noun,
+			},
+		)
+
+	if err != nil {
+		tx.Rollback()
+		return false, err
+	}
+
+	jb, err := worker.WorkerProducer.EnqueueContext(ctx, taskReq)
+
+	if err != nil {
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		return false, err
+	}
+
+	logrus.Infoln("enqueue update clippings job: ", jb.ID)
+
+	err = tx.Noun.DeleteOneID(int(args.ID)).Exec(ctx)
+	if err != nil {
+		tx.Rollback()
+		return false, err
+	}
+
+	err = tx.Commit()
+	return true, err
 }
 
 type nounResponse struct {

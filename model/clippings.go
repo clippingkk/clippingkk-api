@@ -29,6 +29,7 @@ type Clipping struct {
 	Sequence  int        `json:"seq" gorm:"column:seq" db:"seq"`
 	Source    int        `json:"source" gorm:"column:source" db:"source"`
 	DeletedAt *time.Time `json:"deletedAt" gorm:"column:deleted_at" db:"deleted_at"`
+	Nouns     []int      `json:"nouns" gorm:"column:nouns" db:"nouns"`
 }
 
 func (Clipping) TableName() string {

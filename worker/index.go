@@ -26,6 +26,8 @@ const (
 	EXPORT_TO_NOTION = "EXPORT_TO_NOTION"
 	EXPORT_TO_FLOMO  = "EXPORT_TO_FLOMO"
 	EXPORT_TO_EMAIL  = "EXPORT_TO_EMAIL"
+
+	UPDATE_CLIPPINGS_ON_NOUN_DELETED = "UPDATE_CLIPPINGS_ON_NOUN_DELETED"
 )
 
 var WorkerProducer *asynq.Client
@@ -97,6 +99,7 @@ func InitWorker(as model.AppleService) {
 	mux.HandleFunc(EXPORT_TO_EMAIL, exportToEmail)
 	mux.HandleFunc(EXPORT_TO_FLOMO, exportToFlomo)
 	mux.HandleFunc(EXPORT_TO_NOTION, exportToNotion)
+	mux.HandleFunc(UPDATE_CLIPPINGS_ON_NOUN_DELETED, updateClippingsOnNounDeleted)
 
 	logrus.Println("worker running")
 	if err := srv.Run(mux); err != nil {
@@ -126,4 +129,14 @@ func NewTaskExportToFlomo(payload []byte) *asynq.Task {
 }
 func NewTaskExportToNotion(payload []byte) *asynq.Task {
 	return asynq.NewTask(EXPORT_TO_NOTION, payload)
+}
+
+func NewTaskUpdateClippingsOnNounDeleted(payload UpdateClippingsOnNounDeletedPayload) (*asynq.Task, error) {
+	pl, err := json.Marshal(payload)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return asynq.NewTask(UPDATE_CLIPPINGS_ON_NOUN_DELETED, pl), nil
 }

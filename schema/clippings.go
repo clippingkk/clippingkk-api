@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/db"
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/clipping"
+	"github.com/clippingkk/clippingkk-api/ent/noun"
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/clippingkk/clippingkk-api/utils"
 	"github.com/getsentry/sentry-go"
@@ -205,11 +207,39 @@ func getPerviousBookID(ctx context.Context, item clippingInput) (string, error) 
 	return c.BookId, nil
 }
 
+type nounLite struct {
+	ID   int    `json:"id"`
+	Noun string `json:"noun"`
+}
+
+func extractNounIDsFromClippingContent(content string, words []nounLite) []int {
+	var result []int
+	for _, word := range words {
+		if strings.Contains(content, word.Noun) {
+			result = append(result, word.ID)
+		}
+	}
+	return result
+}
+
 func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsArgs) ([]clippingResponse, error) {
 	res := make([]clippingResponse, 0)
 	userID := ctx.Value("userId").(int)
 	if err := ensureLoggedIn(ctx); err != nil {
 		return res, NewGraphQLHttpError(http.StatusForbidden, err)
+	}
+
+	var nounTempList []nounLite
+
+	err := model.
+		EntClient.
+		Noun.
+		Query().
+		Where(noun.ScopeIn(0)).
+		Select(noun.FieldID, noun.FieldNoun).
+		Scan(ctx, &nounTempList)
+	if err != nil {
+		return res, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	visible := true
@@ -222,7 +252,6 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 
 	var css []*model.Clipping
 
-	// TODO: batch insert
 	for _, item := range args.Payload {
 		t, err := time.Parse(time.RFC3339, item.CreatedAt)
 		if err != nil {
@@ -234,6 +263,8 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 			logrus.Warnln(err)
 		}
 
+		nounIds := extractNounIDsFromClippingContent(item.Content, nounTempList)
+
 		clipping := &model.Clipping{
 			Title:     utils.TrimChineseComma(item.Title),
 			Content:   utils.TrimChineseComma(item.Content),
@@ -243,11 +274,12 @@ func (QueryResolver) CreateClippings(ctx context.Context, args createClippingsAr
 			Visible:   visible,
 			Source:    (&model.Clipping{}).SourceToInt(item.Source),
 			CreatedAt: t,
+			Nouns:     nounIds,
 		}
 
 		css = append(css, clipping)
 	}
-	err := clippingService.Create(ctx, css...)
+	err = clippingService.Create(ctx, css...)
 	if err != nil {
 		return res, NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
