@@ -219,6 +219,7 @@ func SetupGinRoutes() *gin.Engine {
 			},
 		})
 	})
+	h.GET("/api/v2/pp-validation", ppValidationHandler)
 	h.GET("/api/picsum-photos/*subPath", getLoremPhotosImage)
 	h.POST("/api/v2/apple/notification", AuthByAppleNotification)
 	h.GET("/api/v2/auth/verify", signupDoubleCheck)
