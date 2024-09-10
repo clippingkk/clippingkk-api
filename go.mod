@@ -1,7 +1,5 @@
 module github.com/clippingkk/clippingkk-api
 
-// exclude github.com/crate-crypto/go-kzg-4844 v1.0.0
-
 require (
 	entgo.io/ent v0.13.1
 	github.com/Timothylock/go-signin-with-apple v0.2.1
@@ -196,4 +194,4 @@ require (
 	go.opentelemetry.io/proto/otlp v1.2.0 // indirect
 )
 
-go 1.22
+go 1.23
