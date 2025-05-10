@@ -90,7 +90,8 @@ func (QueryResolver) OnCreateClippingEnd(ctx context.Context, args onCreateClipp
 	for _, deviceToken := range iosDeviceList {
 		err = appleService.PushUserUpdatedClippings(ctx, *u, deviceToken)
 		if err != nil {
-			return
+			logrus.Errorln(err)
+			continue
 		}
 	}
 
