@@ -8,5 +8,27 @@ type WebHookItem {
 	owner: Int!
 	step: WebHookStep!
 	hookUrl: String!
+
+  records: WebHookRecordResponse!
 }
 
+
+type WebHookRecordResponse {
+  count: Int!
+  records: [WebHookRecord!]
+}
+
+type WebHookRecord {
+	id: Int!
+	requestMethod: String!
+	requestUrl: String!
+	requestHeaders: JSON!
+	requestBody: String!
+	requestIP: String!
+	responseStatus: Int!
+	responseHeaders: String!
+	responseBody: String!
+	startTime: String!
+	endTime: String!
+	errorMessage: String!
+}

@@ -53,6 +53,10 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 		return
 	}
 
+	err = nil
+
+	recordCreator := model.EntClient.WebHookRecord.Create()
+
 	buf, err := json.Marshal(clippings)
 
 	if err != nil {
@@ -75,6 +79,10 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 
 	requestURL.RawQuery = query.Encode()
 
+	recordCreator.SetRequestBody(string(buf))
+	recordCreator.SetRequestUrl(requestURL.String())
+	recordCreator.SetRequestMethod(http.MethodPost)
+
 	req, err := http.NewRequest(http.MethodPost, requestURL.String(), bytes.NewBuffer(buf))
 	if err != nil {
 		sentry.CaptureException(err)
@@ -83,13 +91,29 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 		return
 	}
 
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-CKVersion", gitCommit)
-	req.Header.Set("User-Agent", "clippingkk-api/v1")
+	headers := map[string]string{
+		"Content-Type": "application/json",
+		"X-CKVersion":  gitCommit,
+		"User-Agent":   "clippingkk-api/v1",
+	}
+
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	recordCreator.SetRequestHeaders(headers)
+	savedRecorder, err := recordCreator.Save(ctx)
+	if err != nil {
+		sentry.CaptureException(err)
+		logrus.Errorln(err)
+		span.RecordError(err)
+		err = nil
+	}
 
 	hc := &http.Client{
 		Timeout: time.Minute,
 	}
+
+	startTime := time.Now()
 
 	res, err := hc.Do(req)
 
@@ -97,6 +121,19 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 		sentry.CaptureException(err)
 		logrus.Errorln(err)
 		span.RecordError(err)
+		if savedRecorder != nil {
+			_, ex := model.EntClient.WebHookRecord.UpdateOneID(savedRecorder.ID).
+				SetStartTime(startTime).
+				SetResponseStatus(res.StatusCode).
+				SetEndTime(time.Now()).
+				SetErrorMessage(err.Error()).
+				Save(ctx)
+			if ex != nil {
+				sentry.CaptureException(ex)
+				logrus.Errorln(ex)
+				span.RecordError(ex)
+			}
+		}
 		return
 	}
 
@@ -108,6 +145,20 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 		return
 	}
 	defer res.Body.Close()
+
+	if savedRecorder != nil {
+		_, ex := model.EntClient.WebHookRecord.UpdateOneID(savedRecorder.ID).
+			SetStartTime(startTime).
+			SetResponseStatus(res.StatusCode).
+			SetEndTime(time.Now()).
+			SetResponseBody(string(body)).
+			Save(ctx)
+		if ex != nil {
+			sentry.CaptureException(ex)
+			logrus.Errorln(ex)
+			span.RecordError(ex)
+		}
+	}
 
 	if res.StatusCode >= 400 {
 		sentry.CaptureException(errors.New(string(body)))

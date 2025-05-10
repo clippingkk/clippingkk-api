@@ -7,6 +7,7 @@ import (
 
 	"github.com/clippingkk/clippingkk-api/ent"
 	"github.com/clippingkk/clippingkk-api/ent/webhook"
+	"github.com/clippingkk/clippingkk-api/ent/webhookrecord"
 	"github.com/clippingkk/clippingkk-api/model"
 )
 
@@ -117,4 +118,31 @@ func (QueryResolver) DeleteWebHook(ctx context.Context, args deleteWebHookArgs) 
 	}
 
 	return true, nil
+}
+
+type webhookRecordResponse struct {
+	wh *ent.WebHookRecordQuery
+}
+
+func (w webhookItemResponse) Records(ctx context.Context) (result webhookRecordResponse, err error) {
+	result.wh = model.EntClient.WebHookRecord.Query().
+		Where(webhookrecord.HasWebhookWith(webhook.ID(w.wh.ID)))
+	return
+}
+
+func (w webhookRecordResponse) Count(ctx context.Context) (int, error) {
+	return w.wh.Clone().Count(ctx)
+}
+
+func (w webhookRecordResponse) Records(ctx context.Context) (result []webhookRecordItem, err error) {
+	resp, err := w.wh.Clone().All(ctx)
+	if err != nil {
+		return
+	}
+	for _, x := range resp {
+		result = append(result, webhookRecordItem{
+			wh: x,
+		})
+	}
+	return
 }

@@ -26,10 +26,12 @@ func (WebHookRecord) Fields() []ent.Field {
 		// Request details
 		field.String("requestMethod").Default("GET").StorageKey("request_method"),
 		field.String("requestUrl").StorageKey("request_url"),
-		field.Text("requestHeaders").Default("{}").StorageKey("request_headers"),
+		field.
+			JSON("requestHeaders", map[string]string{}).
+			Default(map[string]string{}).
+			StorageKey("request_headers"),
 		field.Text("requestBody").Default("").StorageKey("request_body"),
 		field.String("requestIP").Default("").StorageKey("request_ip"),
-		field.String("requestUserAgent").Default("").StorageKey("request_user_agent"),
 
 		// Response details
 		field.Int("responseStatus").Default(0).StorageKey("response_status"),
@@ -37,7 +39,8 @@ func (WebHookRecord) Fields() []ent.Field {
 		field.Text("responseBody").Default("").StorageKey("response_body"),
 
 		// Metadata
-		field.Time("responseTime").Default(time.Now()),
+		field.Time("startTime").Default(time.Now()),
+		field.Time("endTime").Default(time.Now()),
 		field.String("errorMessage").Default("").StorageKey("error_message"),
 
 		field.Time("created_at").
