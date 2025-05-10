@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 )
@@ -30,5 +31,7 @@ func (WebHook) Indexes() []ent.Index {
 
 // Edges of the WebHook.
 func (WebHook) Edges() []ent.Edge {
-	return nil
+	return []ent.Edge{
+		edge.To("records", WebHookRecord.Type),
+	}
 }
