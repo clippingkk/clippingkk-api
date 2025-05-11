@@ -92,7 +92,7 @@ func (s *hooksTestSuite) TestWebHookExecution() {
 		calledCount++
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
-		io.WriteString(w, "{\"ok\":true}")
+		io.WriteString(w, `{"ok":true}`)
 	}
 
 	server := httptest.NewServer(http.HandlerFunc(handler))
@@ -125,6 +125,28 @@ func (s *hooksTestSuite) TestWebHookExecution() {
 		},
 	})
 	assert.Equal(s.T(), 1, calledCount)
+
+	recordsResp, err := createdHook.Records(ctx)
+	assert.Nil(s.T(), err)
+	count, err := recordsResp.Count(ctx)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 1, count)
+
+	records, err := recordsResp.Records(ctx)
+	assert.Nil(s.T(), err)
+	assert.Len(s.T(), records, 1)
+
+	record := records[0]
+	assert.Equal(s.T(), record.RequestUrl(), hookUrl)
+	assert.NotEmpty(s.T(), record.RequestHeaders())
+	assert.NotEmpty(s.T(), record.RequestBody())
+	assert.Equal(s.T(), record.RequestIP(), "")
+	assert.Equal(s.T(), record.ResponseStatus(), 400)
+	assert.NotEmpty(s.T(), record.ResponseHeaders())
+	assert.Equal(s.T(), record.ResponseBody(), `{"ok":true}`)
+	assert.NotEmpty(s.T(), record.StartTime())
+	assert.NotEmpty(s.T(), record.EndTime())
+	assert.Equal(s.T(), record.ErrorMessage(), "")
 
 	deletedRes, err := q.DeleteWebHook(ctx, deleteWebHookArgs{ID: createdHook.ID()})
 	assert.Nil(s.T(), err)
