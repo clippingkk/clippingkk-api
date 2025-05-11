@@ -130,8 +130,12 @@ func (w webhookItemResponse) Records(ctx context.Context) (result webhookRecordR
 	return
 }
 
-func (w webhookRecordResponse) Count(ctx context.Context) (int, error) {
-	return w.wh.Clone().Count(ctx)
+func (w webhookRecordResponse) Count(ctx context.Context) (int32, error) {
+	count, err := w.wh.Clone().Count(ctx)
+	if err != nil {
+		return 0, err
+	}
+	return int32(count), nil
 }
 
 func (w webhookRecordResponse) Records(ctx context.Context) (result []webhookRecordItem, err error) {

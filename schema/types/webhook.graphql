@@ -1,34 +1,32 @@
-
 enum WebHookStep {
   onCreateClippings
 }
 
 type WebHookItem {
-	id: Int!
-	owner: Int!
-	step: WebHookStep!
-	hookUrl: String!
+  id: Int!
+  owner: Int!
+  step: WebHookStep!
+  hookUrl: String!
 
   records: WebHookRecordResponse!
 }
 
-
 type WebHookRecordResponse {
   count: Int!
-  records: [WebHookRecord!]
+  records: [WebHookRecord!]!
 }
 
 type WebHookRecord {
-	id: Int!
-	requestMethod: String!
-	requestUrl: String!
-	requestHeaders: JSON!
-	requestBody: String!
-	requestIP: String!
-	responseStatus: Int!
-	responseHeaders: String!
-	responseBody: String!
-	startTime: String!
-	endTime: String!
-	errorMessage: String!
+  id: Int!
+  requestMethod: String!
+  requestUrl: String!
+  requestHeaders: String!
+  requestBody: String!
+  requestIP: String!
+  responseStatus: Int!
+  responseHeaders: String!
+  responseBody: String!
+  startTime: String!
+  endTime: String!
+  errorMessage: String!
 }

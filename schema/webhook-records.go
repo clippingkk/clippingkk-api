@@ -11,8 +11,8 @@ type webhookRecordItem struct {
 	wh *ent.WebHookRecord
 }
 
-func (w webhookRecordItem) ID() int {
-	return w.wh.ID
+func (w webhookRecordItem) ID() int32 {
+	return int32(w.wh.ID)
 }
 
 func (w webhookRecordItem) RequestMethod() string {
@@ -39,8 +39,8 @@ func (w webhookRecordItem) RequestIP() string {
 	return w.wh.RequestIP
 }
 
-func (w webhookRecordItem) ResponseStatus() int {
-	return w.wh.ResponseStatus
+func (w webhookRecordItem) ResponseStatus() int32 {
+	return int32(w.wh.ResponseStatus)
 }
 
 func (w webhookRecordItem) ResponseHeaders() string {
