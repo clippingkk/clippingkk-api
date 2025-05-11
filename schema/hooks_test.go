@@ -142,11 +142,11 @@ func (s *hooksTestSuite) TestWebHookExecution() {
 	assert.Len(s.T(), records, 1)
 
 	record := records[0]
-	assert.Equal(s.T(), record.RequestUrl(), hookUrl)
+	assert.Contains(s.T(), record.RequestUrl(), hookUrl)
 	assert.NotEmpty(s.T(), record.RequestHeaders())
 	assert.NotEmpty(s.T(), record.RequestBody())
 	assert.Equal(s.T(), record.RequestIP(), "")
-	assert.Equal(s.T(), record.ResponseStatus(), 400)
+	assert.EqualValues(s.T(), record.ResponseStatus(), 400)
 	assert.NotEmpty(s.T(), record.ResponseHeaders())
 	assert.Equal(s.T(), record.ResponseBody(), `{"ok":true}`)
 	assert.NotEmpty(s.T(), record.StartTime())

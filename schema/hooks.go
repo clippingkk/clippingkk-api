@@ -147,7 +147,6 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 	}
 	defer res.Body.Close()
 
-	logrus.Infoln("saved rrrrrr", savedRecorder)
 	if savedRecorder != nil {
 		_, ex := model.EntClient.WebHookRecord.UpdateOneID(savedRecorder.ID).
 			SetStartTime(startTime).
@@ -155,7 +154,6 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 			SetEndTime(time.Now()).
 			SetResponseBody(string(body)).
 			Save(ctx)
-		logrus.Infoln("saved ttttttt", ex, res.StatusCode)
 		if ex != nil {
 			sentry.CaptureException(ex)
 			logrus.Errorln(ex)
