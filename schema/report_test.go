@@ -85,6 +85,6 @@ func (s *reportTestSuite) TearDownSuite() {
 	db.Clean()
 }
 
-func TestreportTestSuite(t *testing.T) {
+func TestReportTestSuite(t *testing.T) {
 	suite.Run(t, new(reportTestSuite))
 }

@@ -101,6 +101,35 @@ func (QueryResolver) CreateWebHook(ctx context.Context, args createWebHookArgs) 
 	return
 }
 
+type webhookArgs struct {
+	ID int32
+}
+
+func (QueryResolver) WebHook(ctx context.Context, args webhookArgs) (result webhookItemResponse, err error) {
+	if err = isPremium(ctx); err != nil {
+		return
+	}
+
+	userID := ctx.Value("userId").(int)
+
+	if args.ID == 0 {
+		err = errors.New("id is required")
+		return
+	}
+
+	resp, err := model.EntClient.WebHook.Query().
+		Where(webhook.ID(int(args.ID))).
+		Where(webhook.Owner(userID)).
+		Only(ctx)
+
+	if err != nil {
+		return
+	}
+
+	result.wh = resp
+	return
+}
+
 type deleteWebHookArgs struct {
 	ID int32
 }

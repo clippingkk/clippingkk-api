@@ -3,6 +3,7 @@
 # import * from './types/user.graphql'
 # import * from './types/noun.graphql'
 # import * from './types/public.graphql'
+# import * from './types/webhook.graphql'
 
 schema {
   query: Query
@@ -84,6 +85,7 @@ type Query {
   search(query: String!, type: SearchType, scope: SearchScope): SearchResult!
   domainAvailable(q: String!): Boolean!
   noun(id: Int!): Noun!
+  webHook(id: Int!): WebHookItem!
 }
 
 enum appleLoginPlatforms {
