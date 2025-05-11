@@ -82,6 +82,7 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 	recordCreator.SetRequestBody(string(buf))
 	recordCreator.SetRequestUrl(requestURL.String())
 	recordCreator.SetRequestMethod(http.MethodPost)
+	recordCreator.SetWebhookID(hook.ID)
 
 	req, err := http.NewRequest(http.MethodPost, requestURL.String(), bytes.NewBuffer(buf))
 	if err != nil {
@@ -146,6 +147,7 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 	}
 	defer res.Body.Close()
 
+	logrus.Infoln("saved rrrrrr", savedRecorder)
 	if savedRecorder != nil {
 		_, ex := model.EntClient.WebHookRecord.UpdateOneID(savedRecorder.ID).
 			SetStartTime(startTime).
@@ -153,6 +155,7 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 			SetEndTime(time.Now()).
 			SetResponseBody(string(body)).
 			Save(ctx)
+		logrus.Infoln("saved ttttttt", ex, res.StatusCode)
 		if ex != nil {
 			sentry.CaptureException(ex)
 			logrus.Errorln(ex)
@@ -167,5 +170,5 @@ func onCreateClippingsHook(ctx context.Context, userID int, clippings []model.Cl
 		command, _ := http2curl.GetCurlCommand(req)
 		logrus.Infoln(command, string(buf))
 	}
-	logrus.Infoln("webhook trigged")
+	logrus.Infoln("webhook trigged", res.StatusCode)
 }

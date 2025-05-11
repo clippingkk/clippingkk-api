@@ -135,7 +135,7 @@ func (s *hooksTestSuite) TestWebHookExecution() {
 	assert.Nil(s.T(), err)
 	count, err := recordsResp.Count(ctx)
 	assert.Nil(s.T(), err)
-	assert.Equal(s.T(), 1, count)
+	assert.EqualValues(s.T(), 1, count)
 
 	records, err := recordsResp.Records(ctx)
 	assert.Nil(s.T(), err)
