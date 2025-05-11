@@ -126,7 +126,12 @@ func (s *hooksTestSuite) TestWebHookExecution() {
 	})
 	assert.Equal(s.T(), 1, calledCount)
 
-	recordsResp, err := createdHook.Records(ctx)
+	wh, err := q.WebHook(ctx, webhookArgs{
+		ID: createdHook.ID(),
+	})
+	assert.Nil(s.T(), err)
+
+	recordsResp, err := wh.Records(ctx)
 	assert.Nil(s.T(), err)
 	count, err := recordsResp.Count(ctx)
 	assert.Nil(s.T(), err)
