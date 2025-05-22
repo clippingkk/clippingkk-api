@@ -1,5 +1,5 @@
 FROM alpine:latest
-MAINTAINER AnnatarHe <Annatar.He+docker@gmail.com>
+LABEL MAINTAINER="AnnatarHe <Annatar.He+docker@gmail.com>"
 
 RUN apk --no-cache add ca-certificates
 WORKDIR /usr/app
