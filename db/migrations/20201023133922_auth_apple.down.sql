@@ -1,1 +1,0 @@
-ALTER TABLE external_accounts ADD COLUMN apple_unique VARCHAR(255) UNIQUE NOT NULL DEFAULT '';
