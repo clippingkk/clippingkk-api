@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/ent"
+	"github.com/clippingkk/clippingkk-api/ent/comment"
 	"github.com/clippingkk/clippingkk-api/model"
 )
 
@@ -16,6 +17,10 @@ type commentResponse struct {
 type createCommentArgs struct {
 	Cid     int32
 	Content string
+}
+
+type deleteCommentArgs struct {
+	ID int32
 }
 
 func (_ *QueryResolver) CreateComment(ctx context.Context, args createCommentArgs) (commentResponse, error) {
@@ -55,6 +60,29 @@ func (_ *QueryResolver) CreateComment(ctx context.Context, args createCommentArg
 	}
 	result.comment = comment
 	return result, nil
+}
+
+func (_ *QueryResolver) DeleteComment(ctx context.Context, args deleteCommentArgs) (bool, error) {
+	userID := ctx.Value("userId").(int)
+
+	// First, get the comment to verify ownership
+	comment, err := model.EntClient.Comment.Get(ctx, int(args.ID))
+	if err != nil {
+		return false, err
+	}
+
+	// Check if the user owns this comment
+	if comment.CreatedBy != userID {
+		return false, errors.New("you can only delete your own comments")
+	}
+
+	// Delete the comment
+	err = model.EntClient.Comment.DeleteOneID(int(args.ID)).Exec(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	return true, nil
 }
 
 func (c commentResponse) ID() int32 {
@@ -125,4 +153,38 @@ func (c commentResponse) UpdatedAt() string {
 }
 func (c commentResponse) DeletedAt() string {
 	return c.comment.DeletedAt.Format(time.RFC3339)
+}
+
+type commentListResponse struct {
+	stat       *ent.CommentQuery
+	pagination *pagination
+}
+
+func (cl commentListResponse) Count(ctx context.Context) (int32, error) {
+	count, err := cl.stat.Clone().Count(ctx)
+	if err != nil {
+		return 0, err
+	}
+	return int32(count), nil
+}
+
+func (cl commentListResponse) Items(ctx context.Context) ([]commentResponse, error) {
+	stat := cl.stat.Clone()
+	if cl.pagination != nil {
+		stat = stat.Limit(int(cl.pagination.Limit))
+		if cl.pagination.LastID != nil {
+			stat = stat.Where(comment.IDLT(int(*cl.pagination.LastID)))
+		}
+	}
+	comments, err := stat.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var result []commentResponse
+	for _, c := range comments {
+		result = append(result, commentResponse{
+			comment: c,
+		})
+	}
+	return result, nil
 }

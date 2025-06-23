@@ -132,6 +132,7 @@ type Mutation {
   wechatBindByKey(key: String!): AuthResponse!
   updateClippingBookId(clippingId: Int!, doubanId: Int!): Clipping!
   createComment(cid: Int!, content: String!): Comment!
+  deleteComment(id: Int!): Boolean!
 
   toggleClippingVisible(ids: [Int!]!): [Clipping!]!
   updateUserProfile(

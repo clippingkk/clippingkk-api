@@ -99,6 +99,7 @@ type User {
 
   recents: [Clipping!]!
   comments: [Comment!]!
+  commentList(pagination: Pagination): CommentListResponse!
   clippingsCount: Int!
   # 最近三个月读的书
   recent3mReadings: [String!]!

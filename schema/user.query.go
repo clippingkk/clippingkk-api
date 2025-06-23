@@ -234,6 +234,20 @@ func (u userResponse) Comments(ctx context.Context) ([]commentResponse, error) {
 	return result, nil
 }
 
+type commentListArgs struct {
+	Pagination *pagination
+}
+
+func (u userResponse) CommentList(ctx context.Context, args commentListArgs) commentListResponse {
+	return commentListResponse{
+		stat: model.EntClient.Comment.Query().
+			Where(comment.CreatedBy(u.user.ID)).
+			Where(comment.Enabled(true)).
+			Order(ent.Desc(comment.FieldID)),
+		pagination: args.Pagination,
+	}
+}
+
 func (u userResponse) ClippingsCount(ctx context.Context) (int32, error) {
 	count, err := model.FetchClippingsCount(ctx, u.user.ID)
 

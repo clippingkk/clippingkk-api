@@ -18,3 +18,8 @@ type Comment {
 enum OTPChannel {
   Email
 }
+
+type CommentListResponse {
+    count: Int!
+    items: [Comment!]!
+}

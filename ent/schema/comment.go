@@ -22,10 +22,13 @@ func (Comment) Annotations() []schema.Annotation {
 
 func (Comment) Fields() []ent.Field {
 	return []ent.Field{
+		// clipping id
 		field.Int("belongsTo").StorageKey("belongs_to"),
+		// user id
 		field.Int("createdBy").StorageKey("created_by"),
 		field.Text("content"),
 		field.Bool("enabled").Default(true),
+		// reply to comment id
 		field.Int("replyTo").Default(-1).StorageKey("reply_to"),
 
 		field.Time("created_at").
