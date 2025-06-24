@@ -86,6 +86,10 @@ type Query {
   domainAvailable(q: String!): Boolean!
   noun(id: Int!): Noun!
   webHook(id: Int!): WebHookItem!
+  getComment(id: Int!): Comment!
+  # cid: Clipping ID
+  # uid: User ID
+  getCommentList(cid: Int, uid: Int, pagination: Pagination): CommentListResponse!
 }
 
 enum appleLoginPlatforms {

@@ -62,6 +62,36 @@ func (_ *QueryResolver) CreateComment(ctx context.Context, args createCommentArg
 	return result, nil
 }
 
+func (_ *QueryResolver) GetComment(ctx context.Context, args getCommentArgs) (commentResponse, error) {
+	comment, err := model.EntClient.Comment.Get(ctx, int(args.ID))
+	if err != nil {
+		return commentResponse{}, err
+	}
+
+	return commentResponse{
+		comment: comment,
+	}, nil
+}
+
+func (_ *QueryResolver) GetCommentList(ctx context.Context, args getCommentListArgs) (commentListResponse, error) {
+	query := model.EntClient.Comment.Query().
+		Where(comment.Enabled(true)).
+		Order(ent.Desc(comment.FieldCreatedAt))
+
+	if args.Cid != nil {
+		query = query.Where(comment.BelongsTo(int(*args.Cid)))
+	}
+
+	if args.Uid != nil {
+		query = query.Where(comment.CreatedBy(int(*args.Uid)))
+	}
+
+	return commentListResponse{
+		stat:       query,
+		pagination: args.Pagination,
+	}, nil
+}
+
 func (_ *QueryResolver) DeleteComment(ctx context.Context, args deleteCommentArgs) (bool, error) {
 	userID := ctx.Value("userId").(int)
 
@@ -153,6 +183,16 @@ func (c commentResponse) UpdatedAt() string {
 }
 func (c commentResponse) DeletedAt() string {
 	return c.comment.DeletedAt.Format(time.RFC3339)
+}
+
+type getCommentArgs struct {
+	ID int32
+}
+
+type getCommentListArgs struct {
+	Cid        *int32
+	Uid        *int32
+	Pagination *pagination
 }
 
 type commentListResponse struct {
