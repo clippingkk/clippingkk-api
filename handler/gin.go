@@ -53,9 +53,6 @@ type graphqlRequestPayload struct {
 func timeoutMiddleware(duration time.Duration) gin.HandlerFunc {
 	return timeout.New(
 		timeout.WithTimeout(duration),
-		timeout.WithHandler(func(c *gin.Context) {
-			c.Next()
-		}),
 		timeout.WithResponse(func(c *gin.Context) {
 			c.JSON(http.StatusRequestTimeout, errorResponse{
 				ErrorCode:    http.StatusRequestTimeout,
