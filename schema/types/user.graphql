@@ -101,6 +101,7 @@ type User {
   comments: [Comment!]!
   commentList(pagination: Pagination): CommentListResponse!
   clippingsCount: Int!
+  booksCount: Int!
   # 最近三个月读的书
   recent3mReadings: [String!]!
   analysis: UserAnalysis!

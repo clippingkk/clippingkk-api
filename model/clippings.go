@@ -169,6 +169,21 @@ func FetchClippingsCount(ctx context.Context, userID int) (int, error) {
 	return int(c), err
 }
 
+func FetchBooksCount(ctx context.Context, userID int) (int, error) {
+	var c int64
+	err := conn.
+		WithContext(ctx).
+		Model(&Clipping{}).
+		Select("DISTINCT book_id").
+		Where("created_by = ?", userID).
+		Where("deleted_at IS NULL").
+		Where("book_id != ?", "").
+		Where("book_id != ?", "0").
+		Count(&c).
+		Error
+	return int(c), err
+}
+
 func (c *Clipping) Load() error {
 	return conn.Model(c).Where("id = ?", c.ID).First(c).Error
 }

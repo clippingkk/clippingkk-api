@@ -258,6 +258,16 @@ func (u userResponse) ClippingsCount(ctx context.Context) (int32, error) {
 	return int32(count), nil
 }
 
+func (u userResponse) BooksCount(ctx context.Context) (int32, error) {
+	count, err := model.FetchBooksCount(ctx, u.user.ID)
+
+	if err != nil {
+		return int32(0), err
+	}
+
+	return int32(count), nil
+}
+
 func (u userResponse) PersonalityByAI(ctx context.Context) (resp string, err error) {
 	if err = middlewareAI(ctx); err != nil {
 		return
