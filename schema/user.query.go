@@ -259,10 +259,17 @@ func (u userResponse) ClippingsCount(ctx context.Context) (int32, error) {
 }
 
 func (u userResponse) BooksCount(ctx context.Context) (int32, error) {
-	count, err := model.FetchBooksCount(ctx, u.user.ID)
+	count, err := model.EntClient.
+		Clipping.Query().
+		Where(clipping.CreatedBy(u.requestUserID)).
+		Where(clipping.BookIdNotIn("", "0")).
+		Where(clipping.DeletedAtIsNil()).
+		GroupBy(clipping.FieldBookId).
+		Aggregate(ent.Count()).
+		Int(ctx)
 
 	if err != nil {
-		return int32(0), err
+		return int32(0), NewGraphQLHttpError(http.StatusInternalServerError, err)
 	}
 
 	return int32(count), nil
