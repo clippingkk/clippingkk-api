@@ -260,12 +260,19 @@ func (u userResponse) ClippingsCount(ctx context.Context) (int32, error) {
 
 func (u userResponse) BooksCount(ctx context.Context) (int32, error) {
 	count, err := model.EntClient.
-		Clipping.Query().
-		Where(clipping.CreatedBy(u.requestUserID)).
+		Clipping.
+		Query().
+		Where(clipping.CreatedBy(u.user.ID)).
 		Where(clipping.BookIdNotIn("", "0")).
 		Where(clipping.DeletedAtIsNil()).
-		GroupBy(clipping.FieldBookId).
-		Aggregate(ent.Count()).
+		Modify(func(s *sql.Selector) {
+			s.Select(
+				sql.As(
+					sql.Count(sql.Distinct(clipping.FieldBookId)),
+					"c",
+				),
+			)
+		}).
 		Int(ctx)
 
 	if err != nil {
