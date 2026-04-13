@@ -236,6 +236,11 @@ func SetupGinRoutes() *gin.Engine {
 	h.POST("/api/v2/payment-subscription", normalAuthMiddleware, paymentSubscriptionHandler)
 	h.GET("/api/v2/payment-order-info", normalAuthMiddleware, paymentOrderInfo)
 
+	if config.GetRuntimeConfig().Debug {
+		debugAPI := h.Group("/api/v1/debug")
+		debugAPI.GET("/token", debugTokenHandler)
+	}
+
 	paymentAPI := h.Group("/api/v2/payment")
 	paymentAPI.DELETE("/subscription/cancel", normalAuthMiddleware, paymentSubscriptionCancelHandler)
 
