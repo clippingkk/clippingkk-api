@@ -36,9 +36,6 @@ type Tabler interface {
 func InitDB() {
 	dburl := config.GetRuntimeConfig().DbUrl
 
-	if dburl == "" {
-		dburl = config.DBConnectionURL
-	}
 	gormLogger := logger.Default.LogMode(logger.Error)
 	if config.GetRuntimeConfig().Debug {
 		gormLogger = logger.Default.LogMode(logger.Info)

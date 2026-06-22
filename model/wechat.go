@@ -40,7 +40,8 @@ type wechatAccessTokenResponse struct {
 }
 
 func NewWechatService() WechatService {
-	client := weapp.NewClient(config.WECHAT_APPID, config.WECHAT_SECRET)
+	rc := config.GetRuntimeConfig()
+	client := weapp.NewClient(rc.WechatAppID, rc.WechatSecret)
 	return &wechatService{
 		accessKey: "wechat:accessToken",
 		client:    client,
@@ -78,7 +79,7 @@ func (w *wechatService) Login(code string) (db.WechatLoginResponse, error) {
 	}
 
 	if resp.ErrCode != 0 {
-		return result, errors.New(result.ErrMsg)
+		return result, errors.New(resp.ErrMSG)
 	}
 
 	result.OpenID = resp.OpenID
@@ -98,7 +99,7 @@ func (w *wechatService) Load(openID string) (ExternalAccount, error) {
 }
 func (w *wechatService) HasBind(openID string) bool {
 	var has int
-	err := db.DB.Get(&has, "SELECT 1 from external_accounts WHERE wechat_openid = $0", openID)
+	err := db.DB.Get(&has, "SELECT 1 from external_accounts WHERE wechat_openid = $1", openID)
 	if err != nil {
 		logrus.Println(err)
 		return false

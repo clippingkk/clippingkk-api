@@ -2,7 +2,7 @@ package handler
 
 import (
 	"github.com/clippingkk/clippingkk-api/model"
-	validator "gopkg.in/go-playground/validator.v9"
+	validator "github.com/go-playground/validator/v10"
 )
 
 type output struct {

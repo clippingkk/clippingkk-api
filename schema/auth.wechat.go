@@ -88,7 +88,7 @@ func (*QueryResolver) WechatBindKey(ctx context.Context) (string, error) {
 		return "", err
 	}
 
-	key := utils.GetKeyFromUserEmail(config.WECHAT_SECRET)
+	key := utils.GetKeyFromUserEmail(config.GetRuntimeConfig().WechatSecret)
 	result, err := utils.Encrypt(
 		key,
 		[]byte(base64.StdEncoding.EncodeToString([]byte(strconv.Itoa(userID)))),
@@ -134,7 +134,7 @@ func (QueryResolver) WechatBindByKey(ctx context.Context, args wechatBindByKeyAr
 		return res, nil
 	}
 
-	key := utils.GetKeyFromUserEmail(config.WECHAT_SECRET)
+	key := utils.GetKeyFromUserEmail(config.GetRuntimeConfig().WechatSecret)
 	d, err := base64.
 		StdEncoding.
 		DecodeString(args.Key)

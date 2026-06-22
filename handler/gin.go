@@ -64,10 +64,11 @@ func timeoutMiddleware(duration time.Duration) gin.HandlerFunc {
 
 // SetupGinRoutes will return a gin engine with routes
 func SetupGinRoutes() *gin.Engine {
+	rc := config.GetRuntimeConfig()
 	app, err := newrelic.NewApplication(
 		newrelic.ConfigAppName("clippingkk-api"),
-		newrelic.ConfigLicense(config.NRKey),
-		newrelic.ConfigEnabled(!config.IsDev),
+		newrelic.ConfigLicense(rc.NewRelicKey),
+		newrelic.ConfigEnabled(!rc.IsDev),
 		nrlogrus.ConfigStandardLogger(),
 	)
 	if err != nil {

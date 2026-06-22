@@ -8,8 +8,8 @@ import (
 	"github.com/clippingkk/clippingkk-api/ent/order"
 	"github.com/clippingkk/clippingkk-api/ent/user"
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/stripe/stripe-go/v74"
-	"github.com/stripe/stripe-go/v74/subscription"
+	"github.com/stripe/stripe-go/v86"
+	"github.com/stripe/stripe-go/v86/subscription"
 )
 
 type orderCategoryResponse struct {

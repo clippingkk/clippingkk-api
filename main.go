@@ -26,13 +26,14 @@ var GitCommit string
 
 func main() {
 	config.Init()
+	rc := config.GetRuntimeConfig()
 	uptraceOptions := []uptrace.Option{
 		uptrace.WithDSN("https://f-ObFhdXDOV2KnZUwPBaCw@api.uptrace.dev/120"),
 		uptrace.WithServiceName("clippingkk"),
 		uptrace.WithServiceVersion(GitCommit),
 	}
 
-	if config.IsDev {
+	if rc.IsDev {
 		uptraceOptions = append(
 			uptraceOptions,
 			uptrace.WithMetricsDisabled(),
@@ -46,8 +47,6 @@ func main() {
 	model.InitDB()
 	logrus.SetReportCaller(true)
 
-	rc := config.GetRuntimeConfig()
-
 	ss := model.NewStripeService(rc.StripeSecret, rc.FeHost)
 	as := model.NewAppleService(config.AppleAuthP8Secret)
 	handler.Init(ss, as)
@@ -55,14 +54,14 @@ func main() {
 	oai := model.NewPromptPalService(rc.OpenAIAPIKey)
 
 	sentryEnv := "debug"
-	if !config.IsDev {
+	if !rc.IsDev {
 		sentryEnv = "production"
 	}
 
 	sentry.Init(sentry.ClientOptions{
 		Dsn:              rc.SentryDSN,
 		Environment:      sentryEnv,
-		Debug:            config.IsDev,
+		Debug:            rc.IsDev,
 		Release:          GitCommit,
 		EnableTracing:    true,
 		ServerName:       "clippingkk",
@@ -73,7 +72,7 @@ func main() {
 	schema.InjectService(oai, wq, as)
 	go worker.InitWorker(as)
 
-	hook, err := logrus_sentry.NewSentryHook(config.SentryDSN, []logrus.Level{
+	hook, err := logrus_sentry.NewSentryHook(rc.SentryDSN, []logrus.Level{
 		logrus.PanicLevel,
 		logrus.FatalLevel,
 		logrus.ErrorLevel,
@@ -88,7 +87,7 @@ func main() {
 	h := handler.SetupGinRoutes()
 
 	server := &http.Server{
-		Addr:    "localhost:19654",
+		Addr:    rc.APIPort,
 		Handler: h,
 	}
 
@@ -97,7 +96,7 @@ func main() {
 			logrus.Fatalf("listen: %s\n", err)
 		}
 	}()
-	logrus.Infoln("server running on :19654")
+	logrus.Infoln("server running on", rc.APIPort)
 	logrus.Infoln("GraphiQL: http://localhost:19654/api/v2/graphql")
 
 	quit := make(chan os.Signal, 1)

@@ -41,7 +41,7 @@ func NewCfTurnstileService(secret string) CfTurnstileService {
 
 func (c cfTurnstileService) Verify(ctx context.Context, token string, remoteIP *string) (resp CfTurnstileVerifyResponse, err error) {
 	// 开发环境直接放过
-	if config.IsDev && remoteIP != nil && *remoteIP == "" {
+	if config.GetRuntimeConfig().IsDev && remoteIP != nil && *remoteIP == "" {
 		return
 	}
 

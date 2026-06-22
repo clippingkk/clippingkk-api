@@ -27,10 +27,6 @@ var DistributedLocker *redislock.Client
 func InitDB() *sqlx.DB {
 	dburl := config.GetRuntimeConfig().DbUrl
 
-	if dburl == "" {
-		dburl = config.DBConnectionURL
-	}
-
 	db, err := sqlx.Connect("postgres", dburl)
 	if err != nil {
 		logrus.Panicln(err)
@@ -45,19 +41,9 @@ func InitDB() *sqlx.DB {
 
 func InitRedis() *redis.Client {
 	redisUrl := config.GetRuntimeConfig().RedisUrl
-	var opt *redis.Options
-	if redisUrl == "" {
-		opt = &redis.Options{
-			Addr:     config.RedisHost,
-			Password: config.RedisPass,
-			DB:       config.RedisDB,
-		}
-	} else {
-		redisOpts, err := redis.ParseURL(redisUrl)
-		if err != nil {
-			logrus.Panicln(err)
-		}
-		opt = redisOpts
+	opt, err := redis.ParseURL(redisUrl)
+	if err != nil {
+		logrus.Panicln(err)
 	}
 
 	client := redis.NewClient(opt)
@@ -68,7 +54,7 @@ func InitRedis() *redis.Client {
 		logrus.Panicln(err)
 	}
 
-	_, err := client.Ping(context.Background()).Result()
+	_, err = client.Ping(context.Background()).Result()
 	if err != nil {
 		logrus.Panicln(err)
 	}
