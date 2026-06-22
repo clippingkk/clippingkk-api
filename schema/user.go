@@ -70,7 +70,7 @@ func (QueryResolver) UpdateUserProfile(ctx context.Context, args updateUserProfi
 					ID:       strconv.Itoa(u.ID),
 					Username: u.Name,
 				})
-				scope.SetExtra("avatar", u.Avatar)
+				scope.SetContext("avatar", sentry.Context{"avatar": u.Avatar})
 				hub.CaptureException(err)
 			})
 		}

@@ -9,10 +9,8 @@ import (
 	"html/template"
 	"time"
 
-	"github.com/aliyun/alibaba-cloud-sdk-go/services/dm"
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/resendlabs/resend-go"
-	"github.com/sirupsen/logrus"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
@@ -38,21 +36,14 @@ type MailService interface {
 
 type mailService struct {
 	tracer       trace.Tracer
-	AliDM        *dm.Client
 	resendClient *resend.Client
 	emailFrom    string
 }
 
 func NewMailService() MailService {
-	dmClient, err := dm.NewClientWithAccessKey("cn-shanghai", config.AliYunAccessKey, config.AliYunAccessKeySecret)
-	if err != nil {
-		logrus.Println("init aliyun dm service fail with ", err.Error())
-	}
-
 	resendClient := resend.NewClient(config.GetRuntimeConfig().ResendAPIKey)
 	return &mailService{
 		tracer:       otel.Tracer("email"),
-		AliDM:        dmClient,
 		resendClient: resendClient,
 		emailFrom:    "ClippingKK <clippingkk@no-reply-clippingkk.annatarhe.com>",
 	}
@@ -180,7 +171,7 @@ func (m mailService) SendOneTimePasscode(address, otp string) error {
 }
 
 func (m mailService) SendFirstUploadMessage(address string) error {
-	if config.IsDev {
+	if config.GetRuntimeConfig().IsDev {
 		return nil
 	}
 	temp, err := emailTemplates.ReadFile("emails/ck-first-clipping-upload.html")
@@ -220,7 +211,7 @@ func (m mailService) SendFirstUploadMessage(address string) error {
 }
 
 func (m mailService) SendExportMailResult(ctx context.Context, address, downloadUrl string, attachments []resend.Attachment) error {
-	if config.IsDev {
+	if config.GetRuntimeConfig().IsDev {
 		return nil
 	}
 	_, span := m.tracer.Start(ctx, "mail.export.email")
@@ -265,7 +256,7 @@ func (m mailService) SendExportMailResult(ctx context.Context, address, download
 }
 
 func (m mailService) SendExportNotification(ctx context.Context, address string) error {
-	if config.IsDev {
+	if config.GetRuntimeConfig().IsDev {
 		return nil
 	}
 	_, span := m.tracer.Start(ctx, "mail.export.notification")

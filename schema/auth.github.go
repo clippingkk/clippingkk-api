@@ -5,7 +5,7 @@ import (
 	"errors"
 
 	"github.com/clippingkk/clippingkk-api/model"
-	"github.com/google/go-github/github"
+	"github.com/google/go-github/v88/github"
 	"golang.org/x/oauth2"
 	"gorm.io/gorm"
 )
@@ -22,7 +22,10 @@ func (QueryResolver) GithubAuth(ctx context.Context, args mpAuthArgs) (authRespo
 		&oauth2.Token{AccessToken: accessToken},
 	))
 
-	client := github.NewClient(tc)
+	client, err := github.NewClient(github.WithHTTPClient(tc))
+	if err != nil {
+		return res, err
+	}
 	user, _, err := client.Users.Get(ctx, "")
 
 	if err != nil {

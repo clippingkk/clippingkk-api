@@ -5,11 +5,11 @@ import (
 	"fmt"
 
 	"github.com/clippingkk/clippingkk-api/ent"
-	"github.com/stripe/stripe-go/v74"
-	"github.com/stripe/stripe-go/v74/checkout/session"
-	"github.com/stripe/stripe-go/v74/customer"
-	"github.com/stripe/stripe-go/v74/ephemeralkey"
-	"github.com/stripe/stripe-go/v74/paymentintent"
+	"github.com/stripe/stripe-go/v86"
+	"github.com/stripe/stripe-go/v86/checkout/session"
+	"github.com/stripe/stripe-go/v86/customer"
+	"github.com/stripe/stripe-go/v86/ephemeralkey"
+	"github.com/stripe/stripe-go/v86/paymentintent"
 )
 
 const (

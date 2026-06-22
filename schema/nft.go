@@ -34,7 +34,10 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 			}
 			result.items = append(result.items, *x.Nfts...)
 		}
-		tx.Commit()
+		if err = tx.Commit(); err != nil {
+			tx.Rollback()
+			err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		}
 		return
 	}
 	if err != nil && !ent.IsNotFound(err) {
@@ -98,7 +101,11 @@ func (u userResponse) Nfts(ctx context.Context) (result nftListResponse, err err
 		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
 		return
 	}
-	tx.Commit()
+	if err = tx.Commit(); err != nil {
+		tx.Rollback()
+		err = NewGraphQLHttpError(http.StatusInternalServerError, err)
+		return
+	}
 
 	result.items = append(result.items, *nn.Nfts...)
 	result.items = append(result.items, *nn2.Nfts...)

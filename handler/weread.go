@@ -3,7 +3,7 @@ package handler
 import (
 	"bytes"
 	"encoding/json"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"net/http/httputil"
 	"time"
@@ -141,7 +141,10 @@ func doWeReadRequest(path string, payload interface{}, resp interface{}) (*http.
 		payload = map[string]string{}
 	}
 
-	payloadData, _ := json.Marshal(payload)
+	payloadData, err := json.Marshal(payload)
+	if err != nil {
+		return nil, err
+	}
 
 	req, err := http.NewRequest(http.MethodPost, path, bytes.NewBuffer(payloadData))
 
@@ -168,7 +171,7 @@ func doWeReadRequest(path string, payload interface{}, resp interface{}) (*http.
 	}
 
 	defer httpResp.Body.Close()
-	bodyBuf, err := ioutil.ReadAll(httpResp.Body)
+	bodyBuf, err := io.ReadAll(httpResp.Body)
 	if err != nil {
 		return httpResp, err
 	}

@@ -134,7 +134,7 @@ func normalAuthMiddleware(c *gin.Context) {
 
 // claim by claimPublicAPIKey
 func decodeUidFromCliRequest(str string) (string, error) {
-	key := utils.GetKeyFromUserEmail(config.WECHAT_SECRET)
+	key := utils.GetKeyFromUserEmail(config.GetRuntimeConfig().WechatSecret)
 	d, err := base64.
 		StdEncoding.
 		DecodeString(str)

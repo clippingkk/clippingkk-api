@@ -89,7 +89,7 @@ func (suite *authTestSuite) TestSignup() {
 	assert.NotNil(suite.T(), err)
 }
 
-func (s authTestSuite) TestAuthByPhone() {
+func (s *authTestSuite) TestAuthByPhone() {
 	mockedLC := &mocks.LeancloudService{}
 	code := randString(6)
 

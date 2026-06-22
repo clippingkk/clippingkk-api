@@ -12,10 +12,11 @@ import (
 	"github.com/clippingkk/clippingkk-api/model"
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"
-	"github.com/stripe/stripe-go/v74"
-	"github.com/stripe/stripe-go/v74/checkout/session"
-	"github.com/stripe/stripe-go/v74/subscription"
-	"github.com/stripe/stripe-go/v74/webhook"
+	"github.com/stripe/stripe-go/v86"
+	"github.com/stripe/stripe-go/v86/checkout/session"
+	"github.com/stripe/stripe-go/v86/invoice"
+	"github.com/stripe/stripe-go/v86/subscription"
+	"github.com/stripe/stripe-go/v86/webhook"
 )
 
 func paymentSheetHandler(c *gin.Context) {
@@ -243,13 +244,34 @@ func stripeWebhookHandler(c *gin.Context) {
 			return
 		}
 
-		if pi.Invoice == nil {
+		// stripe-go v86 removed PaymentIntent.Invoice from the struct, so read
+		// the invoice id from the raw event payload and fetch it explicitly.
+		var piInvoiceRef struct {
+			Invoice string `json:"invoice"`
+		}
+		if err := json.Unmarshal(event.Data.Raw, &piInvoiceRef); err != nil {
+			c.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{
+				ErrorCode:    http.StatusBadRequest,
+				ErrorMessage: err.Error(),
+			})
+			return
+		}
+		if piInvoiceRef.Invoice == "" {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
 				ErrorCode:    http.StatusInternalServerError,
 				ErrorMessage: "invoice not found",
 			})
+			return
 		}
-		handled := onPaymentSucceeeded(c, orderCustomer, *pi.Invoice)
+		inv, err := invoice.Get(piInvoiceRef.Invoice, nil)
+		if err != nil {
+			c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{
+				ErrorCode:    http.StatusInternalServerError,
+				ErrorMessage: err.Error(),
+			})
+			return
+		}
+		handled := onPaymentSucceeeded(c, orderCustomer, *inv)
 
 		if !handled {
 			c.JSON(http.StatusOK, commentResponse{
@@ -360,7 +382,7 @@ func stripeWebhookHandler(c *gin.Context) {
 
 	c.AbortWithStatusJSON(http.StatusNotImplemented, errorResponse{
 		ErrorCode:    http.StatusNotImplemented,
-		ErrorMessage: "Unhandled event type: " + event.Type,
+		ErrorMessage: "Unhandled event type: " + string(event.Type),
 	})
 }
 
@@ -398,8 +420,10 @@ func onPaymentSucceeeded(c *gin.Context, orderCustomer *stripe.Customer, pi stri
 		SetOrderCreatedAt(time.Unix(int64(pi.Created), 0)).
 		SetUser(u)
 
-	if pi.Subscription != nil {
-		orderCreator = orderCreator.SetSubscriptionID(pi.Subscription.ID)
+	if pi.Parent != nil &&
+		pi.Parent.SubscriptionDetails != nil &&
+		pi.Parent.SubscriptionDetails.Subscription != nil {
+		orderCreator = orderCreator.SetSubscriptionID(pi.Parent.SubscriptionDetails.Subscription.ID)
 	}
 
 	o, err := orderCreator.

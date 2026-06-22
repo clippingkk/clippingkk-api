@@ -44,7 +44,7 @@ func (QueryResolver) ExportData(ctx context.Context, args exportDataArgs) (bool,
 	}
 
 	if exist := db.Cache.Exists(ctx, getExportDataLimitKey(userID)); exist {
-		if !config.IsDev {
+		if !config.GetRuntimeConfig().IsDev {
 			return false, NewGraphQLHttpError(http.StatusTooManyRequests, errors.New("only avaliable for one download every 3 minutes"))
 		}
 	}

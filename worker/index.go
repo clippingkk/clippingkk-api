@@ -44,23 +44,14 @@ func InitWorker(as model.AppleService) {
 	appleService = as
 
 	redisUrl := config.GetRuntimeConfig().RedisUrl
-	var opt asynq.RedisClientOpt
-	if redisUrl == "" {
-		opt = asynq.RedisClientOpt{
-			Addr:     config.RedisHost,
-			Password: config.RedisPass,
-			DB:       config.RedisDB,
-		}
-	} else {
-		redisOpts, err := redis.ParseURL(redisUrl)
-		if err != nil {
-			logrus.Panicln(err)
-		}
-		opt = asynq.RedisClientOpt{
-			Addr:     redisOpts.Addr,
-			Password: redisOpts.Password,
-			DB:       redisOpts.DB,
-		}
+	redisOpts, err := redis.ParseURL(redisUrl)
+	if err != nil {
+		logrus.Panicln(err)
+	}
+	opt := asynq.RedisClientOpt{
+		Addr:     redisOpts.Addr,
+		Password: redisOpts.Password,
+		DB:       redisOpts.DB,
 	}
 	opt.DB = 2
 

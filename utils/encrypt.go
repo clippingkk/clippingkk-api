@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/clippingkk/clippingkk-api/config"
-	jwt "github.com/dgrijalva/jwt-go"
+	jwt "github.com/golang-jwt/jwt/v5"
 )
 
 type JWTContent struct {
@@ -18,7 +18,7 @@ type JWTContent struct {
 }
 type CKStandardClaims struct {
 	Id string `json:"id"`
-	jwt.StandardClaims
+	jwt.RegisteredClaims
 }
 
 func Sha256Encode(pwd string) string {
@@ -31,14 +31,14 @@ func Sha256Encode(pwd string) string {
 func TokenGenerator(id int, expireAt time.Time) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, CKStandardClaims{
 		strconv.Itoa(id),
-		jwt.StandardClaims{
-			ExpiresAt: expireAt.Unix(),
-			IssuedAt:  time.Now().Unix(),
+		jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(expireAt),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
 			Issuer:    "ck-server@" + commitID,
 		},
 	})
 
-	return token.SignedString([]byte(config.JWTSecret))
+	return token.SignedString([]byte(config.GetRuntimeConfig().JwtSecret))
 }
 
 func TokenParser(tokenString string) (JWTContent, error) {
@@ -53,7 +53,7 @@ func TokenParser(tokenString string) (JWTContent, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("Unexpected signing method: %v", token.Header["alg"])
 		}
-		return []byte(config.JWTSecret), nil
+		return []byte(config.GetRuntimeConfig().JwtSecret), nil
 	})
 
 	if err != nil {

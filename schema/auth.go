@@ -463,7 +463,7 @@ func (QueryResolver) ClaimAPIKey(ctx context.Context, args claimAPIKeyArgs) (str
 		return "", NewGraphQLHttpError(http.StatusForbidden, errors.New("Not your token"))
 	}
 
-	key := utils.GetKeyFromUserEmail(config.WECHAT_SECRET)
+	key := utils.GetKeyFromUserEmail(config.GetRuntimeConfig().WechatSecret)
 	result, err := utils.Encrypt(
 		key,
 		[]byte(base64.StdEncoding.EncodeToString([]byte(args.Token))),

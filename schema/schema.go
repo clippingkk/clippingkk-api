@@ -2,7 +2,6 @@ package schema
 
 import (
 	"embed"
-	"os"
 
 	"github.com/clippingkk/clippingkk-api/config"
 	"github.com/clippingkk/clippingkk-api/db"
@@ -62,16 +61,10 @@ func String() string {
 	return string(files)
 }
 
-func getEnv(key, fallback string) string {
-	if value, ok := os.LookupEnv(key); ok {
-		return value
-	}
-	return fallback
-}
-
 func InitService(
 	commitID string,
 ) {
+	rc := config.GetRuntimeConfig()
 	gitCommit = commitID
 	userService = model.NewUserService(db.DB)
 	mailService = model.NewMailService()
@@ -79,16 +72,16 @@ func InitService(
 	wechatService = model.NewWechatService()
 	commentService = model.NewCommentService()
 	imageService = model.NewImageService()
-	cfTurnstile = model.NewCfTurnstileService(config.GetRuntimeConfig().CfTurnstileSecret)
-	moralisService = model.NewMoralisAPI("https://deep-index.moralis.io", config.GetRuntimeConfig().MoralisKey)
+	cfTurnstile = model.NewCfTurnstileService(rc.CfTurnstileSecret)
+	moralisService = model.NewMoralisAPI("https://deep-index.moralis.io", rc.MoralisKey)
 	lcServcie = model.NewLeancloudService(
 		model.LeancloudHost,
 		"1.1",
-		getEnv("LC_APP_ID", config.GetRuntimeConfig().LCAppID),
-		getEnv("LC_APP_KEY", config.GetRuntimeConfig().LCAppKey),
+		rc.LCAppID,
+		rc.LCAppKey,
 	)
 	w3s, err := model.NewWeb3Service(
-		getEnv("ETH_GATEWAY", ""),
+		rc.EthGateway,
 	)
 	if err != nil {
 		logrus.Panicln(err)
